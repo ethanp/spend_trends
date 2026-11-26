@@ -68,6 +68,7 @@ class _BanksPullTransactionListState()
     }
 
     final columnWidths = ActivityColumnWidths.measure(
+      context,
       transactions: visible,
       accounts: accounts,
       categories: categories,

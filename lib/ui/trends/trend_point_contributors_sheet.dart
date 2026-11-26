@@ -128,6 +128,7 @@ class _TrendPointContributorsSheetState()
     };
     final TrendSpendRate spendRate = ref.watch(trendSpendRateProvider);
     final columnWidths = _ContributorColumnWidths.measure(
+      context,
       contributors: widget.contributors,
       spendRate: spendRate,
       categoryNameFor: (contributor) =>
@@ -214,7 +215,8 @@ class const _ContributorColumnWidths({
   static const _categoryChevronWidth = 12.0;
   static const _categoryChevronGap = 2.0;
 
-  static _ContributorColumnWidths measure({
+  static _ContributorColumnWidths measure(
+    BuildContext context, {
     required List<TrendPointContributor> contributors,
     required TrendSpendRate spendRate,
     required String Function(TrendPointContributor contributor) categoryNameFor,
@@ -241,8 +243,8 @@ class const _ContributorColumnWidths({
     var rankWidth = 0.0;
     var dateWidth = 0.0;
     var merchantWidth = 0.0;
-    var paceWidth = paceHeader.laidOutWidth(headerStyle);
-    var amountWidth = amountHeader.laidOutWidth(headerStyle);
+    var paceWidth = paceHeader.laidOutWidthIn(context, headerStyle);
+    var amountWidth = amountHeader.laidOutWidthIn(context, headerStyle);
     var categoryWidth = 0.0;
 
     for (var index = 0; index < contributors.length; index++) {
@@ -256,20 +258,32 @@ class const _ContributorColumnWidths({
       );
       final categoryLabel = categoryNameFor(contributor);
 
-      rankWidth = _maxWidth(rankWidth, '${index + 1}', rankStyle);
+      rankWidth = _maxWidth(context, rankWidth, '${index + 1}', rankStyle);
       dateWidth = _maxWidth(
+        context,
         dateWidth,
         DateFormat.yMMMd().format(transaction.postedDay.localMidnight),
         dateStyle,
       );
-      merchantWidth = _maxWidth(merchantWidth, merchantName, merchantStyle);
-      paceWidth = _maxWidth(paceWidth, paceLabel, paceStyle);
+      merchantWidth = _maxWidth(
+        context,
+        merchantWidth,
+        merchantName,
+        merchantStyle,
+      );
+      paceWidth = _maxWidth(context, paceWidth, paceLabel, paceStyle);
       amountWidth = _maxWidth(
+        context,
         amountWidth,
         formatCents(transaction.amountCents),
         amountStyle,
       );
-      categoryWidth = _maxWidth(categoryWidth, categoryLabel, categoryStyle);
+      categoryWidth = _maxWidth(
+        context,
+        categoryWidth,
+        categoryLabel,
+        categoryStyle,
+      );
     }
 
     return _ContributorColumnWidths(
@@ -282,8 +296,13 @@ class const _ContributorColumnWidths({
     );
   }
 
-  static double _maxWidth(double current, String text, TextStyle style) {
-    final width = text.laidOutWidth(style);
+  static double _maxWidth(
+    BuildContext context,
+    double current,
+    String text,
+    TextStyle style,
+  ) {
+    final width = text.laidOutWidthIn(context, style);
     return width > current ? width : current;
   }
 }

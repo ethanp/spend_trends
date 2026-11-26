@@ -27,10 +27,6 @@ class const ActivityColumnWidths({
   static const _rowHorizontalPad = ELayout.spaceMd * 2;
   static const _gaps = ELayout.spaceSm * 2 + ELayout.spaceMd;
 
-  /// Inflate painted widths slightly — fallback fonts and subpixel rounding
-  /// otherwise make [contentFitWidth] stop short while cells still ellipsize.
-  static const _fallbackFontWidthInflation = 1.12;
-
   static double get _colorBarAndInsetsWidth =>
       _categoryColorBarWidth +
       _surfaceBorder +
@@ -45,7 +41,10 @@ class const ActivityColumnWidths({
   double get contentFitWidth =>
       _colorBarAndInsetsWidth + category + account + title + amount;
 
-  static ActivityColumnWidths measure({
+  /// Each column's widest cell as the list's [Text]s at [context] lay it
+  /// out, rounded up to whole pixels.
+  static ActivityColumnWidths measure(
+    BuildContext context, {
     required List<BankTransaction> transactions,
     required Map<String, Account> accounts,
     required Map<String, SpendCategory> categories,
@@ -58,20 +57,21 @@ class const ActivityColumnWidths({
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
-    var categoryWidth = 'Uncategorized'.laidOutWidth(categoryStyle);
+    var categoryWidth = 'Uncategorized'.laidOutWidthIn(context, categoryStyle);
     var accountWidth = 0.0;
     var titleWidth = titleFloor;
-    var amountWidth = formatCents(0).laidOutWidth(amountStyle);
+    var amountWidth = formatCents(0).laidOutWidthIn(context, amountStyle);
 
     for (final transaction in transactions) {
       final categoryName =
           categories[transaction.categoryId]?.name ?? 'Uncategorized';
-      final categoryPaint = categoryName.laidOutWidth(categoryStyle);
+      final categoryPaint = categoryName.laidOutWidthIn(context, categoryStyle);
       if (categoryPaint > categoryWidth) categoryWidth = categoryPaint;
 
       final account = accounts[transaction.accountId];
       if (account != null) {
-        final accountPaint = account.displayNameWithInstitution.laidOutWidth(
+        final accountPaint = account.displayNameWithInstitution.laidOutWidthIn(
+          context,
           accountStyle,
         );
         if (accountPaint > accountWidth) accountWidth = accountPaint;
@@ -80,19 +80,19 @@ class const ActivityColumnWidths({
       final merchantName = transaction.rawDescription.isEmpty
           ? transaction.normalizedMerchant
           : transaction.rawDescription;
-      final titlePaint = merchantName.laidOutWidth(titleStyle);
+      final titlePaint = merchantName.laidOutWidthIn(context, titleStyle);
       if (titlePaint > titleWidth) titleWidth = titlePaint;
 
       final amountPaint = formatCents(transaction.amountCents)
-          .laidOutWidth(amountStyle);
+          .laidOutWidthIn(context, amountStyle);
       if (amountPaint > amountWidth) amountWidth = amountPaint;
     }
 
     return ActivityColumnWidths(
-      category: categoryWidth * _fallbackFontWidthInflation,
-      account: accountWidth * _fallbackFontWidthInflation,
-      title: math.max(titleFloor, titleWidth * _fallbackFontWidthInflation),
-      amount: amountWidth * _fallbackFontWidthInflation,
+      category: categoryWidth.ceilToDouble(),
+      account: accountWidth.ceilToDouble(),
+      title: math.max(titleFloor, titleWidth.ceilToDouble()),
+      amount: amountWidth.ceilToDouble(),
     );
   }
 

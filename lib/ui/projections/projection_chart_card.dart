@@ -185,7 +185,7 @@ class const ProjectionChartCard({
       DateTime(year, projection.start.today.month, projection.start.today.day);
 
   DateTime _dateAtAge(int age) =>
-      _dateOfYear(projection.start.today.year + age - projection.currentAge!);
+      _dateOfYear(projection.assumptions.birthDate!.year + age);
 
   EChartLegendEntry _legendEntry(_ProjectionLine line) {
     final atRetirement = projection.years

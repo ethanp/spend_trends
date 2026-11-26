@@ -39,13 +39,14 @@ class const AgentApiBankRoutes({required final ProviderContainer container}) {
   ) async {
     final AccountBalanceSnapshotsRepository snapshotsRepository =
         await container.read(accountBalanceSnapshotsRepositoryProvider.future);
-    final AccountBalanceSnapshot? snapshot = (await snapshotsRepository
-            .listAll())
-        .where(
-          (candidate) =>
-              candidate.id == snapshotId && candidate.accountId == accountId,
-        )
-        .firstOrNull;
+    final AccountBalanceSnapshot? snapshot =
+        (await snapshotsRepository.listAll())
+            .where(
+              (candidate) =>
+                  candidate.id == snapshotId &&
+                  candidate.accountId == accountId,
+            )
+            .firstOrNull;
     if (snapshot == null) {
       return jsonError(
         'No balance snapshot $snapshotId on account $accountId',

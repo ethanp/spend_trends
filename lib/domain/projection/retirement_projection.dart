@@ -152,10 +152,10 @@ class RetirementProjection({
   /// Earliest retirement age whose liquid savings never run out before
   /// [ProjectionAssumptions.endAge]; null if none does (or no birth date).
   late final int? earliestRetirementAge = () {
-    final age = currentAge;
-    if (age == null) return null;
+    final DateTime? birthDate = assumptions.birthDate;
+    if (birthDate == null) return null;
     for (
-      var retirementAge = age;
+      var retirementAge = start.today.year - birthDate.year;
       retirementAge < assumptions.endAge;
       retirementAge++
     ) {
@@ -169,7 +169,7 @@ class RetirementProjection({
   int? get earliestRetirementYear {
     final int? earliest = earliestRetirementAge;
     if (earliest == null) return null;
-    return start.today.year + earliest - currentAge!;
+    return assumptions.birthDate!.year + earliest;
   }
 
   /// What retiring at [ProjectionAssumptions.retirementAge] asks of today's
@@ -229,13 +229,21 @@ class RetirementProjection({
     return solvent;
   }
 
+  /// One entry per calendar year after today's, through the year of
+  /// [ProjectionAssumptions.endAge]. Each year's age is the one reached on
+  /// that year's birthday, so a year keeps its age whether or not today is
+  /// past this year's birthday. Retiring at an age works through that year.
   List<ProjectionYear> yearsRetiringAt(int retirementAge) {
-    final age = currentAge;
-    if (age == null) return const [];
+    final DateTime? birthDate = assumptions.birthDate;
+    if (birthDate == null) return const [];
     final run = _YearByYear(projection: this, retirementAge: retirementAge);
     return [
-      for (var yearAge = age + 1; yearAge <= assumptions.endAge; yearAge++)
-        run.advanceTo(yearAge, year: start.today.year + (yearAge - age)),
+      for (
+        var year = start.today.year + 1;
+        year <= birthDate.year + assumptions.endAge;
+        year++
+      )
+        run.advanceTo(year - birthDate.year, year: year),
     ];
   }
 }

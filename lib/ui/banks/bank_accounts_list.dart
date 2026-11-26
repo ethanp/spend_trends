@@ -84,6 +84,7 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
   List<Widget> _institutionGroups() {
     final groups = BankAccountsByInstitution.groups(widget.status.accounts);
     final amountColumnWidth = BankAccountsByInstitution.amountColumnWidth(
+      context,
       widget.status.accounts,
     );
     final showInstitutionLabels =

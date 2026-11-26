@@ -613,9 +613,9 @@ void main() {
             inflationPercent: 0,
           ),
         ).years.firstWhere((year) => year.age == age).taxes;
-    // 59½ is May 2050: mid-2049 (the year ending at 58) is still early.
-    final double penalized = taxesAt(58, birthDate: DateTime(1990, 11, 22));
-    final double penaltyFree = taxesAt(59, birthDate: DateTime(1990, 11, 22));
+    // 59½ is May 2050: mid-2049 (the year turning 59) is still early.
+    final double penalized = taxesAt(59, birthDate: DateTime(1990, 11, 22));
+    final double penaltyFree = taxesAt(60, birthDate: DateTime(1990, 11, 22));
     expect(penalized - penaltyFree, greaterThan(0.1 * 81600));
   });
 
@@ -628,5 +628,27 @@ void main() {
     // Today is 2026-10-24.
     expect(bornOn(DateTime(1990, 11, 22)).currentAge, 35);
     expect(bornOn(DateTime(1990, 10, 24)).currentAge, 36);
+  });
+
+  test('a year keeps its age whether or not this year’s birthday passed', () {
+    RetirementProjection bornOn(DateTime birthDate) => RetirementProjection(
+      lifePlan: LifePlan(const []),
+      start: startingPoint(),
+      assumptions: ProjectionAssumptions(birthDate: birthDate),
+    );
+    // Today is 2026-10-24: one birthday is still ahead, the other is past.
+    final RetirementProjection birthdayAhead = bornOn(DateTime(1990, 11, 22));
+    final RetirementProjection birthdayPast = bornOn(DateTime(1990, 10, 1));
+    expect(birthdayAhead.currentAge, isNot(birthdayPast.currentAge));
+    expect(birthdayAhead.years.first.year, 2027);
+    expect(birthdayAhead.years.first.age, 37);
+    expect(
+      birthdayAhead.years.mapL((year) => year.age),
+      birthdayPast.years.mapL((year) => year.age),
+    );
+    expect(
+      birthdayAhead.earliestRetirementYear,
+      DateTime(1990).year + birthdayAhead.earliestRetirementAge!,
+    );
   });
 }

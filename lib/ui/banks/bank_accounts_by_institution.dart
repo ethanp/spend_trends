@@ -40,14 +40,17 @@ class BankAccountsByInstitution._() {
     return left.displayName.compareTo(right.displayName);
   }
 
-  static double amountColumnWidth(List<Account> accounts) {
+  static double amountColumnWidth(
+    BuildContext context,
+    List<Account> accounts,
+  ) {
     var widest = 0.0;
     for (final account in accounts) {
       final amountStyle =
           !account.countsTowardNetWorth || account.balanceCents == 0
           ? EText.body.medium.copyWith(color: EColors.textMuted)
           : EText.body.medium.copyWith(fontWeight: FontWeight.w600);
-      final width = account.balanceCaption.laidOutWidth(amountStyle);
+      final width = account.balanceCaption.laidOutWidthIn(context, amountStyle);
       if (width > widest) widest = width;
     }
     return widest;

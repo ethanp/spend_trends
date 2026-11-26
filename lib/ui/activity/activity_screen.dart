@@ -164,6 +164,7 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
         accounts: browseData.accounts,
       ),
       naturalColumnWidths: ActivityColumnWidths.measure(
+        context,
         transactions: filtered.visible,
         accounts: browseData.accounts,
         categories: browseData.categories,

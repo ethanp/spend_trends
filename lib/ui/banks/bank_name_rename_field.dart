@@ -1,3 +1,4 @@
+import 'package:ethan_utils/ethan_utils.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -70,12 +71,20 @@ class _BankNameRenameFieldState() extends State<BankNameRenameField> {
 
   Widget _nameOrEditor({required double availableWidth}) {
     final typed = _nameController.text.trim();
-    final nameWidth = ETextField.widthForText(
-      typed.isNotEmpty ? typed : widget.displayName,
-      style: widget.nameStyle,
-      extra: _nameEditSlack,
-    );
-    if (_editing) return _renameEditor(nameWidth, availableWidth);
+    if (_editing) {
+      return _renameEditor(
+        ETextField.widthForText(
+          context,
+          typed.isNotEmpty ? typed : widget.displayName,
+          style: widget.nameStyle,
+          extra: _nameEditSlack,
+        ),
+        availableWidth,
+      );
+    }
+    final double nameWidth =
+        widget.displayName.laidOutWidthIn(context, widget.nameStyle) +
+        _nameEditSlack;
     return GestureDetector(
       onTap: _beginEditing,
       behavior: HitTestBehavior.opaque,

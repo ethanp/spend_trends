@@ -37,7 +37,7 @@ class const OwnedAssetsSection({
     BuildContext context,
     List<OwnedAssetWithValuations> ownedAssets,
   ) {
-    final amountColumnWidth = _amountColumnWidth(ownedAssets);
+    final amountColumnWidth = _amountColumnWidth(context, ownedAssets);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -90,14 +90,17 @@ class const OwnedAssetsSection({
     OwnedAssetDetailPane.showSheet(context, ownedAssetId: ownedAsset.asset.id);
   }
 
-  static double _amountColumnWidth(List<OwnedAssetWithValuations> ownedAssets) {
+  static double _amountColumnWidth(
+    BuildContext context,
+    List<OwnedAssetWithValuations> ownedAssets,
+  ) {
     var widest = 0.0;
     for (final ownedAsset in ownedAssets) {
       final amountStyle = ownedAsset.currentValueCents == 0
           ? EText.body.medium.copyWith(color: EColors.textMuted)
           : EText.body.medium.copyWith(fontWeight: FontWeight.w600);
       final width = formatCents(ownedAsset.currentValueCents)
-          .laidOutWidth(amountStyle);
+          .laidOutWidthIn(context, amountStyle);
       if (width > widest) widest = width;
     }
     return widest;

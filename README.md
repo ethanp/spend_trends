@@ -99,7 +99,10 @@ While the macOS app is open, it serves a loopback-only HTTP API on
 categorization. A hot restart can leave that port stuck on a dead listener;
 the app then binds a free port and writes the one it serves on to
 `~/Library/Application Support/com.ethan.spend_trends/agent_api_port`, which
-`scripts/agent_api` reads. Routes call the same repositories and `Categorizer` the UI
+`scripts/agent_api` and the `spend-trends` MCP server
+(`scripts/agent_api_mcp_server.mjs`, registered in the workspace `.mcp.json`)
+read. Agents use the MCP tools (`get_context`, `get_projections`,
+`plan_rules`, `apply_rules`, `request`, …). Routes call the same repositories and `Categorizer` the UI
 uses; writes go through PowerSync and sync to other devices. Every route
 except `/health` needs `Authorization: Bearer $AGENT_API_TOKEN`.
 
