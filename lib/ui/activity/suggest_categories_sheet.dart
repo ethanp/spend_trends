@@ -110,7 +110,9 @@ class _SuggestCategoriesSheetState()
   Widget _buildTitleRow() {
     return Row(
       children: [
-        Expanded(child: Text('Suggested categories', style: EText.section)),
+        Expanded(
+          child: Text('Suggested categories', style: EText.sectionTitle),
+        ),
         if (_suggestions.isNotEmpty)
           TextButton(onPressed: _reviewAll, child: const Text('Review all')),
       ],

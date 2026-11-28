@@ -25,15 +25,12 @@ class const ActivityDayListSliver({
   Widget build(BuildContext context) {
     final listItems = ActivityDayGrouping.items(transactions);
     return SliverPadding(
-      padding: ETabBarOverlay.paddingOf(
-        context,
-        contentPadding: const EdgeInsets.fromLTRB(
-          ELayout.spaceLg,
-          0,
-          ELayout.spaceLg,
-          ELayout.spaceLg,
-        ),
-      ),
+      padding: const EdgeInsets.fromLTRB(
+        ELayout.spaceLg,
+        0,
+        ELayout.spaceLg,
+        ELayout.spaceLg,
+      ).plusBottomInset(context),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate((context, index) {
           final listItem = listItems[index];

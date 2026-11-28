@@ -310,10 +310,8 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
         : 'All loaded transactions are already categorized. '
               'Turn off the filter to see them.';
     return SliverPadding(
-      padding: ETabBarOverlay.paddingOf(
-        context,
-        contentPadding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg)
+          .plusBottomInset(context),
       sliver: SliverToBoxAdapter(
         child: ECard(
           kind: ESurfaceKind.row,
@@ -327,7 +325,7 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
     final connected =
         ref.watch(connectionStatusProvider).asData?.value.isConnected ?? false;
     return ListView(
-      padding: ETabBarOverlay.paddingOf(context),
+      padding: ELayout.pagePadding.plusBottomInset(context),
       children: [
         ECard(
           kind: ESurfaceKind.row,

@@ -114,15 +114,12 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
     final categories = categoriesAsync.requireValue;
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: ETabBarOverlay.paddingOf(
-        context,
-        contentPadding: const EdgeInsets.fromLTRB(
-          ELayout.spaceLg,
-          ELayout.spaceLg,
-          ELayout.spaceLg,
-          ELayout.spaceMd,
-        ),
-      ),
+      padding: const EdgeInsets.fromLTRB(
+        ELayout.spaceLg,
+        ELayout.spaceLg,
+        ELayout.spaceLg,
+        ELayout.spaceMd,
+      ).plusBottomInset(context),
       children: [
         _formHeader(),
         const SizedBox(height: ELayout.spaceMd),
@@ -152,7 +149,7 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Categorize', style: EText.section),
+        Text('Categorize', style: EText.sectionTitle),
         const SizedBox(height: ELayout.spaceXs),
         Text(
           _description,

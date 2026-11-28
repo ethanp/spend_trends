@@ -15,14 +15,7 @@ class const ProjectionHeadlineCard({
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'RETIREMENT',
-            style: EText.label.small.copyWith(
-              color: EColors.textMuted,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.4,
-            ),
-          ),
+          const ECardHeader(title: 'Retirement'),
           const SizedBox(height: ELayout.spaceSm),
           if (currentAge == null)
             Text(

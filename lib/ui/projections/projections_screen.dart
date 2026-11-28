@@ -55,7 +55,7 @@ class const ProjectionsScreen() extends ConsumerWidget {
       breakpoint: EWidthClass.wide.minPhoneWidth * ELayout.typeScale,
       initialSizedWidth: _assumptionsPaneWidth * ELayout.typeScale,
       maxSizedWidth: _assumptionsPaneMaxWidth * ELayout.typeScale,
-      columnPadding: ETabBarOverlay.paddingOf(context),
+      columnPadding: ELayout.pagePadding.plusBottomInset(context),
       left: _results(projection),
       right: ProjectionAssumptionsCard(projection: projection),
     );

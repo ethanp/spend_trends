@@ -62,7 +62,7 @@ class const _LifeEventsBody({required final List<LifeEvent> lifeEvents})
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListView(
-      padding: ETabBarOverlay.paddingOf(context),
+      padding: ELayout.pagePadding.plusBottomInset(context),
       children: [
         if (lifeEvents.isEmpty)
           _noLifeEventsCard(context, ref)

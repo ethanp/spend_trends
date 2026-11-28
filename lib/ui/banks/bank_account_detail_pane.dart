@@ -32,7 +32,7 @@ class const BankAccountDetailPane({required final Account account})
     final List<AccountBalanceSnapshot> balanceSnapshots =
         ref.watch(accountBalanceSnapshotsProvider).asData?.value ?? const [];
     return ListView(
-      padding: ETabBarOverlay.paddingOf(context),
+      padding: ELayout.pagePadding.plusBottomInset(context),
       children: [
         _accountSummary(),
         const SizedBox(height: ELayout.spaceLg),
@@ -56,7 +56,7 @@ class const BankAccountDetailPane({required final Account account})
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(account.displayName, style: EText.section),
+        Text(account.displayName, style: EText.sectionTitle),
         const SizedBox(height: ELayout.spaceXs),
         Text(account.institutionDisplayName, style: EText.body.medium),
         if (account.isCopilot) ...[
@@ -83,7 +83,7 @@ class const BankAccountDetailPane({required final Account account})
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: ELayout.spaceXs),
-        Text(account.balanceCaption, style: EText.title),
+        Text(account.balanceCaption, style: EText.headline.small),
         const SizedBox(height: ELayout.spaceLg),
         BankAccountOptions(account: account),
       ],

@@ -185,7 +185,7 @@ class _RuleImpactConfirmSheetState()
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Create rules?', style: EText.section),
+          Text('Create rules?', style: EText.sectionTitle),
           const SizedBox(height: ELayout.spaceXs),
           Text(
             _matchCount == 0
@@ -435,7 +435,7 @@ class const _TargetCategoryPickerSheet({
         children: [
           Padding(
             padding: const EdgeInsets.all(ELayout.spaceLg),
-            child: Text('Target category', style: EText.section),
+            child: Text('Target category', style: EText.sectionTitle),
           ),
           Expanded(
             child: ListView(

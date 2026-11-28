@@ -106,7 +106,7 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Rule', style: EText.section),
+          Text('Rule', style: EText.sectionTitle),
           const SizedBox(height: ELayout.spaceSm),
           Text(
             _rule.matchCaption,
@@ -442,7 +442,7 @@ class const _TargetCategoryPickerSheet({
         children: [
           Padding(
             padding: const EdgeInsets.all(ELayout.spaceLg),
-            child: Text('Target category', style: EText.section),
+            child: Text('Target category', style: EText.sectionTitle),
           ),
           Expanded(
             child: ListView(

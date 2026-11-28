@@ -92,7 +92,7 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Built-in category', style: EText.section),
+        Text('Built-in category', style: EText.sectionTitle),
         const SizedBox(height: ELayout.spaceMd),
         Text(
           widget.category!.name,
@@ -123,7 +123,7 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('New category', style: EText.section),
+        Text('New category', style: EText.sectionTitle),
         const SizedBox(height: ELayout.spaceMd),
         _identityFields(autofocus: true),
         if (_error != null) ...[
@@ -158,7 +158,7 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
 
     return ListView(
       children: [
-        Text(category.name, style: EText.section),
+        Text(category.name, style: EText.sectionTitle),
         if (category.isHousing) ...[
           const SizedBox(height: ELayout.spaceXs),
           Text('Built-in · housing', style: EText.caption),

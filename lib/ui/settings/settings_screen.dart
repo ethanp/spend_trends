@@ -25,15 +25,12 @@ class const SettingsScreen() extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: ETabBarOverlay.paddingOf(
-            context,
-            contentPadding: const EdgeInsets.fromLTRB(
-              ELayout.spaceLg,
-              ELayout.spaceMd,
-              ELayout.spaceLg,
-              32,
-            ),
-          ),
+          padding: const EdgeInsets.fromLTRB(
+            ELayout.spaceLg,
+            ELayout.spaceMd,
+            ELayout.spaceLg,
+            32,
+          ).plusBottomInset(context),
           children: [
             EReadableMeasure(
               maxWidth: ELayout.contentMaxWidth,

@@ -63,7 +63,7 @@ class _ManualAccountFormSheetState()
                 _isRecordingBalance
                     ? 'Update balance · ${widget.account!.displayName}'
                     : 'Add manual account',
-                style: EText.section,
+                style: EText.sectionTitle,
               ),
               if (!_isRecordingBalance) ..._accountFields(),
               const SizedBox(height: ELayout.spaceMd),

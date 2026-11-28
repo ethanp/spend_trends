@@ -28,7 +28,7 @@ class const CategoryBrowseList({
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: ETabBarOverlay.paddingOf(context),
+      padding: ELayout.pagePadding.plusBottomInset(context),
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceMd),
@@ -90,14 +90,10 @@ class const CategoryBrowseSection({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            section.title.toUpperCase(),
+            section.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EText.caption.copyWith(
-              color: EColors.textMuted,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.8,
-            ),
+            style: EText.sectionTitle,
           ),
           if (!_hidesSpendTotal) ...[
             const SizedBox(height: ELayout.spaceXs),

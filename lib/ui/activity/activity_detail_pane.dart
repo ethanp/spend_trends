@@ -52,15 +52,12 @@ class const ActivityDetailPane({
     }
 
     return ListView(
-      padding: ETabBarOverlay.paddingOf(
-        context,
-        contentPadding: const EdgeInsets.fromLTRB(
-          ELayout.spaceLg,
-          ELayout.spaceSm,
-          ELayout.spaceLg,
-          ELayout.spaceLg,
-        ),
-      ),
+      padding: const EdgeInsets.fromLTRB(
+        ELayout.spaceLg,
+        ELayout.spaceSm,
+        ELayout.spaceLg,
+        ELayout.spaceLg,
+      ).plusBottomInset(context),
       children: [_uncategorizedOverview()],
     );
   }
@@ -89,7 +86,7 @@ class const ActivityDetailPane({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Uncategorized', style: EText.section),
+        Text('Uncategorized', style: EText.sectionTitle),
         const SizedBox(height: ELayout.spaceSm),
         Text(
           totalCount == 0

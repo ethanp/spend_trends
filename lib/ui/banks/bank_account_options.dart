@@ -129,7 +129,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
               ),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Account type', style: EText.section),
+                child: Text('Account type', style: EText.sectionTitle),
               ),
             ),
             for (final kind in AccountKind.values)
@@ -188,7 +188,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
               ),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Tax type', style: EText.section),
+                child: Text('Tax type', style: EText.sectionTitle),
               ),
             ),
             _taxTreatmentTile(
@@ -277,7 +277,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
                 ELayout.spaceLg,
                 ELayout.spaceSm,
               ),
-              child: Text('Prior account of', style: EText.section),
+              child: Text('Prior account of', style: EText.sectionTitle),
             ),
             ListTile(
               title: Text(

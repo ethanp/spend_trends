@@ -23,7 +23,7 @@ class const CategoriesBurnPane({
         ? null
         : categoriesById[selectedCategoryId];
     return ListView(
-      padding: ETabBarOverlay.paddingOf(context),
+      padding: ELayout.pagePadding.plusBottomInset(context),
       children: [
         if (selected == null)
           _burnOverview()
@@ -59,9 +59,12 @@ class const CategoriesBurnPane({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Annual burn', style: EText.section),
+        Text('Annual burn', style: EText.sectionTitle),
         const SizedBox(height: ELayout.spaceSm),
-        Text(totalBurn == 0 ? '—' : formatCents(totalBurn), style: EText.title),
+        Text(
+          totalBurn == 0 ? '—' : formatCents(totalBurn),
+          style: EText.headline.small,
+        ),
         Text('/ yr across spend categories', style: EText.caption),
         const SizedBox(height: ELayout.spaceLg),
         Text(
@@ -109,7 +112,7 @@ class const CategoriesBurnPane({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(category.name, style: EText.section),
+        Text(category.name, style: EText.sectionTitle),
         if (builtInCaption != null) ...[
           const SizedBox(height: ELayout.spaceXs),
           Text(builtInCaption, style: EText.caption),

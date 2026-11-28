@@ -179,7 +179,7 @@ class _BanksPullFeedState() extends ConsumerState<BanksPullFeed> {
                   children: [
                     Text(
                       _dayFormat.format(localDate),
-                      style: EText.title.copyWith(
+                      style: EText.headline.small.copyWith(
                         fontSize: ELayout.typeSize(34),
                         fontWeight: FontWeight.w300,
                         height: 1.05,

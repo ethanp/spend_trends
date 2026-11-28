@@ -56,7 +56,7 @@ class _BankPullHistorySheetState() extends ConsumerState<BankPullHistorySheet> {
             ELayout.spaceLg,
             ELayout.spaceSm,
           ),
-          child: Text('Bank pulls', style: EText.section),
+          child: Text('Bank pulls', style: EText.sectionTitle),
         ),
         Expanded(
           child: pulls.isEmpty

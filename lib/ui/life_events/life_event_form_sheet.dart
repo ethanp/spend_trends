@@ -137,7 +137,7 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
   Widget _sheetHeader() {
     return Text(
       _isEditing ? 'Edit life event' : 'New life event',
-      style: EText.section,
+      style: EText.sectionTitle,
     );
   }
 

@@ -52,7 +52,10 @@ class const CategoryMergeTargetPicker({
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Retire ${category.name} into…', style: EText.section),
+                Text(
+                  'Retire ${category.name} into…',
+                  style: EText.sectionTitle,
+                ),
                 const SizedBox(height: ELayout.spaceXs),
                 Text(
                   'Retire ${category.name} into the survivor · moves transactions '

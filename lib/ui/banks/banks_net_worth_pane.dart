@@ -27,7 +27,7 @@ class const BanksNetWorthPane({
     if (selected != null) return BankAccountDetailPane(account: selected);
 
     return ListView(
-      padding: ETabBarOverlay.paddingOf(context),
+      padding: ELayout.pagePadding.plusBottomInset(context),
       children: [_netWorthOverview()],
     );
   }
@@ -66,9 +66,9 @@ class const BanksNetWorthPane({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Net worth now', style: EText.section),
+        Text('Net worth now', style: EText.sectionTitle),
         const SizedBox(height: ELayout.spaceSm),
-        Text(formatCents(totalCents), style: EText.title),
+        Text(formatCents(totalCents), style: EText.headline.small),
         Text(_holdingsCaption, style: EText.caption),
         if (kindLines.isNotEmpty) ...[
           const SizedBox(height: ELayout.spaceLg),

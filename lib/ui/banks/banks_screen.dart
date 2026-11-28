@@ -103,7 +103,7 @@ class _BanksScreenState() extends ConsumerState<BanksScreen> {
                   ),
                 ],
                 SliverToBoxAdapter(
-                  child: SizedBox(height: context.overlaidTabBarInset),
+                  child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
                 ),
               ],
             );

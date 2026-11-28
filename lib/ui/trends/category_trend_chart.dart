@@ -111,7 +111,7 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
         children: [
           Row(
             children: [
-              Flexible(child: Text(widget.title, style: EText.section)),
+              Flexible(child: Text(widget.title, style: EText.cardTitle)),
               if (widget.titleHelp != null) ...[
                 const SizedBox(width: ELayout.spaceXs),
                 HelpTooltip(message: widget.titleHelp!),

@@ -42,7 +42,7 @@ class const TrendsScreen() extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: ETabBarOverlay.paddingOf(context),
+          padding: ELayout.pagePadding.plusBottomInset(context),
           children: [_consciousSpendingNumbers(ref), ..._charts(ref)],
         ),
       ),

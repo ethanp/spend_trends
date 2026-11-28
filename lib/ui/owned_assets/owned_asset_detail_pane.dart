@@ -53,9 +53,9 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
     OwnedAssetWithValuations ownedAsset,
   ) {
     return ListView(
-      padding: ETabBarOverlay.paddingOf(context),
+      padding: ELayout.pagePadding.plusBottomInset(context),
       children: [
-        Text(ownedAsset.asset.name, style: EText.section),
+        Text(ownedAsset.asset.name, style: EText.sectionTitle),
         const SizedBox(height: ELayout.spaceXs),
         Text(ownedAsset.asset.kind.legendLabel, style: EText.caption),
         const SizedBox(height: ELayout.spaceLg),
@@ -64,7 +64,10 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: ELayout.spaceXs),
-        Text(formatCents(ownedAsset.currentValueCents), style: EText.title),
+        Text(
+          formatCents(ownedAsset.currentValueCents),
+          style: EText.headline.small,
+        ),
         if (ownedAsset.asset.soldOn != null) ...[
           const SizedBox(height: ELayout.spaceXs),
           Text(_soldCaption(ownedAsset), style: EText.caption),

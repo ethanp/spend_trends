@@ -95,7 +95,7 @@ class _TrendPointContributorsSheetState()
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Top contributors', style: EText.section),
+          Text('Top contributors', style: EText.sectionTitle),
           const SizedBox(height: ELayout.spaceXs),
           Text(
             '${widget.seriesName} · '

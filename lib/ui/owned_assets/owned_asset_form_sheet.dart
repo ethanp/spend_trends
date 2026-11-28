@@ -124,11 +124,11 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
 
   Widget _sheetHeader() {
     if (widget.updateValueOnly) {
-      return Text('Update value', style: EText.section);
+      return Text('Update value', style: EText.sectionTitle);
     }
     return Text(
       _isEditing ? 'Edit owned asset' : 'Add owned asset',
-      style: EText.section,
+      style: EText.sectionTitle,
     );
   }
 

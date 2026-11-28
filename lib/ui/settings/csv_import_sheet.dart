@@ -49,7 +49,7 @@ class _CsvImportSheetState() extends ConsumerState<CsvImportSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Import CSV', style: EText.section),
+              Text('Import CSV', style: EText.sectionTitle),
               const SizedBox(height: ELayout.spaceSm),
               Text(
                 'Needs columns for date, amount, and description.',

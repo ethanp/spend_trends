@@ -39,14 +39,7 @@ class const ConsciousSpendingNumbersCard({
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'YOUR THREE NUMBERS',
-            style: EText.label.small.copyWith(
-              color: EColors.textMuted,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.4,
-            ),
-          ),
+          const ECardHeader(title: 'Your three numbers'),
           const SizedBox(height: ELayout.spaceMd),
           EBalancedRowsTileGrid(
             minTileWidth: 260,

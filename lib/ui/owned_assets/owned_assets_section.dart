@@ -43,7 +43,7 @@ class const OwnedAssetsSection({
       children: [
         Row(
           children: [
-            Text('Owned assets', style: EText.section),
+            Text('Owned assets', style: EText.sectionTitle),
             const SizedBox(width: ELayout.spaceXs),
             const HelpTooltip(
               message:

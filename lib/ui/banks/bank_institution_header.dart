@@ -14,12 +14,7 @@ class const BankInstitutionHeader({
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final titleStyle = EText.body.large.copyWith(
-      fontWeight: FontWeight.w600,
-      height: 1.25,
-      letterSpacing: -0.2,
-      color: accentColor,
-    );
+    final titleStyle = EText.sectionTitle.copyWith(color: accentColor);
     if (sampleAccount.isCopilot) return Text(displayName, style: titleStyle);
     return BankNameRenameField(
       displayName: displayName,

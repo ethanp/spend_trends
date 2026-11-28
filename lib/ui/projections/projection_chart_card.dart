@@ -81,9 +81,8 @@ class const ProjectionChartCard({
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Savings by year (millions, today’s dollars)',
-            style: EText.section,
+          const ECardHeader(
+            title: 'Savings by year (millions, today’s dollars)',
           ),
           const SizedBox(height: ELayout.spaceMd),
           SizedBox(height: _chartHeight, child: _chart(lines, points)),
