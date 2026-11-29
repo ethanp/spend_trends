@@ -6,6 +6,7 @@ import 'package:spend_trends/domain/projection/life_plan.dart';
 import 'package:spend_trends/domain/projection/projection_assumptions.dart';
 import 'package:spend_trends/domain/projection/projection_starting_point.dart';
 import 'package:spend_trends/domain/projection/retirement_projection.dart';
+import 'package:spend_trends/data/repositories/life_events_repository.dart';
 import 'package:spend_trends/ui/projections/projection_assumptions_card.dart';
 import 'package:spend_trends/ui/projections/projections_providers.dart';
 
@@ -53,6 +54,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a changed assumption offers to clear back to its default', (
+    tester,
+  ) async {
+    final RetirementProjection changed = RetirementProjection(
+      start: projection.start,
+      lifePlan: projection.lifePlan,
+      assumptions: projection.assumptions.merged({'realReturnPercent': 5}),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: SizedBox(
+                width: 520,
+                child: ProjectionAssumptionsCard(projection: changed),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Clear'), findsOneWidget);
+  });
+
   test('saving an assumption keeps the last projection on screen', () async {
     final container = ProviderContainer(
       overrides: [
@@ -70,5 +98,47 @@ void main() {
     );
     expect(shown.isLoading, isFalse);
     expect(shown.value, same(projection));
+  });
+
+  test('the responder follows a drag without ever going back', () async {
+    final assumptions = ProjectionAssumptions(
+      birthDate: DateTime(1990, 11, 22),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        projectionAssumptionsProvider.overrideWith(
+          (ref) => Stream.value(assumptions),
+        ),
+        projectionStartingPointProvider.overrideWith(
+          (ref) async => projection.start,
+        ),
+        lifeEventsProvider.overrideWith((ref) async => const []),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(projectionAssumptionsProvider, (_, _) {});
+    await container.read(projectionAssumptionsProvider.future);
+    final List<ProjectionAssumptions?> followed = [];
+    container.listen(
+      draftedRespondedAssumptionsProvider,
+      (_, next) => followed.add(next),
+    );
+    final drafts = container.read(projectionAssumptionDraftsProvider.notifier);
+
+    drafts.drag('realReturnPercent', 4.0);
+    drafts.drag('realReturnPercent', 3.0);
+    while (container
+            .read(draftedRespondedAssumptionsProvider)
+            ?.realReturnPercent !=
+        3.0) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+
+    expect(followed, isNotEmpty);
+    expect(followed.whereType<ProjectionAssumptions>(), followed);
+    expect(
+      followed.last!.retirementAge,
+      greaterThanOrEqualTo(followed.first!.retirementAge),
+    );
   });
 }

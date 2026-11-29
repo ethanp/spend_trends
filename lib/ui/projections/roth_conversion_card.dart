@@ -9,16 +9,17 @@ import 'package:spend_trends/use_cases/projection/projection_assumptions_editor.
 /// Each Roth conversion choice on the same plan: lifetime tax, what heirs
 /// keep at the end age, and the earliest retirement age. Choosing a row
 /// saves it.
+/// The selected row is shaded blue when it is the best one and red when not;
+/// "best" marks the earliest retirement.
 class const RothConversionCard({required final RetirementProjection projection})
     extends ConsumerWidget {
-  static const _choiceWidth = 72.0;
+  static const _choiceWidth = 88.0;
   static const _figureWidth = 104.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<RothConversionOutcome> outcomes = RothConversionComparison(
-      projection,
-    ).outcomes;
+    final comparison = RothConversionComparison(projection);
+    final List<RothConversionOutcome> outcomes = comparison.outcomes;
     return ECard(
       kind: ESurfaceKind.row,
       child: Column(
@@ -35,7 +36,7 @@ class const RothConversionCard({required final RetirementProjection projection})
                 'paid early also costs its growth. Today’s dollars.',
           ),
           ELayout.vSpace.sm,
-          _outcomeTable(ref, outcomes),
+          _outcomeTable(ref, outcomes, comparison.bestForFire),
         ],
       ),
     );
@@ -43,14 +44,19 @@ class const RothConversionCard({required final RetirementProjection projection})
 
   /// As wide as its columns, so figures sit beside their choice however wide
   /// the card is; the chosen row's highlight spans just the table.
-  Widget _outcomeTable(WidgetRef ref, List<RothConversionOutcome> outcomes) {
+  Widget _outcomeTable(
+    WidgetRef ref,
+    List<RothConversionOutcome> outcomes,
+    RothConversionOutcome bestForFire,
+  ) {
     return EReadableMeasure(
       child: IntrinsicWidth(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _headerRow(),
-            for (final outcome in outcomes) _outcomeRow(ref, outcome),
+            for (final outcome in outcomes)
+              _outcomeRow(ref, outcome, bestForFire),
           ],
         ),
       ),
@@ -68,7 +74,11 @@ class const RothConversionCard({required final RetirementProjection projection})
     ),
   );
 
-  Widget _outcomeRow(WidgetRef ref, RothConversionOutcome outcome) {
+  Widget _outcomeRow(
+    WidgetRef ref,
+    RothConversionOutcome outcome,
+    RothConversionOutcome bestForFire,
+  ) {
     final bool isChosen =
         outcome.bracketPercent ==
         projection.assumptions.rothConversionBracketPercent;
@@ -79,12 +89,20 @@ class const RothConversionCard({required final RetirementProjection projection})
               'rothConversionBracketPercent': outcome.bracketPercent,
             }),
       child: Container(
-        color: isChosen ? EColors.accentSoft : null,
+        decoration: isChosen
+            ? BoxDecoration(
+                color: outcome == bestForFire
+                    ? EColors.accentSoft
+                    : EColors.dangerSoft,
+                borderRadius: ELayout.borderRadiusSm,
+              )
+            : null,
         padding: const EdgeInsets.symmetric(
           horizontal: ELayout.spaceXs,
           vertical: 3,
         ),
         child: _columns(
+          isBestForFire: outcome == bestForFire,
           choice: outcome.label,
           lifetimeTaxes: formatCentsWholeDollars(
             (outcome.lifetimeTaxesPresentValue * 100).round(),
@@ -108,13 +126,23 @@ class const RothConversionCard({required final RetirementProjection projection})
     required String lifetimeTaxes,
     required String leftToHeirs,
     required String earliestAge,
+    bool isBestForFire = false,
     required TextStyle style,
   }) {
     // Full width when there is room; shares what is left on a phone.
-    Widget figure(String text) => Flexible(
+    Widget figure(String text, {bool isBestForFire = false}) => Flexible(
       child: SizedBox(
         width: _figureWidth,
-        child: Text(text, textAlign: TextAlign.right, style: style),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (isBestForFire) _bestForFirePill(),
+            if (isBestForFire) ELayout.hSpace.sm,
+            Flexible(
+              child: Text(text, textAlign: TextAlign.right, style: style),
+            ),
+          ],
+        ),
       ),
     );
     return Row(
@@ -125,8 +153,27 @@ class const RothConversionCard({required final RetirementProjection projection})
         ),
         figure(lifetimeTaxes),
         figure(leftToHeirs),
-        figure(earliestAge),
+        figure(earliestAge, isBestForFire: isBestForFire),
       ],
     );
   }
+
+  /// Marks the choice that retires earliest, in the gap left of its age.
+  Widget _bestForFirePill() => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: EColors.successSoft,
+      borderRadius: ELayout.borderRadiusSm,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Text(
+        'best',
+        style: EText.caption.copyWith(
+          color: EColors.success,
+          fontSize: 11,
+          fontWeight: FontWeight.w300,
+        ),
+      ),
+    ),
+  );
 }

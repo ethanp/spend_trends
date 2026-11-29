@@ -22,6 +22,13 @@ class RothConversionComparison(final RetirementProjection projection) {
       if (ratePercent <= _highestBracketCompared) ratePercent,
   ].mapL(_outcomeFilling);
 
+  /// The choice that lets you retire earliest, ties going to the most left
+  /// to heirs. A choice that never reaches retirement loses to any that does.
+  RothConversionOutcome get bestForFire => outcomes.reduce(
+    (best, challenger) =>
+        challenger.isBetterForFireThan(best) ? challenger : best,
+  );
+
   RothConversionOutcome _outcomeFilling(int? bracketPercent) {
     final RetirementProjection filled =
         bracketPercent == projection.assumptions.rothConversionBracketPercent
@@ -82,5 +89,13 @@ class const RothConversionOutcome({
   required final double leftToHeirs,
   required final int? earliestRetirementAge,
 }) {
+  bool isBetterForFireThan(RothConversionOutcome other) {
+    final int? age = earliestRetirementAge;
+    final int? otherAge = other.earliestRetirementAge;
+    if (age == null || otherAge == null) return age != null && otherAge == null;
+    if (age != otherAge) return age < otherAge;
+    return leftToHeirs > other.leftToHeirs;
+  }
+
   String get label => bracketPercent == null ? 'None' : 'Fill $bracketPercent%';
 }

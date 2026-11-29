@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:ethan_utils/ethan_utils.dart';
+import 'package:spend_trends/domain/projection/assumption_sweep.dart';
 import 'package:spend_trends/domain/projection/life_event.dart';
 import 'package:spend_trends/domain/taxes/filing_status.dart';
 
@@ -18,9 +19,16 @@ import 'package:spend_trends/domain/taxes/filing_status.dart';
 /// income tax). Accounts with no recorded tax basis assume the share of
 /// taxable that is cost and of Roth that is contributions. A Roth conversion bracket fills ordinary income to the top of
 /// that bracket each retired year, converting what spending does not use.
+///
+/// One assumption, the [responder], is not set by hand: whenever the others
+/// change, it moves to the value that just keeps savings from running out
+/// (see AssumptionResponder). Its saved value is only where it last was.
 class const ProjectionAssumptions({
   final DateTime? birthDate,
   final int retirementAge = 45,
+
+  /// The key of the assumption that adjusts itself to the others.
+  final String responder = 'retirementAge',
   final int endAge = 95,
   final double realReturnPercent = 6,
   final double inflationPercent = 3.4,
@@ -92,6 +100,7 @@ class const ProjectionAssumptions({
         _ => null,
       },
       retirementAge: json['retirementAge'] as int? ?? defaults.retirementAge,
+      responder: json['responder'] as String? ?? defaults.responder,
       endAge: json['endAge'] as int? ?? defaults.endAge,
       realReturnPercent:
           (json['realReturnPercent'] as num?)?.toDouble() ??
@@ -130,6 +139,7 @@ class const ProjectionAssumptions({
   Map<String, Object?> toJson() => {
     'birthDate': birthDate?.dayKey,
     'retirementAge': retirementAge,
+    'responder': responder,
     'endAge': endAge,
     'realReturnPercent': realReturnPercent,
     'inflationPercent': inflationPercent,
@@ -160,6 +170,14 @@ class const ProjectionAssumptions({
   /// override, the birth date, or the assumed move).
   ProjectionAssumptions merged(Map<String, dynamic> changes) {
     final merged = ProjectionAssumptions.fromJson({...toJson(), ...changes});
+    if (!AssumptionSweepRange.responderCandidates.containsKey(
+      merged.responder,
+    )) {
+      throw ArgumentError(
+        'responder must be one of '
+        '${AssumptionSweepRange.responderCandidates.keys.toList()}.',
+      );
+    }
     final int? bracketPercent = merged.rothConversionBracketPercent;
     if (bracketPercent != null &&
         !merged.filingStatus.fillableBracketPercents.contains(bracketPercent)) {
@@ -170,4 +188,9 @@ class const ProjectionAssumptions({
     }
     return merged;
   }
+
+  /// Whether [other] differs from this only in the responder's value: what a
+  /// save of the other assumptions leaves once the responder has caught up.
+  bool matchesApartFromResponderValue(ProjectionAssumptions other) =>
+      merged({responder: other.toJson()[responder]}) == other;
 }

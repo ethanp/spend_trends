@@ -366,7 +366,7 @@ void main() {
     expect(withCollege[3].liquid, greaterThan(withoutCollege[3].liquid));
   });
 
-  test('a higher real return never asks you to invest more', () {
+  test('a higher real return never makes the responder retire later', () {
     final sweep = AssumptionSweep(
       projection: RetirementProjection(
         lifePlan: LifePlan(const []),
@@ -377,15 +377,14 @@ void main() {
       min: 2,
       max: 9,
       step: 0.1,
-      outcomeKind: SweepOutcomeKind.investingPercentNeeded,
     );
-    final investingPercents = sweep.points.mapL((point) => point.outcome!);
+    final retirementAges = sweep.points.mapL((point) => point.responderValue);
     expect(sweep.points.first.value, 2);
     expect(sweep.points.last.value, 9);
-    for (var index = 1; index < investingPercents.length; index++) {
+    for (var index = 1; index < retirementAges.length; index++) {
       expect(
-        investingPercents[index],
-        lessThanOrEqualTo(investingPercents[index - 1]),
+        retirementAges[index],
+        lessThanOrEqualTo(retirementAges[index - 1]),
       );
     }
   });

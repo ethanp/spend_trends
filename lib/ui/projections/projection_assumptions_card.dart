@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 import 'package:spend_trends/domain/projection/assumption_sweep.dart';
 import 'package:spend_trends/domain/projection/retirement_projection.dart';
 import 'package:spend_trends/domain/taxes/filing_status.dart';
-import 'package:spend_trends/ui/projections/projections_providers.dart';
 import 'package:spend_trends/use_cases/projection/projection_assumptions_editor.dart';
 import 'package:spend_trends/ui/widgets/app_date_picker.dart';
 
@@ -33,13 +32,14 @@ class const ProjectionAssumptionsCard({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: ELayout.spaceMd,
         children: [
-          ECardHeader(
+          const ECardHeader(
             title: 'Assumptions',
             blurb:
-                'Today’s dollars. The line under each slider is what it does '
-                'across its range: % of pay to invest to retire at '
-                '${projection.assumptions.retirementAge}, or for spending, '
-                'the earliest retirement age. Jobs, homes, and children are '
+                'Today’s dollars. One slider responds: it moves itself to the '
+                'value that just keeps savings from running out as you change '
+                'the others (retirement age by default; turn on Respond under '
+                'another to switch). The line under each slider is where the '
+                'responder settles across its range. Jobs, homes, and children are '
                 'life events; an assumed move tries one without adding it '
                 'there. Taxes are 2026 federal brackets. Accounts with a '
                 'recorded tax basis use it; the rest take the share set '
@@ -171,105 +171,51 @@ class const ProjectionAssumptionsCard({
   List<AssumptionSlider> _sliders() => [
     AssumptionSlider(
       label: 'Planned retirement age',
-      range: const AssumptionSweepRange(
-        assumptionKey: 'retirementAge',
-        min: 35,
-        max: 70,
-        step: 1,
-        outcomeKind: SweepOutcomeKind.investingPercentNeeded,
-      ),
+      range: AssumptionSweepRange.retirementAge,
       caption: (value) => '${value.round()}',
     ),
     AssumptionSlider(
       label: 'Non-housing spending',
-      range: const AssumptionSweepRange(
-        assumptionKey: 'spendingOverrideAnnualDollars',
-        min: 30000,
-        max: 150000,
-        step: 1000,
-        outcomeKind: SweepOutcomeKind.earliestRetirementAge,
-      ),
+      range: AssumptionSweepRange.nonHousingSpending,
       actualValue: projection.start.nonHousingSpendingAnnual,
       caption: (value) =>
           '${formatCentsWholeDollars((value * 100).round())}/yr',
     ),
     AssumptionSlider(
       label: 'Real return',
-      range: const AssumptionSweepRange(
-        assumptionKey: 'realReturnPercent',
-        min: 2,
-        max: 9,
-        step: 0.1,
-        outcomeKind: SweepOutcomeKind.investingPercentNeeded,
-      ),
+      range: AssumptionSweepRange.realReturn,
       caption: (value) => '${value.toStringAsFixed(1)}%',
     ),
     AssumptionSlider(
       label: 'Inflation',
-      range: const AssumptionSweepRange(
-        assumptionKey: 'inflationPercent',
-        min: 1,
-        max: 6,
-        step: 0.1,
-        outcomeKind: SweepOutcomeKind.investingPercentNeeded,
-      ),
+      range: AssumptionSweepRange.inflation,
       caption: (value) => '${value.toStringAsFixed(1)}%',
     ),
     AssumptionSlider(
       label: 'Taxable cost, where unknown',
-      range: const AssumptionSweepRange(
-        assumptionKey: 'taxableCostPercent',
-        min: 0,
-        max: 100,
-        step: 1,
-        outcomeKind: SweepOutcomeKind.investingPercentNeeded,
-      ),
+      range: AssumptionSweepRange.taxableCost,
       caption: (value) => '${value.round()}% of value',
     ),
     AssumptionSlider(
       label: 'Roth contributions, where unknown',
-      range: const AssumptionSweepRange(
-        assumptionKey: 'rothContributionsPercent',
-        min: 0,
-        max: 100,
-        step: 1,
-        outcomeKind: SweepOutcomeKind.investingPercentNeeded,
-      ),
+      range: AssumptionSweepRange.rothContributions,
       caption: (value) => '${value.round()}% of balance',
     ),
     AssumptionSlider(
       label: 'Marketplace plan, one adult today',
-      range: const AssumptionSweepRange(
-        assumptionKey: 'marketplacePremiumMonthlyDollars',
-        min: 200,
-        max: 1500,
-        step: 10,
-        outcomeKind: SweepOutcomeKind.investingPercentNeeded,
-      ),
+      range: AssumptionSweepRange.marketplacePremium,
       caption: (value) =>
           '${formatCentsWholeDollars((value * 100).round())}/mo',
     ),
     AssumptionSlider(
       label: 'Social Security from 62',
-      range: const AssumptionSweepRange(
-        assumptionKey: 'socialSecurityMonthlyDollars',
-        min: 0,
-        max: 5000,
-        step: 50,
-        outcomeKind: SweepOutcomeKind.investingPercentNeeded,
-      ),
+      range: AssumptionSweepRange.socialSecurity,
       caption: (value) =>
           '${formatCentsWholeDollars((value * 100).round())}/mo',
     ),
     AssumptionSlider(
       label: 'Plan through age',
-      range: const AssumptionSweepRange(
-        assumptionKey: 'endAge',
-        min: 80,
-        max: 105,
-        step: 1,
-        outcomeKind: SweepOutcomeKind.investingPercentNeeded,
-      ),
+      range: AssumptionSweepRange.planThroughAge,
       caption: (value) => '${value.round()}',
     ),
   ];
@@ -286,7 +232,6 @@ class const ProjectionAssumptionsCard({
           min: thisYear.toDouble(),
           max: (thisYear + 25).toDouble(),
           step: 1,
-          outcomeKind: SweepOutcomeKind.investingPercentNeeded,
         ),
         caption: (value) => '${value.round()}',
       ),
@@ -297,7 +242,6 @@ class const ProjectionAssumptionsCard({
           min: 250000,
           max: 2000000,
           step: 10000,
-          outcomeKind: SweepOutcomeKind.investingPercentNeeded,
         ),
         caption: (value) => formatCentsWholeDollars((value * 100).round()),
       ),
@@ -308,7 +252,6 @@ class const ProjectionAssumptionsCard({
           min: 0,
           max: 1000000,
           step: 5000,
-          outcomeKind: SweepOutcomeKind.investingPercentNeeded,
         ),
         caption: (value) => formatCentsWholeDollars((value * 100).round()),
       ),
@@ -319,7 +262,6 @@ class const ProjectionAssumptionsCard({
           min: 3,
           max: 9,
           step: 0.05,
-          outcomeKind: SweepOutcomeKind.investingPercentNeeded,
         ),
         caption: (value) => '${value.toStringAsFixed(2)}%',
       ),

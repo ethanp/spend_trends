@@ -7,6 +7,7 @@ import 'package:spend_trends/domain/accounts/account.dart';
 import 'package:spend_trends/domain/categories/category.dart';
 import 'package:spend_trends/domain/projection/life_event.dart';
 import 'package:spend_trends/domain/accounts/owned_asset.dart';
+import 'package:spend_trends/domain/projection/assumption_responder.dart';
 import 'package:spend_trends/domain/projection/assumption_sweep.dart';
 import 'package:spend_trends/domain/projection/life_plan.dart';
 import 'package:spend_trends/domain/projection/projection_assumptions.dart';
@@ -58,13 +59,46 @@ final projectionStartingPointProvider = FutureProvider<ProjectionStartingPoint>(
   },
 );
 
+/// [assumptions] with the responder moved to the edge of solvency, for the
+/// saved assumptions: they change rarely, so each solve is cached by value.
+final respondedAssumptionsProvider = FutureProvider.autoDispose
+    .family<ProjectionAssumptions, ProjectionAssumptions>((
+      ref,
+      assumptions,
+    ) async {
+      final ProjectionStartingPoint start = await ref.watch(
+        projectionStartingPointProvider.future,
+      );
+      final LifePlan lifePlan = LifePlan(
+        await ref.watch(lifeEventsProvider.future),
+      );
+      return _solveResponderOffMainIsolate(start, lifePlan, assumptions);
+    });
+
+/// Each solve re-runs the projection several times, so it runs on another
+/// isolate to keep frames smooth.
+Future<ProjectionAssumptions> _solveResponderOffMainIsolate(
+  ProjectionStartingPoint start,
+  LifePlan lifePlan,
+  ProjectionAssumptions assumptions,
+) => Isolate.run(
+  () => AssumptionResponder(
+    start: start,
+    lifePlan: lifePlan,
+    assumptions: assumptions,
+  ).solved,
+);
+
 /// The projection from the live starting point, life events, and the saved
-/// assumptions.
+/// assumptions, with the responder moved to fit the others.
 final retirementProjectionProvider = FutureProvider<RetirementProjection>((
   ref,
 ) async {
-  final ProjectionAssumptions assumptions = await ref.watch(
+  final ProjectionAssumptions saved = await ref.watch(
     projectionAssumptionsProvider.future,
+  );
+  final ProjectionAssumptions assumptions = await ref.watch(
+    respondedAssumptionsProvider(saved).future,
   );
   final ProjectionStartingPoint start = await ref.watch(
     projectionStartingPointProvider.future,
@@ -107,11 +141,76 @@ class ProjectionAssumptionDrafts() extends Notifier<Map<String, Object?>> {
       previous,
       next,
     ) {
-      if (next.value?.assumptions == saved && !completer.isCompleted) {
+      final ProjectionAssumptions? shown = next.value?.assumptions;
+      if (shown != null &&
+          saved.matchesApartFromResponderValue(shown) &&
+          !completer.isCompleted) {
         completer.complete();
       }
     }, fireImmediately: true);
     return completer.future.whenComplete(subscription.close);
+  }
+}
+
+/// The saved assumptions with the drafts applied; null while nothing is
+/// being dragged or before the saved assumptions load.
+final _draftedAssumptionsProvider = Provider<ProjectionAssumptions?>((ref) {
+  final Map<String, Object?> drafts = ref.watch(
+    projectionAssumptionDraftsProvider,
+  );
+  if (drafts.isEmpty) return null;
+  return ref.watch(projectionAssumptionsProvider).value?.merged(drafts);
+});
+
+/// The responder's value for the assumptions being dragged, kept current
+/// while a slider moves.
+///
+/// Solving takes longer than a frame, so this follows the drag the way a
+/// latest-wins loop does: one solve at a time, each started from the newest
+/// dragged values, and a result is published even if the drag has moved on
+/// (it is only a little behind). The state never goes back to an older
+/// value, and nothing waits in a queue: values dragged past mid-solve are
+/// skipped. Null when nothing is being dragged.
+final draftedRespondedAssumptionsProvider =
+    NotifierProvider<DraftedRespondedAssumptions, ProjectionAssumptions?>(
+      DraftedRespondedAssumptions.new,
+    );
+
+class DraftedRespondedAssumptions() extends Notifier<ProjectionAssumptions?> {
+  ProjectionAssumptions? _newestDragged;
+  var _isSolving = false;
+
+  @override
+  ProjectionAssumptions? build() {
+    ref.listen(_draftedAssumptionsProvider, (_, dragged) {
+      _newestDragged = dragged;
+      if (dragged == null) {
+        state = null;
+        return;
+      }
+      if (!_isSolving) unawaited(_solveUntilCaughtUp());
+    }, fireImmediately: true);
+    return null;
+  }
+
+  Future<void> _solveUntilCaughtUp() async {
+    _isSolving = true;
+    try {
+      ProjectionAssumptions? solvedFor;
+      while (_newestDragged != null && _newestDragged != solvedFor) {
+        solvedFor = _newestDragged;
+        final ProjectionAssumptions responded =
+            await _solveResponderOffMainIsolate(
+              await ref.read(projectionStartingPointProvider.future),
+              LifePlan(await ref.read(lifeEventsProvider.future)),
+              solvedFor!,
+            );
+        if (!ref.mounted || _newestDragged == null) return;
+        state = responded;
+      }
+    } finally {
+      _isSolving = false;
+    }
   }
 }
 
@@ -130,11 +229,16 @@ final draftedRetirementProjectionProvider =
       final RetirementProjection? saved = savedAsync.value;
       if (saved == null) return savedAsync;
       if (drafts.isEmpty) return AsyncData(saved);
+      // The dragged values apply at once; the responder keeps the latest
+      // value solved for them, or its saved place before the first lands.
+      final ProjectionAssumptions drafted =
+          (ref.watch(draftedRespondedAssumptionsProvider) ?? saved.assumptions)
+              .merged(drafts);
       return AsyncData(
         RetirementProjection(
           start: saved.start,
           lifePlan: saved.lifePlan,
-          assumptions: saved.assumptions.merged(drafts),
+          assumptions: drafted,
         ),
       );
     });
@@ -158,28 +262,6 @@ final assumptionSweepProvider =
           min: range.min,
           max: range.max,
           step: range.step,
-          outcomeKind: range.outcomeKind,
         ).points,
       );
     });
-
-/// Which assumption a sweep moves, across what range, and what it reads.
-class const AssumptionSweepRange({
-  required final String assumptionKey,
-  required final double min,
-  required final double max,
-  required final double step,
-  required final SweepOutcomeKind outcomeKind,
-}) {
-  @override
-  bool operator ==(Object other) =>
-      other is AssumptionSweepRange &&
-      other.assumptionKey == assumptionKey &&
-      other.min == min &&
-      other.max == max &&
-      other.step == step &&
-      other.outcomeKind == outcomeKind;
-
-  @override
-  int get hashCode => Object.hash(assumptionKey, min, max, step, outcomeKind);
-}

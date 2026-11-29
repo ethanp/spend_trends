@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spend_trends/agent_api/categorization_snapshot.dart';
+import 'package:spend_trends/domain/projection/assumption_responder.dart';
 import 'package:spend_trends/domain/projection/retirement_projection.dart';
 import 'package:spend_trends/data/repositories/life_events_repository.dart';
 import 'package:spend_trends/data/repositories/owned_assets_repository.dart';
@@ -20,7 +21,7 @@ class const LiveRetirementProjection({
     final LifeEventsRepository lifeEventsRepository = await container.read(
       lifeEventsRepositoryProvider.future,
     );
-    return RetirementProjection.fromLiveData(
+    final RetirementProjection saved = RetirementProjection.fromLiveData(
       today: DateTime.now(),
       assumptions: await settingsRepository.loadAssumptions(),
       accounts: snapshot.accounts,
@@ -28,6 +29,15 @@ class const LiveRetirementProjection({
       transactions: snapshot.transactions,
       categories: snapshot.categories,
       lifeEvents: await lifeEventsRepository.listNewestFirst(),
+    );
+    return RetirementProjection(
+      start: saved.start,
+      lifePlan: saved.lifePlan,
+      assumptions: AssumptionResponder(
+        start: saved.start,
+        lifePlan: saved.lifePlan,
+        assumptions: saved.assumptions,
+      ).solved,
     );
   }
 }
