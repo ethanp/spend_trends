@@ -3,7 +3,7 @@ import 'package:spend_trends/domain/accounts/account.dart';
 import 'package:spend_trends/domain/accounts/account_kind.dart';
 
 /// How an account's money is taxed when it is spent, for retirement
-/// projections. Inferred from the account unless set on Banks.
+/// retirement. Inferred from the account unless set on Banks.
 enum AccountTaxTreatment({final String? _label}) {
   /// Pre-tax (401(k), traditional / rollover IRA): withdrawals taxed as income.
   traditional(),

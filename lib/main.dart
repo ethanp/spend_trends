@@ -7,7 +7,7 @@ import 'package:spend_trends/ui/activity/activity_screen.dart';
 import 'package:spend_trends/ui/banks/banks_screen.dart';
 import 'package:spend_trends/ui/categories/categories_screen.dart';
 import 'package:spend_trends/ui/life_events/life_events_screen.dart';
-import 'package:spend_trends/ui/projections/projections_screen.dart';
+import 'package:spend_trends/ui/retirement/retirement_screen.dart';
 import 'package:spend_trends/ui/settings/settings_screen.dart';
 import 'package:spend_trends/ui/trends/trends_screen.dart';
 import 'package:spend_trends/data/sync/sync_config.dart';
@@ -16,8 +16,8 @@ const _mainTabs = <EMainTab>[
   EMainTab(icon: Icons.bar_chart, label: 'Trends', screen: TrendsScreen()),
   EMainTab(
     icon: Icons.trending_up,
-    label: 'Projections',
-    screen: ProjectionsScreen(),
+    label: 'Retirement',
+    screen: RetirementScreen(),
   ),
   EMainTab(icon: Icons.account_balance, label: 'Banks', screen: BanksScreen()),
   EMainTab(icon: Icons.flag, label: 'Life Events', screen: LifeEventsScreen()),

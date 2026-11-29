@@ -163,18 +163,21 @@ void main() {
     );
     const threeImmediateRetries = [Duration.zero, Duration.zero, Duration.zero];
 
-    test('a bridge error that clears on a retry returns the Account Set', () async {
-      final outageClient = _BridgeOutageClient(failuresBeforeSuccess: 2);
-      final client = SimpleFinClient(
-        httpClient: outageClient,
-        serverErrorRetryDelays: threeImmediateRetries,
-      );
+    test(
+      'a bridge error that clears on a retry returns the Account Set',
+      () async {
+        final outageClient = _BridgeOutageClient(failuresBeforeSuccess: 2);
+        final client = SimpleFinClient(
+          httpClient: outageClient,
+          serverErrorRetryDelays: threeImmediateRetries,
+        );
 
-      final accountSet = await client.fetchAccounts(accessUrl: accessUrl);
+        final accountSet = await client.fetchAccounts(accessUrl: accessUrl);
 
-      expect(accountSet.accounts, isEmpty);
-      expect(outageClient.requestCount, 3);
-    });
+        expect(accountSet.accounts, isEmpty);
+        expect(outageClient.requestCount, 3);
+      },
+    );
 
     test('a bridge error on every retry fails after the last one', () async {
       final outageClient = _BridgeOutageClient();

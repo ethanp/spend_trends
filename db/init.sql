@@ -119,7 +119,7 @@ CREATE TABLE IF NOT EXISTS owned_asset_valuations (
 CREATE INDEX IF NOT EXISTS owned_asset_valuations_asset_valued
     ON owned_asset_valuations (owned_asset_id, valued_on DESC);
 
-CREATE TABLE IF NOT EXISTS projection_settings (
+CREATE TABLE IF NOT EXISTS retirement_settings (
     id TEXT PRIMARY KEY,
     settings_json TEXT NOT NULL
 );

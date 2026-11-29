@@ -49,8 +49,8 @@ Four layers, each grouped by subject inside (`accounts/`, `categories/`, …):
 
 | Dir | Role |
 |-----|------|
-| `domain/` | Plain Dart models and rules: transactions, categories, accounts, trend math, projection. No Flutter, Riverpod, or database. |
-| `use_cases/` | Operations that change data: categorize, SimpleFIN pull, CSV import, manual balances, projection assumptions. |
+| `domain/` | Plain Dart models and rules: transactions, categories, accounts, trend math, retirement. No Flutter, Riverpod, or database. |
+| `use_cases/` | Operations that change data: categorize, SimpleFIN pull, CSV import, manual balances, retirement assumptions. |
 | `data/` | PowerSync repositories + their read providers, SimpleFIN client, Copilot CSV / Empower parsers, LLM prompt. |
 | `ui/` | One folder per tab (`activity/`, `banks/`, `trends/`, …) plus `widgets/` and `theme/`. |
 | `agent_api/` | Loopback HTTP API for agent categorization audits (macOS). |
@@ -101,7 +101,7 @@ the app then binds a free port and writes the one it serves on to
 `~/Library/Application Support/com.ethan.spend_trends/agent_api_port`, which
 `scripts/agent_api` and the `spend-trends` MCP server
 (`scripts/agent_api_mcp_server.mjs`, registered in the workspace `.mcp.json`)
-read. Agents use the MCP tools (`get_context`, `get_projections`,
+read. Agents use the MCP tools (`get_context`, `get_retirement`,
 `plan_rules`, `apply_rules`, `request`, …). Routes call the same repositories and `Categorizer` the UI
 uses; writes go through PowerSync and sync to other devices. Every route
 except `/health` needs `Authorization: Bearer $AGENT_API_TOKEN`.
@@ -129,7 +129,7 @@ truth; this table is a map).
 | Categories, groups | `GET /categories`, `POST /categories`, `PATCH /categories/<id>`, `POST /categories/<id>/merge`, `POST /groups` |
 | Banks, accounts, imports | `POST /banks/pull`, `PATCH /accounts/<id>`, `POST /accounts/manual`, `POST /accounts`, `POST /transactions/import` |
 | Empower history | `GET`/`POST /imports/empower`, `POST /imports/empower/tax-basis`; the pull itself is in [docs/empower_transactions_pull.md](docs/empower_transactions_pull.md) |
-| Projections | `GET /projections`, `PATCH /projections/assumptions` |
+| Retirement | `GET /retirement`, `PATCH /retirement/assumptions` |
 
 Writes that delete or rewrite rows take a dry run or preview first; use it.
 

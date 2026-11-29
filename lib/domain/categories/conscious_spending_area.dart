@@ -1,5 +1,5 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/projection/retirement_projection.dart';
+import 'package:spend_trends/domain/retirement/retirement.dart';
 
 /// Ramit Sethi's conscious-spending buckets (share of pay: take-home plus
 /// payroll contributions, as Ramit adds 401(k) back), minus savings goals:
@@ -73,7 +73,7 @@ class const ConsciousSpendingGuideline({
   );
 
   /// Ramit's target, except Investments, which uses what retiring at the
-  /// planned age needs once a projection exists.
+  /// planned age needs once a retirement plan exists.
   factory forArea(
     ConsciousSpendingArea area, {
     RetirementSavingsTarget? retirementTarget,

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spend_trends/data/repositories/categories_repository.dart';
 import 'package:spend_trends/app_identity.dart';
-import 'package:spend_trends/ui/projections/fire_outlook_card.dart';
+import 'package:spend_trends/ui/retirement/fire_outlook_card.dart';
 import 'package:spend_trends/domain/categories/category.dart';
 import 'package:spend_trends/domain/categories/category_spend_pace.dart';
 import 'package:spend_trends/ui/categories/categories_spending_pane.dart';
@@ -35,6 +35,7 @@ class _CategoriesScreenState() extends ConsumerState<CategoriesScreen> {
       appBar: EAppHeader(
         eyebrow: AppIdentity.displayName,
         title: 'Categories',
+        extraActionLines: 1,
         leading: const ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
         actions: [

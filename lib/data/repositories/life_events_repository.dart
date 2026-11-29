@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:spend_trends/domain/projection/life_event.dart';
+import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

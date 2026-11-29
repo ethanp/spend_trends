@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
 import 'package:spend_trends/domain/categories/conscious_spending_numbers.dart';
-import 'package:spend_trends/domain/projection/retirement_projection.dart';
-import 'package:spend_trends/ui/projections/projections_providers.dart';
+import 'package:spend_trends/domain/retirement/retirement.dart';
+import 'package:spend_trends/ui/retirement/retirement_providers.dart';
 import 'package:spend_trends/ui/trends/conscious_spending_numbers_card.dart';
 
 /// The card at an iPhone 14 Pro Max and at a quarter, half, and all of a
@@ -91,9 +91,7 @@ void main() {
 Widget _cardScreen(ConsciousSpendingNumbers numbers) {
   return ProviderScope(
     overrides: [
-      retirementProjectionProvider.overrideWith(
-        (ref) => Completer<RetirementProjection>().future,
-      ),
+      retirementProvider.overrideWith((ref) => Completer<Retirement>().future),
     ],
     child: MaterialApp(
       theme: ETheme.material3Dark,

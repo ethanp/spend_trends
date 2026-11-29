@@ -1,0 +1,22 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
+import 'package:spend_trends/data/repositories/retirement_settings_repository.dart';
+
+/// Saves assumption changes (JSON-shaped keys, see
+/// [RetirementAssumptions.merged]) to the synced row, which
+/// [retirementAssumptionsProvider] follows.
+class RetirementAssumptionsEditor(final Ref _ref) {
+  Future<RetirementAssumptions> apply(Map<String, dynamic> changes) async {
+    final RetirementSettingsRepository repository = await _ref.read(
+      retirementSettingsRepositoryProvider.future,
+    );
+    final updated = (await repository.loadAssumptions()).merged(changes);
+    await repository.saveAssumptions(updated);
+    return updated;
+  }
+}
+
+final retirementAssumptionsEditorProvider =
+    Provider<RetirementAssumptionsEditor>(RetirementAssumptionsEditor.new);

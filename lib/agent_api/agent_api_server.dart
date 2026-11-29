@@ -16,7 +16,7 @@ import 'package:spend_trends/agent_api/agent_api_life_plan_routes.dart';
 import 'package:spend_trends/agent_api/agent_api_bank_routes.dart';
 import 'package:spend_trends/agent_api/agent_api_import_routes.dart';
 import 'package:spend_trends/agent_api/agent_api_json.dart';
-import 'package:spend_trends/agent_api/agent_api_projection_routes.dart';
+import 'package:spend_trends/agent_api/agent_api_retirement_routes.dart';
 import 'package:spend_trends/agent_api/agent_api_read_routes.dart';
 import 'package:spend_trends/agent_api/agent_api_write_routes.dart';
 
@@ -90,7 +90,7 @@ class AgentApiServer({
     AgentApiReadRoutes(container: container).mount(router);
     AgentApiWriteRoutes(container: container).mount(router);
     AgentApiImportRoutes(container: container).mount(router);
-    AgentApiProjectionRoutes(container: container).mount(router);
+    AgentApiRetirementRoutes(container: container).mount(router);
     AgentApiBankRoutes(container: container).mount(router);
     _httpServer = await shelf_io.serve(
       const Pipeline()

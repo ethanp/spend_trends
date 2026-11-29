@@ -160,16 +160,16 @@ const tools = [
     toRequest: () => ['GET', '/context'],
   },
   {
-    name: 'get_projections',
+    name: 'get_retirement',
     description:
-      'GET /projections: the Projections tab retirement projection (earliest retirement / FIRE age, savings target, assumptions, Roth conversion comparison, every year in today\'s dollars).',
+      'GET /retirement: the Retirement tab retirement (earliest retirement / FIRE age, savings target, assumptions, Roth conversion comparison, every year in today\'s dollars).',
     inputSchema: { type: 'object', properties: {} },
-    toRequest: () => ['GET', '/projections'],
+    toRequest: () => ['GET', '/retirement'],
   },
   {
-    name: 'patch_projection_assumptions',
+    name: 'patch_retirement_assumptions',
     description:
-      'PATCH /projections/assumptions: change projection assumptions. Pass only the fields to change, using the keys from get_projections\' "assumptions" (e.g. {"retirementAge": 50}).',
+      'PATCH /retirement/assumptions: change retirement assumptions. Pass only the fields to change, using the keys from get_retirement\' "assumptions" (e.g. {"retirementAge": 50}).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -181,7 +181,7 @@ const tools = [
       },
       required: ['assumptions'],
     },
-    toRequest: ({ assumptions }) => ['PATCH', '/projections/assumptions', assumptions],
+    toRequest: ({ assumptions }) => ['PATCH', '/retirement/assumptions', assumptions],
   },
   {
     name: 'get_transactions',
@@ -259,7 +259,7 @@ async function handleRpc(rpc) {
         capabilities: { tools: {} },
         serverInfo: { name: 'spend-trends', version: '1.0.0' },
         instructions:
-          'Typed access to the running Spend Trends macOS app (finances: FIRE age, projections, categories, rules). Call get_context before categorizing.',
+          'Typed access to the running Spend Trends macOS app (finances: FIRE age, retirement, categories, rules). Call get_context before categorizing.',
       };
     case 'ping':
       return {};

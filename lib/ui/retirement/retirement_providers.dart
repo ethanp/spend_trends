@@ -1,0 +1,257 @@
+import 'dart:async';
+import 'dart:isolate';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spend_trends/use_cases/retirement/retirement_assumptions_editor.dart';
+import 'package:spend_trends/domain/accounts/account.dart';
+import 'package:spend_trends/domain/categories/category.dart';
+import 'package:spend_trends/domain/retirement/life_event.dart';
+import 'package:spend_trends/domain/accounts/owned_asset.dart';
+import 'package:spend_trends/domain/retirement/planned_retirement_age.dart';
+import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
+import 'package:spend_trends/domain/retirement/life_plan.dart';
+import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
+import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
+import 'package:spend_trends/domain/retirement/retirement.dart';
+import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:spend_trends/data/repositories/transactions_repository.dart';
+import 'package:spend_trends/data/repositories/accounts_repository.dart';
+import 'package:spend_trends/data/repositories/categories_repository.dart';
+import 'package:spend_trends/data/repositories/life_events_repository.dart';
+import 'package:spend_trends/data/repositories/owned_assets_repository.dart';
+import 'package:spend_trends/data/repositories/retirement_settings_repository.dart';
+
+/// The saved assumptions, following their synced row: a save here or on
+/// another device re-runs the retirement once, and nothing else reloads.
+final retirementAssumptionsProvider = StreamProvider<RetirementAssumptions>((
+  ref,
+) async* {
+  final RetirementSettingsRepository repository = await ref.watch(
+    retirementSettingsRepositoryProvider.future,
+  );
+  yield* repository.watchAssumptions();
+});
+
+/// Live balances, homes, and last year's flows, as of today. Scans every
+/// transaction, so it is kept apart from the assumptions: saving one does
+/// not rebuild it.
+final retirementStartingPointProvider = FutureProvider<RetirementStartingPoint>(
+  (ref) async {
+    final Map<String, Account> accounts = await ref.watch(
+      accountsMapProvider.future,
+    );
+    final List<OwnedAssetWithValuations> ownedAssets = await ref.watch(
+      ownedAssetsListProvider.future,
+    );
+    final List<BankTransaction> transactions = await ref.watch(
+      transactionsListProvider.future,
+    );
+    final List<SpendCategory> categories = await ref.watch(
+      categoriesListProvider.future,
+    );
+    return RetirementStartingPoint.from(
+      today: DateTime.now(),
+      accounts: accounts.values.toList(),
+      ownedAssets: ownedAssets,
+      transactions: transactions,
+      categories: categories,
+    );
+  },
+);
+
+/// [assumptions] with the retirement age fitted to the others, for the
+/// saved assumptions: they change rarely, so each solve is cached by value.
+final fittedAssumptionsProvider = FutureProvider.autoDispose
+    .family<RetirementAssumptions, RetirementAssumptions>((
+      ref,
+      assumptions,
+    ) async {
+      final RetirementStartingPoint start = await ref.watch(
+        retirementStartingPointProvider.future,
+      );
+      final LifePlan lifePlan = LifePlan(
+        await ref.watch(lifeEventsProvider.future),
+      );
+      return _fitOffMainIsolate(start, lifePlan, assumptions);
+    });
+
+/// Each solve re-runs the retirement several times, so it runs on another
+/// isolate to keep frames smooth.
+Future<RetirementAssumptions> _fitOffMainIsolate(
+  RetirementStartingPoint start,
+  LifePlan lifePlan,
+  RetirementAssumptions assumptions,
+) => Isolate.run(
+  () => PlannedRetirementAge(
+    start: start,
+    lifePlan: lifePlan,
+    assumptions: assumptions,
+  ).fittedAssumptions,
+);
+
+/// The retirement from the live starting point, life events, and the saved
+/// assumptions, with the retirement age fitted to the others.
+final retirementProvider = FutureProvider<Retirement>((ref) async {
+  final RetirementAssumptions saved = await ref.watch(
+    retirementAssumptionsProvider.future,
+  );
+  final RetirementAssumptions assumptions = await ref.watch(
+    fittedAssumptionsProvider(saved).future,
+  );
+  final RetirementStartingPoint start = await ref.watch(
+    retirementStartingPointProvider.future,
+  );
+  final List<LifeEvent> lifeEvents = await ref.watch(lifeEventsProvider.future);
+  return Retirement(
+    start: start,
+    lifePlan: LifePlan(lifeEvents),
+    assumptions: assumptions,
+  );
+});
+
+/// Assumption changes being dragged but not yet saved (JSON-shaped keys).
+final retirementAssumptionDraftsProvider =
+    NotifierProvider<RetirementAssumptionDrafts, Map<String, Object?>>(
+      RetirementAssumptionDrafts.new,
+    );
+
+class RetirementAssumptionDrafts() extends Notifier<Map<String, Object?>> {
+  @override
+  Map<String, Object?> build() => const {};
+
+  void drag(String assumptionKey, Object? value) =>
+      state = {...state, assumptionKey: value};
+
+  /// Saves the released value, then drops the draft once the saved
+  /// retirement carries it, so the slider never snaps back.
+  Future<void> release(String assumptionKey, Object? value) async {
+    final RetirementAssumptions saved = await ref
+        .read(retirementAssumptionsEditorProvider)
+        .apply({assumptionKey: value});
+    await _untilSavedRetirementUses(saved);
+    state = {...state}..remove(assumptionKey);
+  }
+
+  /// The saved retirement follows the settings row a moment after a save.
+  Future<void> _untilSavedRetirementUses(RetirementAssumptions saved) {
+    final completer = Completer<void>();
+    final subscription = ref.listen(retirementProvider, (previous, next) {
+      final RetirementAssumptions? shown = next.value?.assumptions;
+      if (shown != null &&
+          saved.matchesApartFromRetirementAge(shown) &&
+          !completer.isCompleted) {
+        completer.complete();
+      }
+    }, fireImmediately: true);
+    return completer.future.whenComplete(subscription.close);
+  }
+}
+
+/// The saved assumptions with the drafts applied; null while nothing is
+/// being dragged or before the saved assumptions load.
+final _draftedAssumptionsProvider = Provider<RetirementAssumptions?>((ref) {
+  final Map<String, Object?> drafts = ref.watch(
+    retirementAssumptionDraftsProvider,
+  );
+  if (drafts.isEmpty) return null;
+  return ref.watch(retirementAssumptionsProvider).value?.merged(drafts);
+});
+
+/// The retirement age fitted to the assumptions being dragged, kept current
+/// while a slider moves.
+///
+/// Solving takes longer than a frame, so this follows the drag the way a
+/// latest-wins loop does: one solve at a time, each started from the newest
+/// dragged values, and a result is published even if the drag has moved on
+/// (it is only a little behind). The state never goes back to an older
+/// value, and nothing waits in a queue: values dragged past mid-solve are
+/// skipped. Null when nothing is being dragged.
+final draftedFittedAssumptionsProvider =
+    NotifierProvider<DraftedFittedAssumptions, RetirementAssumptions?>(
+      DraftedFittedAssumptions.new,
+    );
+
+class DraftedFittedAssumptions() extends Notifier<RetirementAssumptions?> {
+  RetirementAssumptions? _newestDragged;
+  var _isSolving = false;
+
+  @override
+  RetirementAssumptions? build() {
+    ref.listen(_draftedAssumptionsProvider, (_, dragged) {
+      _newestDragged = dragged;
+      if (dragged == null) {
+        state = null;
+        return;
+      }
+      if (!_isSolving) unawaited(_solveUntilCaughtUp());
+    }, fireImmediately: true);
+    return null;
+  }
+
+  Future<void> _solveUntilCaughtUp() async {
+    _isSolving = true;
+    try {
+      RetirementAssumptions? fittedFor;
+      while (_newestDragged != null && _newestDragged != fittedFor) {
+        fittedFor = _newestDragged;
+        final RetirementAssumptions responded = await _fitOffMainIsolate(
+          await ref.read(retirementStartingPointProvider.future),
+          LifePlan(await ref.read(lifeEventsProvider.future)),
+          fittedFor!,
+        );
+        if (!ref.mounted || _newestDragged == null) return;
+        state = responded;
+      }
+    } finally {
+      _isSolving = false;
+    }
+  }
+}
+
+/// The saved retirement re-run with any assumption being dragged, so every
+/// card follows the slider. Once loaded it never goes back to loading: a
+/// reload after a save keeps showing the last retirement until the new
+/// one is ready.
+final draftedRetirementProvider = Provider<AsyncValue<Retirement>>((ref) {
+  final Map<String, Object?> drafts = ref.watch(
+    retirementAssumptionDraftsProvider,
+  );
+  final AsyncValue<Retirement> savedAsync = ref.watch(retirementProvider);
+  final Retirement? saved = savedAsync.value;
+  if (saved == null) return savedAsync;
+  if (drafts.isEmpty) return AsyncData(saved);
+  // The dragged values apply at once; the retirement age keeps the latest
+  // value fitted to them, or its saved place before the first lands.
+  final RetirementAssumptions drafted =
+      (ref.watch(draftedFittedAssumptionsProvider) ?? saved.assumptions).merged(
+        drafts,
+      );
+  return AsyncData(
+    Retirement(
+      start: saved.start,
+      lifePlan: saved.lifePlan,
+      assumptions: drafted,
+    ),
+  );
+});
+
+/// A slider's landscape around the saved assumptions. It stays put while
+/// that slider is dragged, since the other assumptions hold still. Each
+/// sweep re-runs dozens of retirement, so it runs on another isolate to
+/// keep frames smooth.
+final assumptionSweepProvider =
+    FutureProvider.family<List<SweepPoint>, AssumptionSweepRange>((
+      ref,
+      range,
+    ) async {
+      final Retirement saved = await ref.watch(retirementProvider.future);
+      return Isolate.run(
+        () => AssumptionSweep(
+          retirement: saved,
+          assumptionKey: range.assumptionKey,
+          min: range.min,
+          max: range.max,
+          step: range.step,
+        ).points,
+      );
+    });

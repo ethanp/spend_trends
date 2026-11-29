@@ -3,10 +3,10 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spend_trends/app_identity.dart';
-import 'package:spend_trends/ui/projections/fire_outlook_card.dart';
+import 'package:spend_trends/ui/retirement/fire_outlook_card.dart';
 import 'package:spend_trends/domain/accounts/account.dart';
 import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/projection/life_event.dart';
+import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:spend_trends/domain/accounts/owned_asset.dart';
 import 'package:spend_trends/domain/transactions/transaction.dart';
 import 'package:spend_trends/domain/trends/trend_spend_rate.dart';
@@ -35,6 +35,7 @@ class const TrendsScreen() extends ConsumerWidget {
       appBar: const EAppHeader(
         eyebrow: AppIdentity.displayName,
         title: 'Trends',
+        extraActionLines: 1,
         leading: ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
         actions: [FireOutlookCard()],

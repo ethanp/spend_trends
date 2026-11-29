@@ -85,7 +85,7 @@ Then repeat the call without `dryRun`. A second dry run should report
 
 ## Tax basis from holdings
 
-The projection taxes only real gains, and needs to know what a Roth gives
+The retirement plan taxes only real gains, and needs to know what a Roth gives
 back tax-free before 59½, so each investment account carries a tax basis.
 
 1. In the same signed-in tab, re-send `invest/getHoldings` with the

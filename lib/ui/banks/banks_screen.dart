@@ -3,7 +3,7 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spend_trends/app_identity.dart';
-import 'package:spend_trends/ui/projections/fire_outlook_card.dart';
+import 'package:spend_trends/ui/retirement/fire_outlook_card.dart';
 import 'package:spend_trends/domain/accounts/account.dart';
 import 'package:spend_trends/domain/transactions/transaction.dart';
 import 'package:spend_trends/ui/banks/banks_net_worth_pane.dart';
@@ -44,6 +44,7 @@ class _BanksScreenState() extends ConsumerState<BanksScreen> {
       appBar: const EAppHeader(
         eyebrow: AppIdentity.displayName,
         title: 'Banks',
+        extraActionLines: 1,
         leading: ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
         actions: [FireOutlookCard()],

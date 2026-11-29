@@ -44,7 +44,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
           _optionPicker(
             label: 'Tax type',
             helpMessage:
-                'How the Projections tab treats this money when spent in '
+                'How the Retirement tab treats this money when spent in '
                 'retirement. Automatic guesses from the type and name.',
             value: widget.account.chosenTaxTreatment == null
                 ? '${widget.account.taxTreatment.label} (automatic)'

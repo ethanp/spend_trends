@@ -4,15 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/projection/retirement_projection.dart';
-import 'package:spend_trends/ui/projections/projections_providers.dart';
+import 'package:spend_trends/domain/retirement/retirement.dart';
+import 'package:spend_trends/ui/retirement/retirement_providers.dart';
 import 'package:spend_trends/domain/categories/conscious_spending_numbers.dart';
 import 'package:spend_trends/ui/theme/finance_colors.dart';
 import 'package:spend_trends/ui/trends/where_pay_went_tile.dart';
 
 /// The three numbers over 2y · 1y · 6mo against their guidelines, dollars
 /// always as a month over a year. Investments' guideline is what retiring at
-/// the planned age needs, once the projection can run (birth year set);
+/// the planned age needs, once the retirement plan can run (birth year set);
 /// Ramit's 10% until then. Null [consciousSpendingNumbers] (still computing)
 /// keeps the card's full shape with dashes, so the numbers land without a jump.
 ///
@@ -30,7 +30,7 @@ class const ConsciousSpendingNumbersCard({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final RetirementSavingsTarget? retirementTarget = ref
-        .watch(retirementProjectionProvider)
+        .watch(retirementProvider)
         .asData
         ?.value
         .savingsTarget;
@@ -116,9 +116,7 @@ class const ConsciousSpendingNumbersCard({
                   ),
                 ),
               ),
-            EReadableMeasure(
-              child: Text(_readingKeyCaption, style: EText.caption),
-            ),
+            EBulletList(bullets: _readingKeyBullets),
           ],
         ),
       ),
@@ -140,16 +138,17 @@ class const ConsciousSpendingNumbersCard({
 
   /// How fresh the numbers are, how to read their colors, and the
   /// definitions that change what a number means.
-  String get _readingKeyCaption {
-    final String throughPhrase = consciousSpendingNumbers == null
-        ? 'Computing'
-        : 'Through ${DateFormat.MMMd().format(consciousSpendingNumbers!.lastDay)}';
-    return '$throughPhrase. Green beats the guideline, red misses it. Pay '
-        'includes payroll contributions. Mortgage principal is Investments. '
-        'Excluded is one-offs like a closing, kept out of lifestyle costs and '
-        'the FIRE projection. Savings is what is left; negative means cash '
-        'was drawn down.';
-  }
+  List<String> get _readingKeyBullets => [
+    consciousSpendingNumbers == null
+        ? 'Computing.'
+        : 'Through ${DateFormat.MMMd().format(consciousSpendingNumbers!.lastDay)}.',
+    'Green beats the guideline, red misses it.',
+    'Pay includes payroll contributions.',
+    'Mortgage principal counts as Investments.',
+    'Excluded is one-offs like a closing, kept out of lifestyle costs and '
+        'the retirement plan.',
+    'Savings is what is left; negative means cash was drawn down.',
+  ];
 
   static String _perMonthPhrase(int annualCents) =>
       '${formatCentsWholeDollars((annualCents / 12).round())}/mo';

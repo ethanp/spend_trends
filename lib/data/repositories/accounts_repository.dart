@@ -150,7 +150,7 @@ WHERE conn_name = ?
     );
   }
 
-  /// Null forgets it: the projection assumes a share of the balance again.
+  /// Null forgets it: the retirement plan assumes a share of the balance again.
   Future<void> updateTaxBasis({
     required String accountId,
     required TaxBasis? taxBasis,

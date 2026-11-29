@@ -17,9 +17,6 @@ abstract final class FinanceColors() {
   /// Job life-event lane.
   static const job = EColors.success;
 
-  /// Earliest retirement age: the projection chart marker and FIRE card.
-  static const earliestRetirement = EColors.success;
-
   /// Savings on the three numbers: pay left after the three areas.
   static const savings = Color(0xFF8ECAE6);
 

@@ -62,7 +62,7 @@ class const CategorizationRule({
 
   /// What this rule categorizes is left out of lifestyle costs (a home
   /// overlap, a closing): it keeps its category but fills no conscious
-  /// spending area and stays out of the FIRE projection's baseline.
+  /// spending area and stays out of the retirement plan's baseline.
   final bool excludesFromLifestyleCosts = false,
 }) {
   bool get isLimitedToOneAccount => accountId != null;

@@ -9,7 +9,7 @@ import 'package:spend_trends/domain/accounts/account.dart';
 import 'package:spend_trends/domain/accounts/account_kind.dart';
 import 'package:spend_trends/domain/categories/category.dart';
 import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/projection/life_event.dart';
+import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:spend_trends/domain/accounts/owned_asset.dart';
 import 'package:spend_trends/domain/accounts/owned_asset_kind.dart';
 import 'package:spend_trends/domain/categories/special_category.dart';

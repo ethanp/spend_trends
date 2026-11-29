@@ -7,7 +7,7 @@ import 'package:spend_trends/domain/accounts/account.dart';
 import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
 import 'package:spend_trends/domain/categories/category.dart';
 import 'package:spend_trends/domain/accounts/imported_net_worth_day.dart';
-import 'package:spend_trends/domain/projection/life_event.dart';
+import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:spend_trends/domain/accounts/owned_asset.dart';
 import 'package:spend_trends/domain/transactions/transaction.dart';
 import 'package:spend_trends/domain/trends/trend_spend_rate.dart';

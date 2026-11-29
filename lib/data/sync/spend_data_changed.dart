@@ -20,9 +20,9 @@ class SpendDataChanged() extends Notifier<int> {
   static const _coalesceWindow = Duration(milliseconds: 200);
   static const _changeThrottle = Duration(milliseconds: 120);
 
-  /// Projection assumptions are not spend data: the projection follows its
+  /// Retirement assumptions are not spend data: the retirement plan follows its
   /// own row, and a slider release must not reload every transaction.
-  static const _tablesOutsideSpendData = {'projection_settings'};
+  static const _tablesOutsideSpendData = {'retirement_settings'};
 
   Timer? _coalesceTimer;
 

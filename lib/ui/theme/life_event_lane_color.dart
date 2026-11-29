@@ -1,5 +1,5 @@
 import 'package:flutter/painting.dart';
-import 'package:spend_trends/domain/projection/life_event.dart';
+import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:spend_trends/ui/theme/finance_colors.dart';
 
 extension LifeEventLaneColor on LifeEventLane {

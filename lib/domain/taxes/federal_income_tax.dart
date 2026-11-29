@@ -59,7 +59,7 @@ class const IncomeTaxBill({
 /// bands, the taxable part of Social Security, the early-withdrawal
 /// penalty, and the marketplace premium tax credit.
 ///
-/// The projection runs in today's dollars. Indexed numbers hold still;
+/// The retirement plan runs in today's dollars. Indexed numbers hold still;
 /// the Social Security thresholds do not, so [priceLevel] (nominal dollars
 /// per today's dollar that year) shrinks them.
 class const FederalIncomeTax({

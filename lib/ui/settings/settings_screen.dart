@@ -3,7 +3,7 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spend_trends/app_identity.dart';
-import 'package:spend_trends/ui/projections/fire_outlook_card.dart';
+import 'package:spend_trends/ui/retirement/fire_outlook_card.dart';
 import 'package:spend_trends/ui/banks/banks_advanced_section.dart';
 import 'package:spend_trends/ui/settings/copilot_import_tile.dart';
 import 'package:spend_trends/ui/settings/remove_duplicate_transactions_tile.dart';
@@ -18,6 +18,7 @@ class const SettingsScreen() extends ConsumerWidget {
       appBar: const EAppHeader(
         eyebrow: AppIdentity.displayName,
         title: 'Settings',
+        extraActionLines: 1,
         leading: ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
         actions: [FireOutlookCard()],

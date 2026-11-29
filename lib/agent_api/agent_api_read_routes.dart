@@ -4,7 +4,7 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 import 'package:spend_trends/agent_api/agent_api_json.dart';
 import 'package:spend_trends/agent_api/categorization_snapshot.dart';
-import 'package:spend_trends/agent_api/live_retirement_projection.dart';
+import 'package:spend_trends/agent_api/live_retirement.dart';
 import 'package:spend_trends/agent_api/rule_change_request.dart';
 import 'package:spend_trends/agent_api/transaction_query.dart';
 import 'package:spend_trends/use_cases/categories/categorizer.dart';
@@ -94,7 +94,7 @@ it categorizes out of them (a closing, the old home's mortgage and utilities
 while two homes overlap). Furnishing a home or medical costs are lifestyle
 costs, not excluded. The transaction keeps the rule's category, so category
 trends still show it, but it fills no conscious spending area and stays out
-of the projection's spending baseline. To exclude a few transactions whose
+of the retirement plan's spending baseline. To exclude a few transactions whose
 bank text also matches ordinary ones, note them with a phrase and add an
 excluding rule on that phrase in the same category. PATCH /rules/<id>
 {excludesFromLifestyleCosts} changes an existing rule.
@@ -160,7 +160,7 @@ restored), and the pair nets to the interest.''';
         'fromHistoryAccountId keeps that history account’s transactions)',
     'POST /accounts/<accountId>/balance {balanceCents, recordedOn?} '
         '(manual accounts; recordedOn YYYY-MM-DD, default today)',
-    'GET /life-events (jobs, homes, children the projection plans with; '
+    'GET /life-events (jobs, homes, children the retirement plan uses; '
         'each with its kind’s details)',
     'POST /life-events {id?, kind: milestone|job|home|childBirth, title, '
         'startedOn, endedOn?, note?, details?} (creates, or replaces by id; '
@@ -170,14 +170,14 @@ restored), and the pair nets to the interest.''';
     'POST /owned-assets/<assetId>/valuations {valueCents, valuedOn}',
     'PATCH /owned-assets/<assetId>/valuations/<valuationId> {valueCents?, '
         'valuedOn?} (a home counts as 0 from its sale date)',
-    'GET /projections (retirement projection: starting point, assumptions, '
+    'GET /retirement (the retirement plan: starting point, assumptions, '
         'earliest retirement age, yearly balances)',
-    'PATCH /projections/assumptions {birthDate? (YYYY-MM-DD), retirementAge?, '
+    'PATCH /retirement/assumptions {birthDate? (YYYY-MM-DD), retirementAge?, '
         'realReturnPercent?, ..., residences?} (null clears birthDate or an '
         'override; residences is the planned sequence after today’s, each '
         '{kind: rental, moveInYear, monthlyRent} or {kind: owned, moveInYear, '
         'price, downPayment, mortgageRatePercent} (a 30-year-fixed home), '
-        'which the projection adds without life events; [] clears them)',
+        'which the retirement plan adds without life events; [] clears them)',
     'GET /categories',
     'GET /accounts',
     'GET /rules?search=<pattern or note text>&category=<id>'
@@ -254,7 +254,7 @@ restored), and the pair nets to the interest.''';
       balanceSnapshots: await balanceSnapshotsRepository.listAll(),
       lifeEvents: await lifeEventsRepository.listNewestFirst(),
     );
-    final retirementTarget = (await LiveRetirementProjection(
+    final retirementTarget = (await LiveRetirement(
       container: container,
     ).load()).savingsTarget;
     final guidelineByArea = {
@@ -281,11 +281,11 @@ restored), and the pair nets to the interest.''';
           'out of (a home overlap) moves out of excludedFromLifestyleCosts '
           'instead, so savings is unchanged. '
           'The Investments guideline is what retiring at the planned age '
-          'needs (GET /projections) once a birth year is set; it counts the '
+          'needs (GET /retirement) once a birth year is set; it counts the '
           'projected mortgage principal as investing too. '
           'excludedFromLifestyleCosts is spending whose rule leaves it out '
           'of lifestyle costs (Fixed costs plus Guilt-free): it keeps its '
-          'category but fills no area and is left out of the projection '
+          'category but fills no area and is left out of the retirement plan '
           'baseline. savings is pay left after the areas and '
           'excludedFromLifestyleCosts, negative when cash was drawn down; '
           'its target is 0% in either direction.',

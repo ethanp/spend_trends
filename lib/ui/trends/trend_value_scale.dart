@@ -1,5 +1,4 @@
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:ethan_utils/ethan_utils.dart';
 
 /// Y scale snapped to human-readable tick steps for the data max.
 class const TrendValueScale({
@@ -7,7 +6,7 @@ class const TrendValueScale({
   required final List<double> tickCents,
 }) {
   factory niceForMax(double dataMaxCents) {
-    final scale = NiceValueScale.forMax(dataMaxCents, fallbackMax: 10000);
+    final scale = EChartValueScale.nice(dataMaxCents, fallbackMax: 10000);
     return TrendValueScale(maxCents: scale.max, tickCents: scale.ticks);
   }
 

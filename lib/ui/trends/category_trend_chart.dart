@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spend_trends/domain/categories/category.dart';
 import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/projection/life_event.dart';
+import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:spend_trends/domain/transactions/transaction.dart';
 import 'package:spend_trends/domain/trends/trend_spend_rate.dart';
 import 'package:spend_trends/ui/trends/category_trend_inspect_overlay.dart';

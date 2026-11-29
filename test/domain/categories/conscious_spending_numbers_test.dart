@@ -5,7 +5,7 @@ import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
 import 'package:spend_trends/domain/accounts/account_kind.dart';
 import 'package:spend_trends/domain/categories/category.dart';
 import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/projection/life_event.dart';
+import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:spend_trends/domain/categories/special_category.dart';
 import 'package:spend_trends/domain/transactions/transaction.dart';
 import 'package:spend_trends/domain/categories/conscious_spending_numbers.dart';

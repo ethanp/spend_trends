@@ -16,7 +16,7 @@ import 'package:spend_trends/data/sync/spend_data_changed.dart';
 import 'package:spend_trends/domain/accounts/account.dart';
 
 /// Tax basis from Empower holdings: what each investment account cost, so
-/// the projection taxes only real gains and knows what a Roth gives back
+/// the retirement plan taxes only real gains and knows what a Roth gives back
 /// tax-free. See docs/empower_transactions_pull.md for the pull.
 class const AgentApiEmpowerTaxBasisRoutes({
   required final ProviderContainer container,
