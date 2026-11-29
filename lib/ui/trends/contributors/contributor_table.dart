@@ -133,9 +133,9 @@ class const ContributorHeaderRow({
       child: Row(
         children: [
           AppSpreadsheetCell(width: columnWidths.rank, child: const SizedBox()),
-          const SizedBox(width: ELayout.spaceSm),
+          ELayout.hSpace.sm,
           AppSpreadsheetCell(width: columnWidths.date, child: const SizedBox()),
-          const SizedBox(width: ELayout.spaceSm),
+          ELayout.hSpace.sm,
           Flexible(
             fit: FlexFit.loose,
             child: LayoutBuilder(
@@ -147,7 +147,7 @@ class const ContributorHeaderRow({
               },
             ),
           ),
-          const SizedBox(width: ELayout.spaceMd),
+          ELayout.hSpace.md,
           AppSpreadsheetCell(
             width: columnWidths.pace,
             alignment: Alignment.centerRight,
@@ -158,7 +158,7 @@ class const ContributorHeaderRow({
               textAlign: TextAlign.right,
             ),
           ),
-          const SizedBox(width: ELayout.spaceMd),
+          ELayout.hSpace.md,
           AppSpreadsheetCell(
             width: columnWidths.amount,
             alignment: Alignment.centerRight,
@@ -169,7 +169,7 @@ class const ContributorHeaderRow({
               textAlign: TextAlign.right,
             ),
           ),
-          const SizedBox(width: ELayout.spaceSm),
+          ELayout.hSpace.sm,
           AppSpreadsheetCell(
             width: columnWidths.category,
             child: const SizedBox(),
@@ -207,15 +207,15 @@ class const ContributorRow({
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             _rankLabel(),
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
             _postedDateLabel(),
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
             _merchantTitle(),
-            const SizedBox(width: ELayout.spaceMd),
+            ELayout.hSpace.md,
             _paceLabel(),
-            const SizedBox(width: ELayout.spaceMd),
+            ELayout.hSpace.md,
             _amountLabel(),
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
             _categoryPicker(),
           ],
         ),

@@ -16,7 +16,7 @@ class const BanksPullBankBars({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var index = 0; index < banks.length; index++) ...[
-          if (index > 0) const SizedBox(height: ELayout.spaceMd),
+          if (index > 0) ELayout.vSpace.md,
           _bankBar(banks[index]),
         ],
       ],
@@ -39,7 +39,7 @@ class const BanksPullBankBars({
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
             Text(
               _progressLabel(bank),
               style: EText.caption.copyWith(
@@ -49,7 +49,7 @@ class const BanksPullBankBars({
             ),
           ],
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         LinearProgressIndicator(
           value: barValue,
           minHeight: 4,
@@ -57,7 +57,7 @@ class const BanksPullBankBars({
           color: failed ? EColors.danger : FinanceColors.accentPrimary,
         ),
         if (failed && bank.errorMessage != null) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             bank.errorMessage!,
             style: EText.caption.copyWith(color: EColors.danger),

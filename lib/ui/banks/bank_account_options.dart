@@ -29,7 +29,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
           value: widget.account.kind.legendLabel,
           onActivated: _saving ? null : () => _pickKind(context),
         ),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         _optionPicker(
           label: 'Prior account of',
           helpMessage:
@@ -40,7 +40,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
           onActivated: _saving ? null : () => _pickPriorAccount(context),
         ),
         if (widget.account.countsTowardNetWorth) ...[
-          const SizedBox(height: ELayout.spaceLg),
+          ELayout.vSpace.lg,
           _optionPicker(
             label: 'Tax type',
             helpMessage:
@@ -72,12 +72,12 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
               style: EText.caption.copyWith(fontWeight: FontWeight.w600),
             ),
             if (helpMessage != null) ...[
-              const SizedBox(width: ELayout.spaceXs),
+              ELayout.hSpace.xs,
               HelpTooltip(message: helpMessage),
             ],
           ],
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         GestureDetector(
           onTap: onActivated,
           behavior: HitTestBehavior.opaque,
@@ -91,7 +91,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: ELayout.spaceXs),
+              ELayout.hSpace.xs,
               const Icon(
                 Icons.keyboard_arrow_down,
                 size: 18,
@@ -149,7 +149,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
               ),
               onTap: () => Navigator.of(sheetContext).pop(),
             ),
-            const SizedBox(height: ELayout.spaceMd),
+            ELayout.vSpace.md,
           ],
         ),
       ),
@@ -204,7 +204,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
                 current: treatment == chosen,
                 choice: _TaxTreatmentChoice(treatment),
               ),
-            const SizedBox(height: ELayout.spaceMd),
+            ELayout.vSpace.md,
           ],
         ),
       ),
@@ -305,7 +305,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
               ),
               onTap: () => Navigator.of(sheetContext).pop(),
             ),
-            const SizedBox(height: ELayout.spaceMd),
+            ELayout.vSpace.md,
           ],
         ),
       ),

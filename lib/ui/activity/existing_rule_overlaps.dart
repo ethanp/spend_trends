@@ -38,7 +38,7 @@ class const ExistingRuleOverlaps({
                       letterSpacing: 0.2,
                     ),
                   ),
-                  const SizedBox(height: ELayout.spaceXs),
+                  ELayout.vSpace.xs,
                   Wrap(
                     spacing: ELayout.spaceSm,
                     runSpacing: ELayout.spaceSm,

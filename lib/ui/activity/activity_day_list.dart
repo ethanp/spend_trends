@@ -132,7 +132,7 @@ class const _ActivityDayHeaderTile({
               letterSpacing: 0.2,
             ),
           ),
-          const SizedBox(width: ELayout.spaceMd),
+          ELayout.hSpace.md,
           Expanded(child: Container(height: 1, color: EColors.border)),
         ],
       ),

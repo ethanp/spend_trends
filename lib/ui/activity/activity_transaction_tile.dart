@@ -123,10 +123,10 @@ class const ActivityTransactionTile({
         ?statusMarks,
         if (statusMarks != null &&
             (ruleButton != null || extraTrailing != null))
-          const SizedBox(width: ELayout.spaceXs),
+          ELayout.hSpace.xs,
         ?ruleButton,
         if (ruleButton != null && extraTrailing != null)
-          const SizedBox(width: ELayout.spaceXs),
+          ELayout.hSpace.xs,
         ?extraTrailing,
       ],
     );

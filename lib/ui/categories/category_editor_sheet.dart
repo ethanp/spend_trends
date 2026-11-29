@@ -93,14 +93,14 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Built-in category', style: EText.sectionTitle),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         Text(
           widget.category!.name,
           style: EText.section.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         Text(widget.category!.lockedCaption!, style: EText.caption),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Done'),
@@ -124,13 +124,10 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('New category', style: EText.sectionTitle),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         _identityFields(autofocus: true),
-        if (_error != null) ...[
-          const SizedBox(height: ELayout.spaceSm),
-          _errorMessage(),
-        ],
-        const SizedBox(height: ELayout.spaceMd),
+        if (_error != null) ...[ELayout.vSpace.sm, _errorMessage()],
+        ELayout.vSpace.md,
         AppPrimaryButton(
           busy: _busy,
           onPressed: _save,
@@ -144,7 +141,7 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
     final category = widget.category!;
     CategorySpendPace? spendPace;
     for (final categoryPace
-        in ref.watch(categorySpendPacesProvider).asData?.value ??
+        in ref.watch(categorySpendPacesProvider).asData?.value.paces ??
             const <CategorySpendPace>[]) {
       if (categoryPace.categoryId == category.id) spendPace = categoryPace;
     }
@@ -160,44 +157,41 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
       children: [
         Text(category.name, style: EText.sectionTitle),
         if (category.isHousing) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text('Built-in · housing', style: EText.caption),
         ],
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         Text(
           'Identity',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         _identityFields(autofocus: false),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         Text(
           'Average spend per month',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         CategorySpendWindowsRow(
           monthlyCents: (window) => spendPace?.monthlyCents(window) ?? 0,
         ),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         Text(
           'Rules',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         _rulesPeek(categoryRules),
-        if (_error != null) ...[
-          const SizedBox(height: ELayout.spaceMd),
-          _errorMessage(),
-        ],
-        const SizedBox(height: ELayout.spaceLg),
+        if (_error != null) ...[ELayout.vSpace.md, _errorMessage()],
+        ELayout.vSpace.lg,
         AppPrimaryButton(
           busy: _busy,
           onPressed: _save,
           child: const Text('Save'),
         ),
         if (!category.isHousing) ...[
-          const SizedBox(height: ELayout.spaceMd),
+          ELayout.vSpace.md,
           CategoryEditorRetireSection(
             onMergeStarted: _busy ? null : _startMergeAndDelete,
           ),
@@ -223,7 +217,7 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
               : '${categoryRules.length} rules',
           style: EText.body.medium,
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         for (final rule in preview)
           Padding(
             padding: const EdgeInsets.only(bottom: ELayout.spaceXs),

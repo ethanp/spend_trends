@@ -87,33 +87,33 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
             children: [
               _sheetHeader(),
               if (!widget.updateValueOnly) ...[
-                const SizedBox(height: ELayout.spaceMd),
+                ELayout.vSpace.md,
                 _nameField(),
-                const SizedBox(height: ELayout.spaceMd),
+                ELayout.vSpace.md,
                 _kindControl(),
               ],
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               _valueField(),
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               AppDateField(
                 label: 'Valued on',
                 date: _valuedOn,
                 onActivated: _pickValuedOn,
               ),
               if (!widget.updateValueOnly) ...[
-                const SizedBox(height: ELayout.spaceMd),
+                ELayout.vSpace.md,
                 _noteField(),
-                const SizedBox(height: ELayout.spaceMd),
+                ELayout.vSpace.md,
                 _soldOnField(),
               ],
               if (_error != null) ...[
-                const SizedBox(height: ELayout.spaceSm),
+                ELayout.vSpace.sm,
                 Text(
                   _error!,
                   style: EText.caption.copyWith(color: EColors.danger),
                 ),
               ],
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               _saveButton(),
             ],
           ),
@@ -202,7 +202,7 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
                         fontWeight: soldOn == null ? null : FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(width: ELayout.spaceSm),
+                    ELayout.hSpace.sm,
                     if (soldOn == null)
                       const Icon(
                         Icons.calendar_today,
@@ -222,7 +222,7 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
               icon: const Icon(Icons.close, size: 18),
             )
           else
-            const SizedBox(width: ELayout.spaceMd),
+            ELayout.hSpace.md,
         ],
       ),
     );

@@ -73,7 +73,7 @@ class const BankAccountBalanceRow({
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: _accountName(ref, nameStyle)),
-        const SizedBox(width: ELayout.spaceMd),
+        ELayout.hSpace.md,
         SizedBox(
           width: amountColumnWidth,
           child: Text(

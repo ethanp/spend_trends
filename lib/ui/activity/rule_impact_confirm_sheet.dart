@@ -186,7 +186,7 @@ class _RuleImpactConfirmSheetState()
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Create rules?', style: EText.sectionTitle),
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             _matchCount == 0
                 ? 'Edit the contains pattern below. Transactions it would '
@@ -239,7 +239,7 @@ class _RuleImpactConfirmSheetState()
         onActivated: () =>
             _pickTargetCategory(groupIndex: groupIndex, categories: categories),
       ),
-      const SizedBox(height: ELayout.spaceXs),
+      ELayout.vSpace.xs,
       TextField(
         controller: _patternControllers[groupIndex],
         focusNode: _patternFocusNodes[groupIndex],
@@ -251,10 +251,10 @@ class _RuleImpactConfirmSheetState()
         },
       ),
       ExistingRuleOverlaps(overlaps: related),
-      const SizedBox(height: ELayout.spaceSm),
+      ELayout.vSpace.sm,
       _lifestyleCostsExclusionSwitch(groupIndex, existingRules),
       ..._matchPreview(groupIndex, categoryNameById),
-      const SizedBox(height: ELayout.spaceLg),
+      ELayout.vSpace.lg,
     ];
   }
 
@@ -288,7 +288,7 @@ class _RuleImpactConfirmSheetState()
     final rematch = _rematches[groupIndex];
     return [
       if (rematch.rematching) ...[
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         const Align(
           alignment: Alignment.centerLeft,
           child: SizedBox(
@@ -298,7 +298,7 @@ class _RuleImpactConfirmSheetState()
           ),
         ),
       ],
-      const SizedBox(height: ELayout.spaceSm),
+      ELayout.vSpace.sm,
       if (group.transactions.isEmpty && !rematch.rematching)
         Padding(
           padding: const EdgeInsets.only(bottom: ELayout.spaceMd),

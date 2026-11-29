@@ -83,13 +83,13 @@ class _BanksPullTransactionListState()
           offsettingCount: offsettingIds.length,
         ),
         if (offsettingIds.isNotEmpty) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           Text(
             _offsettingCaption(offsettingIds.length),
             style: EText.caption.copyWith(color: EColors.textMuted),
           ),
         ],
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         if (visible.isEmpty)
           ECard(
             kind: ESurfaceKind.row,
@@ -111,7 +111,7 @@ class _BanksPullTransactionListState()
               return Column(
                 children: [
                   for (var index = 0; index < listItems.length; index++) ...[
-                    if (index > 0) const SizedBox(height: ELayout.spaceSm),
+                    if (index > 0) ELayout.vSpace.sm,
                     _listItem(
                       listItem: listItems[index],
                       accounts: accounts,

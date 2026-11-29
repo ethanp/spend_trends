@@ -123,7 +123,7 @@ class const _PullHistoryRow({
                   padding: const EdgeInsets.only(top: 2),
                   child: Icon(_leadingIcon, size: 18, color: _leadingColor),
                 ),
-                const SizedBox(width: ELayout.spaceSm),
+                ELayout.hSpace.sm,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,7 +140,7 @@ class const _PullHistoryRow({
                 ),
                 if (pull.transactionCount != null)
                   Text('${pull.transactionCount} txs', style: EText.caption),
-                const SizedBox(width: ELayout.spaceXs),
+                ELayout.hSpace.xs,
                 Icon(
                   expanded
                       ? Icons.keyboard_arrow_up
@@ -152,7 +152,7 @@ class const _PullHistoryRow({
             ),
           ),
           if (expanded) ...[
-            const SizedBox(height: ELayout.spaceSm),
+            ELayout.vSpace.sm,
             _PullDetail(pull: pull),
           ],
         ],
@@ -224,7 +224,7 @@ class const _PullDetail({required final SimpleFinPullRecord pull})
             style: EText.caption,
           ),
           if (pull.errors.isNotEmpty) ...[
-            const SizedBox(height: ELayout.spaceSm),
+            ELayout.vSpace.sm,
             for (final error in pull.errors)
               Padding(
                 padding: const EdgeInsets.only(bottom: ELayout.spaceXs),
@@ -235,12 +235,12 @@ class const _PullDetail({required final SimpleFinPullRecord pull})
               ),
           ],
           if (sortedAccounts.isNotEmpty) ...[
-            const SizedBox(height: ELayout.spaceSm),
+            ELayout.vSpace.sm,
             Text(
               'Accounts in this pull',
               style: EText.caption.copyWith(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: ELayout.spaceXs),
+            ELayout.vSpace.xs,
             ..._groupedAccountRows(sortedAccounts),
           ],
         ],
@@ -299,7 +299,7 @@ class const _PullDetail({required final SimpleFinPullRecord pull})
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: Text(account.accountLabel, style: EText.caption)),
-          const SizedBox(width: ELayout.spaceSm),
+          ELayout.hSpace.sm,
           Flexible(
             child: Text(detail, style: statusStyle, textAlign: TextAlign.right),
           ),

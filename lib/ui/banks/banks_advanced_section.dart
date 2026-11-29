@@ -53,7 +53,7 @@ class const BanksAdvancedSection() extends ConsumerWidget {
           style: SettingsType.sectionMeta,
         ),
         if (status.fromEnv) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           Text(
             'Access URL comes from '
             '${SimpleFinAccessStore.envAccessUrlKey} in .env. '
@@ -62,13 +62,13 @@ class const BanksAdvancedSection() extends ConsumerWidget {
           ),
         ],
         if (actionState.actionError != null) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           SelectableText(
             actionState.actionError!,
             style: EText.caption.copyWith(color: EColors.danger),
           ),
         ],
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         ESettingsRowGroup(
           children: [
             if (status.isConnected)

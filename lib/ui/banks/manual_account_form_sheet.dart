@@ -66,27 +66,27 @@ class _ManualAccountFormSheetState()
                 style: EText.sectionTitle,
               ),
               if (!_isRecordingBalance) ..._accountFields(),
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               _textField(
                 _balanceController,
                 hintText: 'Balance (dollars)',
                 autofocus: _isRecordingBalance,
                 numeric: true,
               ),
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               AppDateField(
                 label: 'As of',
                 date: _recordedOn,
                 onActivated: _pickRecordedOn,
               ),
               if (_error != null) ...[
-                const SizedBox(height: ELayout.spaceSm),
+                ELayout.vSpace.sm,
                 Text(
                   _error!,
                   style: EText.caption.copyWith(color: EColors.danger),
                 ),
               ],
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               AppPrimaryButton(
                 busy: _busy,
                 onPressed: _save,
@@ -101,15 +101,15 @@ class _ManualAccountFormSheetState()
 
   List<Widget> _accountFields() {
     return [
-      const SizedBox(height: ELayout.spaceMd),
+      ELayout.vSpace.md,
       _textField(
         _nameController,
         hintText: 'Name (e.g. HSA, Bitcoin)',
         autofocus: true,
       ),
-      const SizedBox(height: ELayout.spaceMd),
+      ELayout.vSpace.md,
       _textField(_institutionController, hintText: 'Institution (optional)'),
-      const SizedBox(height: ELayout.spaceMd),
+      ELayout.vSpace.md,
       DropdownButtonFormField<AccountKind>(
         initialValue: _kind,
         isDense: true,

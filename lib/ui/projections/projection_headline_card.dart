@@ -16,7 +16,7 @@ class const ProjectionHeadlineCard({
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const ECardHeader(title: 'Retirement'),
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           if (currentAge == null)
             Text(
               'Set your birth date below to run the projection.',
@@ -26,7 +26,7 @@ class const ProjectionHeadlineCard({
             Text(_earliestRetirementCaption(), style: EText.section),
             if (projection.savingsTarget
                 case final RetirementSavingsTarget target) ...[
-              const SizedBox(height: ELayout.spaceXs),
+              ELayout.vSpace.xs,
               Text(
                 'Retiring at ${target.retirementAge}: invest '
                 '${target.requiredInvestingPercent}% of pay '
@@ -37,7 +37,7 @@ class const ProjectionHeadlineCard({
                 style: EText.body.medium,
               ),
             ],
-            const SizedBox(height: ELayout.spaceXs),
+            ELayout.vSpace.xs,
             Text(_plannedRetirementCaption(), style: EText.caption),
           ],
         ],

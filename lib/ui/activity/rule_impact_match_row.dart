@@ -55,7 +55,7 @@ class const RuleImpactMatchRow({
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: ELayout.spaceSm),
+                      ELayout.hSpace.sm,
                       Text(
                         formatCents(transaction.amountCents),
                         style: EText.body.medium.copyWith(

@@ -84,11 +84,11 @@ class const ProjectionChartCard({
           const ECardHeader(
             title: 'Savings by year (millions, today’s dollars)',
           ),
-          const SizedBox(height: ELayout.spaceMd),
+          ELayout.vSpace.md,
           SizedBox(height: _chartHeight, child: _chart(lines, points)),
-          const SizedBox(height: ELayout.spaceMd),
+          ELayout.vSpace.md,
           EChartLegend(entries: lines.mapL(_legendEntry)),
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             'Actual through today (restated at the inflation assumption), '
             'projected after. Gray line: today · gold: planned retirement · '

@@ -44,7 +44,7 @@ class const OwnedAssetsSection({
         Row(
           children: [
             Text('Owned assets', style: EText.sectionTitle),
-            const SizedBox(width: ELayout.spaceXs),
+            ELayout.hSpace.xs,
             const HelpTooltip(
               message:
                   'Home, vehicle, and other values in net worth. '
@@ -52,7 +52,7 @@ class const OwnedAssetsSection({
             ),
           ],
         ),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         if (ownedAssets.isEmpty)
           Text('No owned assets yet.', style: EText.caption)
         else
@@ -63,15 +63,15 @@ class const OwnedAssetsSection({
               selected: ownedAsset.asset.id == selectedOwnedAssetId,
               onActivated: () => _selectOrShowDetail(context, ownedAsset),
             ),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         AppPrimaryButton(
           onPressed: () => OwnedAssetFormSheet.show(context),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.add, size: 18),
-              SizedBox(width: ELayout.spaceSm),
-              Text('Add owned asset'),
+              const Icon(Icons.add, size: 18),
+              ELayout.hSpace.sm,
+              const Text('Add owned asset'),
             ],
           ),
         ),

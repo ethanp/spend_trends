@@ -35,14 +35,14 @@ class const BankAccountDetailPane({required final Account account})
       padding: ELayout.pagePadding.plusBottomInset(context),
       children: [
         _accountSummary(),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         _balanceHistorySection(
           transactionsAsync: transactionsAsync,
           accountsAsync: accountsAsync,
           balanceSnapshots: balanceSnapshots,
         ),
         if (account.isManual) ...[
-          const SizedBox(height: ELayout.spaceLg),
+          ELayout.vSpace.lg,
           ManualAccountBalances(
             account: account,
             balanceSnapshots: balanceSnapshots,
@@ -57,14 +57,14 @@ class const BankAccountDetailPane({required final Account account})
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(account.displayName, style: EText.sectionTitle),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Text(account.institutionDisplayName, style: EText.body.medium),
         if (account.isCopilot) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text('Copilot import', style: EText.caption),
         ],
         if (account.isManual) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             account.balanceAsOf == null
                 ? 'Manual · no balance recorded'
@@ -77,14 +77,14 @@ class const BankAccountDetailPane({required final Account account})
             ),
           ),
         ],
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         Text(
           'Balance',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Text(account.balanceCaption, style: EText.headline.small),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         BankAccountOptions(account: account),
       ],
     );

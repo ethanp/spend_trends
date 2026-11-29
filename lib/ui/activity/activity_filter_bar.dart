@@ -33,7 +33,7 @@ class const ActivityFilterBar({
                 prefixIcon: const Icon(Icons.search),
               ),
             ),
-            const SizedBox(height: ELayout.spaceSm),
+            ELayout.vSpace.sm,
             _UncategorizedOnlyToggle(
               uncategorizedOnly: uncategorizedOnly,
               hiddenCount: searchMatchCount - visibleCount,
@@ -126,7 +126,7 @@ class const ActivityVisibleSumBar({
             'Sum visible list',
             style: EText.body.medium.copyWith(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Row(
             children: [
               Expanded(
@@ -138,7 +138,7 @@ class const ActivityVisibleSumBar({
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: ELayout.spaceMd),
+              ELayout.hSpace.md,
               Text(
                 formatCents(netCents),
                 style: EText.section.copyWith(color: netColor),
@@ -147,7 +147,7 @@ class const ActivityVisibleSumBar({
             ],
           ),
           if (inflowCents != 0 || outflowCents != 0) ...[
-            const SizedBox(height: ELayout.spaceXs),
+            ELayout.vSpace.xs,
             Text(
               'In ${formatCents(inflowCents)} · Out ${formatCents(outflowCents)}',
               style: EText.caption,

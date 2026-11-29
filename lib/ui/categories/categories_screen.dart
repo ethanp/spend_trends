@@ -7,7 +7,7 @@ import 'package:spend_trends/app_identity.dart';
 import 'package:spend_trends/ui/projections/fire_outlook_card.dart';
 import 'package:spend_trends/domain/categories/category.dart';
 import 'package:spend_trends/domain/categories/category_spend_pace.dart';
-import 'package:spend_trends/ui/categories/categories_burn_pane.dart';
+import 'package:spend_trends/ui/categories/categories_spending_pane.dart';
 import 'package:spend_trends/ui/categories/category_browse_list.dart';
 import 'package:spend_trends/ui/categories/category_editor_sheet.dart';
 import 'package:spend_trends/ui/categories/category_list_sections.dart';
@@ -55,7 +55,7 @@ class _CategoriesScreenState() extends ConsumerState<CategoriesScreen> {
 
   Widget _body({
     required AsyncValue<List<SpendCategory>> categoriesAsync,
-    required AsyncValue<List<CategorySpendPace>> pacesAsync,
+    required AsyncValue<CategorySpendPaces> pacesAsync,
   }) {
     if (categoriesAsync.isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -72,10 +72,10 @@ class _CategoriesScreenState() extends ConsumerState<CategoriesScreen> {
     final categories = categoriesAsync.requireValue;
     if (categories.isEmpty) return _emptyState(context);
 
+    final CategorySpendPaces spendPaces =
+        pacesAsync.asData?.value ?? CategorySpendPaces.none;
     final pacesByCategoryId = {
-      for (final spendPace
-          in pacesAsync.asData?.value ?? const <CategorySpendPace>[])
-        spendPace.categoryId: spendPace,
+      for (final spendPace in spendPaces.paces) spendPace.categoryId: spendPace,
     };
     final sections = CategoryListSections.from(
       categories: categories,
@@ -97,10 +97,12 @@ class _CategoriesScreenState() extends ConsumerState<CategoriesScreen> {
         onCategoryOpened: (category) =>
             CategoryEditorSheet.show(context, ref: ref, category: category),
       ),
-      right: CategoriesBurnPane(
+      right: CategoriesSpendingPane(
         selectedCategoryId: _selectedCategoryId,
         categoriesById: categoriesById,
         pacesByCategoryId: pacesByCategoryId,
+        excludedFromLifestyleMonthlyCents: spendPaces
+            .excludedFromLifestyleMonthlyCents(CategorySpendWindow.oneYear),
         onCategoryOpened: (category) =>
             CategoryEditorSheet.show(context, ref: ref, category: category),
       ),
@@ -127,13 +129,13 @@ class _CategoriesScreenState() extends ConsumerState<CategoriesScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('No categories yet', style: EText.section),
-            const SizedBox(height: ELayout.spaceSm),
+            ELayout.vSpace.sm,
             Text(
               'Add categories to organize spending.',
               style: EText.body.medium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: ELayout.spaceLg),
+            ELayout.vSpace.lg,
             AppPrimaryButton(
               onPressed: () => CategoryEditorSheet.show(context, ref: ref),
               child: const Text('Add category'),

@@ -30,7 +30,7 @@ class const OwnedAssetRow({
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: ELayout.spaceXs),
+              ELayout.vSpace.xs,
               Text(
                 _caption,
                 style: EText.caption.copyWith(color: EColors.textMuted),

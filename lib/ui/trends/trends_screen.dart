@@ -73,7 +73,7 @@ class const TrendsScreen() extends ConsumerWidget {
     );
     if (trendsAsync.hasError && !trendsAsync.hasValue) {
       return [
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         ELoadErrorView(
           screenName: 'Trends',
           error: trendsAsync.error!,
@@ -84,7 +84,7 @@ class const TrendsScreen() extends ConsumerWidget {
     final TrendsChartBundle? bundle = trendsAsync.value;
     if (bundle != null && bundle.isEmpty) {
       return [
-        const SizedBox(height: ELayout.spaceXl),
+        ELayout.vSpace.xl,
         Text(
           'Connect a bank on the Banks tab and sync, or import CSV in '
           'Settings, to see long-term trends.',
@@ -96,15 +96,15 @@ class const TrendsScreen() extends ConsumerWidget {
     final _ChartContext chartContext = _ChartContext.watch(ref);
     return [
       if (bundle == null || bundle.cashFlows.isNotEmpty) ...[
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         _cashFlowChart(bundle, chartContext),
       ],
       if (bundle == null || bundle.netWorth.isNotEmpty) ...[
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         _netWorthChart(bundle, chartContext, ref),
       ],
       if (bundle == null || bundle.categorySpend.isNotEmpty) ...[
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         _categorySpendChart(bundle, chartContext),
       ],
     ];

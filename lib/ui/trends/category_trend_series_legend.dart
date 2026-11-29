@@ -32,7 +32,7 @@ class const CategoryTrendSeriesLegend({
           alignment: Alignment.centerRight,
           child: TrendSpendRateToggle(),
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         _seriesEntries(),
       ],
     );
@@ -111,7 +111,7 @@ class const CategoryTrendSeriesLegend({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           metaColumn,
-          const SizedBox(height: ELayout.spaceMd),
+          ELayout.vSpace.md,
           rankedChild,
         ],
       );
@@ -121,9 +121,9 @@ class const CategoryTrendSeriesLegend({
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         metaColumn,
-        const SizedBox(width: ELayout.spaceMd),
+        ELayout.hSpace.md,
         const _LegendColumnDivider(height: 72),
-        const SizedBox(width: ELayout.spaceMd),
+        ELayout.hSpace.md,
         Expanded(child: rankedChild),
       ],
     );

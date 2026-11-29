@@ -94,7 +94,7 @@ class _TrendPointContributorsSheetState()
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Top contributors', style: EText.sectionTitle),
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             '${widget.seriesName} · '
             '${DateFormat.yMMMd().format(widget.tapDate)} · '

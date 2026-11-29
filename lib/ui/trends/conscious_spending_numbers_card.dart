@@ -40,7 +40,7 @@ class const ConsciousSpendingNumbersCard({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const ECardHeader(title: 'Your three numbers'),
-          const SizedBox(height: ELayout.spaceMd),
+          ELayout.vSpace.md,
           EBalancedRowsTileGrid(
             minTileWidth: 260,
             gutter: ELayout.spaceMd,

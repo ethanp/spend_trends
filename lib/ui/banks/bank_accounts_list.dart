@@ -32,11 +32,11 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(_caption, style: EText.caption),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         ..._institutionGroups(),
         ..._otherBridgeErrors(),
         if (widget.actionError != null) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           SelectableText(
             widget.actionError!,
             style: EText.caption.copyWith(color: EColors.danger),
@@ -92,7 +92,7 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
         (groups.length == 1 && groups.first.displayName != 'Other');
     return [
       for (var groupIndex = 0; groupIndex < groups.length; groupIndex++) ...[
-        if (groupIndex > 0) const SizedBox(height: ELayout.spaceMd),
+        if (groupIndex > 0) ELayout.vSpace.md,
         _institutionCard(
           group: groups[groupIndex],
           amountColumnWidth: amountColumnWidth,
@@ -127,7 +127,7 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
               showAccountRows: showAccountRows,
             ),
           if (showInstitutionLabel && showAccountRows)
-            const SizedBox(height: ELayout.spaceMd),
+            ELayout.vSpace.md,
           if (showAccountRows) ..._accountRows(group, amountColumnWidth),
         ],
       ),
@@ -141,7 +141,7 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
     final bankRows = <Widget>[];
     for (final account in group.accounts) {
       if (bankRows.isNotEmpty) {
-        bankRows.add(const SizedBox(height: ELayout.spaceXs));
+        bankRows.add(ELayout.vSpace.xs);
       }
       bankRows.add(
         BankAccountBalanceRow(
@@ -179,7 +179,7 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
         children: [
           Expanded(child: header),
           Text(accountCountLabel, style: EText.caption),
-          const SizedBox(width: ELayout.spaceXs),
+          ELayout.hSpace.xs,
           Icon(
             showAccountRows ? Icons.expand_more : Icons.chevron_right,
             size: 18,
@@ -197,7 +197,7 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
     ];
     if (otherErrors.isEmpty) return const [];
     return [
-      const SizedBox(height: ELayout.spaceMd),
+      ELayout.vSpace.md,
       for (final error in otherErrors) _bridgeError(error),
     ];
   }

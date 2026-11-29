@@ -38,9 +38,9 @@ class const SettingsScreen() extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const BanksAdvancedSection(),
-                  const SizedBox(height: ELayout.spaceXl),
+                  ELayout.vSpace.xl,
                   const SyncStatusTile(),
-                  const SizedBox(height: ELayout.spaceXl),
+                  ELayout.vSpace.xl,
                   const ESettingsSection(
                     title: 'Copilot migration',
                     children: [
@@ -52,7 +52,7 @@ class const SettingsScreen() extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: ELayout.spaceXl),
+                  ELayout.vSpace.xl,
                   ESettingsSection(
                     title: 'Diagnostics',
                     children: [

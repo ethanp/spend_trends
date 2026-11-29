@@ -122,21 +122,21 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
       ).plusBottomInset(context),
       children: [
         _formHeader(),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         _noteField(),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         _ruleAccountScopeToggle(
           ref.watch(accountsMapProvider).asData?.value ?? const {},
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         _lifestyleCostsExclusionSwitch(),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         _patternAndImpactPreview(),
         if (_error != null) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           Text(_error!, style: EText.caption.copyWith(color: EColors.danger)),
         ],
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         _categoryPicker(categories),
       ],
     );
@@ -150,14 +150,14 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Categorize', style: EText.sectionTitle),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Text(
           _description,
           style: EText.body.medium.copyWith(fontWeight: FontWeight.w600),
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Text(
           '${formatCents(widget.transaction.amountCents)} · $dateLabel',
           style: EText.caption,
@@ -171,7 +171,7 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Note', style: EText.caption),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         TextField(
           controller: _noteController,
           decoration: EInput.filledMd(hintText: 'Optional note'),
@@ -181,7 +181,7 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
           onChanged: (_) => setState(() {}),
         ),
         if (_noteDirty) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
@@ -213,13 +213,13 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
             _patternRematch.rematch(_patternController.text);
           },
         ),
-        const SizedBox(width: ELayout.spaceSm),
+        ELayout.hSpace.sm,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Limit rule to one account', style: EText.body.medium),
-              const SizedBox(height: ELayout.spaceXs),
+              ELayout.vSpace.xs,
               Text(
                 _limitRuleToThisAccount ? 'Only $accountLabel' : 'Every account — turn on to scope (e.g. brokerage buy/sell).',
                 style: EText.caption,
@@ -280,7 +280,7 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('If description contains (ignore case)', style: EText.caption),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         TextField(
           controller: _patternController,
           decoration: EInput.filledMd(hintText: 'e.g. bbq'),
@@ -290,16 +290,16 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
             _patternRematch.schedule(value);
           },
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Text(
           'Example: "bbq" → Dining matches “Franklin BBQ Austin”.',
           style: EText.caption,
         ),
         ExistingRuleOverlaps(overlaps: related),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         _matchPreviewHeader(matches.length),
         if (_patternRematch.rematching) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           const Align(
             alignment: Alignment.centerLeft,
             child: SizedBox(
@@ -317,7 +317,7 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
               style: EText.caption.copyWith(color: EColors.textMuted),
             ),
           ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         for (final transaction in matches)
           RuleImpactMatchRow(
             transaction: transaction,

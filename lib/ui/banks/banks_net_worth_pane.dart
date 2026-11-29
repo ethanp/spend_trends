@@ -67,25 +67,24 @@ class const BanksNetWorthPane({
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Net worth now', style: EText.sectionTitle),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         Text(formatCents(totalCents), style: EText.headline.small),
         Text(_holdingsCaption, style: EText.caption),
         if (kindLines.isNotEmpty) ...[
-          const SizedBox(height: ELayout.spaceLg),
+          ELayout.vSpace.lg,
           Text(
             'By type',
             style: EText.caption.copyWith(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           for (final line in kindLines)
             Padding(
               padding: const EdgeInsets.only(bottom: ELayout.spaceXs),
               child: Text(line, style: EText.body.medium),
             ),
         ],
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         Text(
-          'Net worth plus annual burn will power FI runway later. '
           'Select an account or owned asset for its details.',
           style: EText.caption,
         ),

@@ -18,7 +18,7 @@ class const CategoryEditorIdentityFields({
           nameController: nameController,
           autofocus: autofocus,
         ),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         CategoryEditorAreaPicker(
           selectedArea: selectedArea,
           onAreaSelected: onAreaSelected,
@@ -53,7 +53,7 @@ class const CategoryEditorAreaPicker({
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Spending area', style: EText.caption),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Wrap(
           spacing: ELayout.spaceSm,
           runSpacing: ELayout.spaceSm,

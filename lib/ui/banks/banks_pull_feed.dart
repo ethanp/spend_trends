@@ -97,14 +97,14 @@ class _BanksPullFeedState() extends ConsumerState<BanksPullFeed> {
               viewingLive: viewingLive,
               selectedPull: selectedPull,
             ),
-            const SizedBox(height: ELayout.spaceMd),
+            ELayout.vSpace.md,
             if (liveSession != null && viewingLive) _liveStatus(liveSession),
             if (!viewingLive && selectedPull != null)
               _historicalStatus(pull: selectedPull, pulls: pulls),
             if (liveSession != null &&
                 viewingLive &&
                 !liveSession.finished) ...[
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               BanksPullBankBars(
                 banks: liveSession.banks,
                 windowIndex: liveSession.windowIndex,
@@ -112,7 +112,7 @@ class _BanksPullFeedState() extends ConsumerState<BanksPullFeed> {
               ),
             ],
             if (!viewingLive || liveSession.finished) ...[
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               _pullTransactions(importWindow),
             ],
           ],
@@ -205,7 +205,7 @@ class _BanksPullFeedState() extends ConsumerState<BanksPullFeed> {
               ),
             ],
           ),
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           Text(
             _subtitle(
               viewingLive: viewingLive,
@@ -217,7 +217,7 @@ class _BanksPullFeedState() extends ConsumerState<BanksPullFeed> {
             textAlign: TextAlign.center,
           ),
           if (pulls.isNotEmpty || liveSession != null) ...[
-            const SizedBox(height: ELayout.spaceXs),
+            ELayout.vSpace.xs,
             Text(
               _positionLabel(
                 pulls: pulls,
@@ -261,7 +261,7 @@ class _BanksPullFeedState() extends ConsumerState<BanksPullFeed> {
                 height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              const SizedBox(width: ELayout.spaceSm),
+              ELayout.hSpace.sm,
               Expanded(child: Text(session.statusLine, style: EText.caption)),
               Text(
                 session.displayedElapsed.formattedElapsed,
@@ -275,14 +275,14 @@ class _BanksPullFeedState() extends ConsumerState<BanksPullFeed> {
         else
           Text(session.statusLine, style: EText.caption),
         if (session.queryWindowLine != null) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             session.queryWindowLine!,
             style: EText.caption.copyWith(fontWeight: FontWeight.w600),
           ),
         ],
         if (session.errorMessage != null) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           Text(
             session.errorMessage!,
             style: EText.caption.copyWith(color: EColors.danger),
@@ -308,7 +308,7 @@ class _BanksPullFeedState() extends ConsumerState<BanksPullFeed> {
         ),
         ..._pullErrors(pull: pull, pulls: pulls),
         if (pull.hasAccountIssues) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           for (final account in pull.accounts)
             if (account.status.isIssue)
               Padding(
@@ -357,7 +357,7 @@ class _BanksPullFeedState() extends ConsumerState<BanksPullFeed> {
         if (!error.asksToReauthenticate) error,
     ];
     return [
-      const SizedBox(height: ELayout.spaceSm),
+      ELayout.vSpace.sm,
       SimpleFinAuthRequiredCard(errors: errors),
       for (final error in otherErrors)
         Padding(

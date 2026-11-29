@@ -56,24 +56,24 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
       padding: ELayout.pagePadding.plusBottomInset(context),
       children: [
         Text(ownedAsset.asset.name, style: EText.sectionTitle),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Text(ownedAsset.asset.kind.legendLabel, style: EText.caption),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         Text(
           'Value',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Text(
           formatCents(ownedAsset.currentValueCents),
           style: EText.headline.small,
         ),
         if (ownedAsset.asset.soldOn != null) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(_soldCaption(ownedAsset), style: EText.caption),
         ],
         if (ownedAsset.latestValuedOn != null) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             ownedAsset.asset.isSold
                 ? 'Last valued ${DateFormat.yMMMd().format(ownedAsset.latestValuedOn!.localMidnight)}'
@@ -82,14 +82,14 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
           ),
         ],
         if (ownedAsset.asset.note != null) ...[
-          const SizedBox(height: ELayout.spaceMd),
+          ELayout.vSpace.md,
           Text(ownedAsset.asset.note!, style: EText.body.medium),
         ],
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         ..._actions(context, ownedAsset),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         ..._valuationHistory(context, ref, ownedAsset),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         TextButton(
           onPressed: () => _confirmDelete(context, ref, ownedAsset),
           style: TextButton.styleFrom(foregroundColor: EColors.danger),
@@ -118,7 +118,7 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
         ),
         child: const Text('Update value'),
       ),
-      const SizedBox(height: ELayout.spaceSm),
+      ELayout.vSpace.sm,
       TextButton(
         onPressed: () =>
             OwnedAssetFormSheet.show(context, ownedAsset: ownedAsset),
@@ -138,7 +138,7 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
         'Valuation history',
         style: EText.caption.copyWith(fontWeight: FontWeight.w600),
       ),
-      const SizedBox(height: ELayout.spaceSm),
+      ELayout.vSpace.sm,
       if (valuations.isEmpty)
         Text('No valuations yet.', style: EText.caption)
       else

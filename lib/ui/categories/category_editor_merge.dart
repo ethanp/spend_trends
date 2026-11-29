@@ -15,13 +15,13 @@ class const CategoryEditorRetireSection({
           'Retire',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Text(
           'Merge this category into another. Transactions and rules move '
           'to the survivor, then this category is removed.',
           style: EText.caption,
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         TextButton(
           onPressed: onMergeStarted,
           style: TextButton.styleFrom(
@@ -56,7 +56,7 @@ class const CategoryMergeTargetPicker({
                   'Retire ${category.name} into…',
                   style: EText.sectionTitle,
                 ),
-                const SizedBox(height: ELayout.spaceXs),
+                ELayout.vSpace.xs,
                 Text(
                   'Retire ${category.name} into the survivor · moves transactions '
                   'and rules, then removes ${category.name}.',

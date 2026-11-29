@@ -44,9 +44,7 @@ class const CategorySpendWindowsRow({
         children: [
           Text(
             window.label,
-            style: EText.body.tiny.copyWith(
-              color: EColors.textMuted,
-            ),
+            style: EText.body.tiny.copyWith(color: EColors.textMuted),
           ),
           const SizedBox(height: 2),
           FittedBox(

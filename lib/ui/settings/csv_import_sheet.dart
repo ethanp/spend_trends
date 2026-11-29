@@ -50,18 +50,18 @@ class _CsvImportSheetState() extends ConsumerState<CsvImportSheet> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('Import CSV', style: EText.sectionTitle),
-              const SizedBox(height: ELayout.spaceSm),
+              ELayout.vSpace.sm,
               Text(
                 'Needs columns for date, amount, and description.',
                 style: EText.caption,
               ),
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               _buildAccountField(),
               if (_message != null) ...[
-                const SizedBox(height: ELayout.spaceSm),
+                ELayout.vSpace.sm,
                 Text(_message!, style: EText.caption),
               ],
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               _buildChooseFileButton(),
             ],
           ),

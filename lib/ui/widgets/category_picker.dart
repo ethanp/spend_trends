@@ -22,7 +22,7 @@ class const CategoryPicker({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var index = 0; index < sections.length; index++) ...[
-          if (index > 0) const SizedBox(height: ELayout.spaceMd),
+          if (index > 0) ELayout.vSpace.md,
           _CategoryPickerSectionBlock(
             section: sections[index],
             selectedId: selectedId,
@@ -51,7 +51,7 @@ class const _CategoryPickerSectionBlock({
             color: FinanceColors.accentPrimary,
           ),
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Wrap(
           spacing: ELayout.spaceSm,
           runSpacing: ELayout.spaceSm,

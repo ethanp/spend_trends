@@ -34,9 +34,9 @@ class const CategoryBrowseList({
           padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceMd),
           child: Text('Average spend per month', style: EText.caption),
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         for (var index = 0; index < sections.length; index++) ...[
-          if (index > 0) const SizedBox(height: ELayout.spaceLg),
+          if (index > 0) ELayout.vSpace.lg,
           CategoryBrowseSection(
             section: sections[index],
             pacesByCategoryId: pacesByCategoryId,
@@ -96,7 +96,7 @@ class const CategoryBrowseSection({
             style: EText.sectionTitle,
           ),
           if (!_hidesSpendTotal) ...[
-            const SizedBox(height: ELayout.spaceXs),
+            ELayout.vSpace.xs,
             CategorySpendWindowsRow(
               monthlyCents: section.monthlyCents,
               emphasized: false,
@@ -138,7 +138,7 @@ class const CategoryBrowseTile({
             children: [
               _identityLine(),
               if (!category.isFlow) ...[
-                const SizedBox(height: ELayout.spaceSm),
+                ELayout.vSpace.sm,
                 Padding(
                   padding: const EdgeInsets.only(
                     left: _TileLayout.contentInset,
@@ -167,7 +167,7 @@ class const CategoryBrowseTile({
             shape: BoxShape.circle,
           ),
         ),
-        const SizedBox(width: ELayout.spaceMd),
+        ELayout.hSpace.md,
         Expanded(
           child: Text(
             category.name,

@@ -34,7 +34,7 @@ class const RothConversionCard({required final RetirementProjection projection})
                 'Lifetime tax is discounted at the real return, since tax '
                 'paid early also costs its growth. Today’s dollars.',
           ),
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           _outcomeTable(ref, outcomes),
         ],
       ),

@@ -11,10 +11,13 @@ import 'package:spend_trends/ui/widgets/app_primary_button.dart';
 import 'category_spend_windows_row.dart';
 import 'rule_match_caption_line.dart';
 
-class const CategoriesBurnPane({
+class const CategoriesSpendingPane({
   required final String? selectedCategoryId,
   required final Map<String, SpendCategory> categoriesById,
   required final Map<String, CategorySpendPace> pacesByCategoryId,
+
+  /// 1y average, spending its rule excludes from lifestyle costs.
+  required final int excludedFromLifestyleMonthlyCents,
   required final void Function(SpendCategory category) onCategoryOpened,
 }) extends ConsumerWidget {
   @override
@@ -26,14 +29,14 @@ class const CategoriesBurnPane({
       padding: ELayout.pagePadding.plusBottomInset(context),
       children: [
         if (selected == null)
-          _burnOverview()
+          _spendingOverview()
         else
           _categoryDetail(ref, selected),
       ],
     );
   }
 
-  int get _totalBurnCents {
+  int get _totalYearlySpendCents {
     var total = 0;
     for (final entry in pacesByCategoryId.entries) {
       if (SpecialCategory.isFlowId(entry.key)) continue;
@@ -42,8 +45,8 @@ class const CategoriesBurnPane({
     return total;
   }
 
-  Widget _burnOverview() {
-    final totalBurn = _totalBurnCents;
+  Widget _spendingOverview() {
+    final totalYearlySpend = _totalYearlySpendCents;
     final ranked =
         [
           for (final entry in pacesByCategoryId.entries)
@@ -59,39 +62,41 @@ class const CategoriesBurnPane({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Annual burn', style: EText.sectionTitle),
-        const SizedBox(height: ELayout.spaceSm),
+        Text('Spending per year', style: EText.sectionTitle),
+        ELayout.vSpace.sm,
         Text(
-          totalBurn == 0 ? '—' : formatCents(totalBurn),
+          totalYearlySpend == 0 ? '—' : formatCents(totalYearlySpend),
           style: EText.headline.small,
         ),
-        Text('/ yr across spend categories', style: EText.caption),
-        const SizedBox(height: ELayout.spaceLg),
+        Text('a year, based on the last 12 months', style: EText.caption),
+        if (excludedFromLifestyleMonthlyCents > 0) ...[
+          ELayout.vSpace.xs,
+          Text(
+            'Not counted: ${formatCents(excludedFromLifestyleMonthlyCents * 12)} '
+            'a year of one-offs, like a closing.',
+            style: EText.caption,
+          ),
+        ],
+        ELayout.vSpace.lg,
         Text(
-          'Top burn lines',
+          'Biggest categories',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         if (top.isEmpty)
-          Text('No annualized spend yet.', style: EText.caption)
+          Text('No spending yet.', style: EText.caption)
         else
           for (final row in top) ...[
             Text(
-              totalBurn == 0
+              totalYearlySpend == 0
                   ? row.categoryName
                   : '${row.categoryName} · '
-                        '${_percentOf(row.oneYearAnnualCents, totalBurn)} · '
+                        '${_percentOf(row.oneYearAnnualCents, totalYearlySpend)} · '
                         '${formatCents(row.oneYearAnnualCents)} / yr',
               style: EText.body.medium,
             ),
-            const SizedBox(height: ELayout.spaceXs),
+            ELayout.vSpace.xs,
           ],
-        const SizedBox(height: ELayout.spaceLg),
-        Text(
-          'This burn rate is what future FI timelines will use — '
-          'select a category to see its share.',
-          style: EText.caption,
-        ),
       ],
     );
   }
@@ -99,7 +104,7 @@ class const CategoriesBurnPane({
   Widget _categoryDetail(WidgetRef ref, SpendCategory category) {
     final CategorySpendPace? spendPace = pacesByCategoryId[category.id];
     final int annual = spendPace?.oneYearAnnualCents ?? 0;
-    final totalBurn = _totalBurnCents;
+    final totalYearlySpend = _totalYearlySpendCents;
     final rules =
         ref.watch(categorizationRulesProvider).asData?.value ??
         const <CategorizationRule>[];
@@ -114,41 +119,41 @@ class const CategoriesBurnPane({
       children: [
         Text(category.name, style: EText.sectionTitle),
         if (builtInCaption != null) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(builtInCaption, style: EText.caption),
         ],
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         Text(
           'Average spend per month',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         CategorySpendWindowsRow(
           monthlyCents: (window) => spendPace?.monthlyCents(window) ?? 0,
         ),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         Text(
-          '1y annual pace',
+          'Per year, based on the last 12 months',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Text(
           annual == 0 ? '—' : '${formatCents(annual)} / yr',
           style: EText.section.copyWith(fontWeight: FontWeight.w600),
         ),
-        if (!category.isFlow && totalBurn > 0) ...[
-          const SizedBox(height: ELayout.spaceXs),
+        if (!category.isFlow && totalYearlySpend > 0) ...[
+          ELayout.vSpace.xs,
           Text(
-            '${_percentOf(annual, totalBurn)} of annual burn',
+            '${_percentOf(annual, totalYearlySpend)} of yearly spending',
             style: EText.caption,
           ),
         ],
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         Text(
           'Rules',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         if (categoryRules.isEmpty)
           Text('No merchant rules yet.', style: EText.caption)
         else ...[
@@ -160,7 +165,7 @@ class const CategoriesBurnPane({
           ),
           for (final rule in categoryRules) RuleMatchCaptionLine(rule: rule),
         ],
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         AppPrimaryButton(
           onPressed: () => onCategoryOpened(category),
           child: const Text('Edit'),

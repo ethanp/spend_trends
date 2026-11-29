@@ -27,7 +27,7 @@ class const AppDateField({
               DateFormat.yMMMd().format(date),
               style: EText.body.medium.copyWith(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
             const Icon(
               Icons.calendar_today,
               size: 18,

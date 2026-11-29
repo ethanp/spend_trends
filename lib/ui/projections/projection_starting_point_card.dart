@@ -20,7 +20,7 @@ class const ProjectionStartingPointCard({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const ECardHeader(title: 'Starting point (live)'),
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           ELabelValueTable(
             rows: [
               _figure('Take-home, last 365 days', start.takeHomeAnnual),
@@ -35,13 +35,13 @@ class const ProjectionStartingPointCard({
               _figure('Mortgage balance', start.mortgageBalance),
               _figure('Home value', start.homeValue),
               ..._lifeEventsApplyingToday(),
-              const SizedBox(height: ELayout.spaceMd),
+              ELayout.vSpace.md,
               for (final treatment in AccountTaxTreatment.values)
                 if (treatment != AccountTaxTreatment.excluded)
                   ..._taxBucket(treatment),
             ],
           ),
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           Text(
             'Each account’s balance and tax type are on Banks.',
             style: EText.caption,
@@ -115,7 +115,7 @@ class const ProjectionStartingPointCard({
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: ELayout.spaceMd),
+          ELayout.hSpace.md,
           Text(
             formatCentsWholeDollars((dollars * 100).round()),
             style: EText.caption.copyWith(

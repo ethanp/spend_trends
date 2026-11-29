@@ -64,21 +64,21 @@ class _BanksSourceSectionState() extends ConsumerState<BanksSourceSection> {
           '${SimpleFinAccessStore.envAccessUrlKey} in .env.',
           style: EText.caption,
         ),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         AppPrimaryButton(
           busy: busy,
           onPressed: () =>
               ref.read(banksControllerProvider.notifier).openSimpleFin(),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.open_in_new, size: 18),
-              SizedBox(width: ELayout.spaceSm),
-              Text('Open SimpleFIN'),
+              const Icon(Icons.open_in_new, size: 18),
+              ELayout.hSpace.sm,
+              const Text('Open SimpleFIN'),
             ],
           ),
         ),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         TextField(
           controller: _tokenController,
           maxLines: 4,
@@ -94,22 +94,22 @@ class _BanksSourceSectionState() extends ConsumerState<BanksSourceSection> {
           ),
         ),
         if (actionState.actionError != null) ...[
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           SelectableText(
             actionState.actionError!,
             style: EText.caption.copyWith(color: EColors.danger),
           ),
         ],
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         AppPrimaryButton(
           busy: busy,
           onPressed: _connect,
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.link, size: 18),
-              SizedBox(width: ELayout.spaceSm),
-              Text('Connect'),
+              const Icon(Icons.link, size: 18),
+              ELayout.hSpace.sm,
+              const Text('Connect'),
             ],
           ),
         ),
@@ -129,7 +129,7 @@ class _BanksSourceSectionState() extends ConsumerState<BanksSourceSection> {
           selectedAccountId: widget.selectedAccountId,
           onAccountSelected: widget.onAccountSelected,
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         Row(
           children: [
             TextButton.icon(
@@ -144,12 +144,12 @@ class _BanksSourceSectionState() extends ConsumerState<BanksSourceSection> {
             ),
           ],
         ),
-        const SizedBox(height: ELayout.spaceXl),
+        ELayout.vSpace.xl,
         OwnedAssetsSection(
           selectedOwnedAssetId: widget.selectedOwnedAssetId,
           onOwnedAssetSelected: widget.onOwnedAssetSelected,
         ),
-        const SizedBox(height: ELayout.spaceMd),
+        ELayout.vSpace.md,
         Row(
           children: [
             AppPrimaryButton(
@@ -162,7 +162,7 @@ class _BanksSourceSectionState() extends ConsumerState<BanksSourceSection> {
                   ),
               child: _pullButtonLabel(status.lastSyncedAt),
             ),
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
             HelpTooltip(message: _pullHelp(status.lastSyncedAt)),
           ],
         ),
@@ -175,12 +175,12 @@ class _BanksSourceSectionState() extends ConsumerState<BanksSourceSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Row(
+        Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.sync, size: 18),
-            SizedBox(width: ELayout.spaceSm),
-            Text('Pull bank transactions'),
+            const Icon(Icons.sync, size: 18),
+            ELayout.hSpace.sm,
+            const Text('Pull bank transactions'),
           ],
         ),
         Text(

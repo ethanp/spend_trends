@@ -30,12 +30,12 @@ class const ManualAccountBalances({
               ManualAccountFormSheet.show(context, account: account),
           child: const Text('Update balance'),
         ),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         Text(
           'Recorded balances',
           style: EText.caption.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         if (recordedBalances.isEmpty)
           Text('No balances recorded yet.', style: EText.caption)
         else

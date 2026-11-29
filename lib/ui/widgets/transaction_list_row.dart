@@ -44,13 +44,13 @@ class const TransactionListRow({
         children: [
           for (final cell in leadingCells) ...[
             cell,
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
           ],
           Expanded(child: _title()),
-          const SizedBox(width: ELayout.spaceMd),
+          ELayout.hSpace.md,
           _amount(),
           if (trailing != null) ...[
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
             trailing!,
           ],
         ],

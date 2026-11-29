@@ -113,26 +113,26 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
             children: [
               Flexible(child: Text(widget.title, style: EText.cardTitle)),
               if (widget.titleHelp != null) ...[
-                const SizedBox(width: ELayout.spaceXs),
+                ELayout.hSpace.xs,
                 HelpTooltip(message: widget.titleHelp!),
               ],
             ],
           ),
           if (widget.headlineFigures.isNotEmpty) ...[
-            const SizedBox(height: ELayout.spaceSm),
+            ELayout.vSpace.sm,
             _headlineFigures(widget.headlineFigures),
           ],
           if (widget.subtitle != null) ...[
-            const SizedBox(height: ELayout.spaceXs),
+            ELayout.vSpace.xs,
             Text(widget.subtitle!, style: EText.caption),
           ],
-          const SizedBox(height: ELayout.spaceMd),
+          ELayout.vSpace.md,
           _chartArea(spendRate, visibleRange),
           if (widget.rangeScrubber != null) ...[
-            const SizedBox(height: ELayout.spaceSm),
+            ELayout.vSpace.sm,
             widget.rangeScrubber!,
           ],
-          const SizedBox(height: ELayout.spaceMd),
+          ELayout.vSpace.md,
           ValueListenableBuilder<CategoryTrendInspect?>(
             valueListenable: _inspect,
             builder: (context, inspect, _) => CategoryTrendSeriesLegend(
@@ -159,7 +159,7 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
           figureIndex < figures.length;
           figureIndex++
         ) ...[
-          if (figureIndex > 0) const SizedBox(width: ELayout.spaceXl),
+          if (figureIndex > 0) ELayout.hSpace.xl,
           Expanded(child: _headlineFigure(figures[figureIndex])),
         ],
       ],
@@ -171,7 +171,7 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(figure.label, style: EText.caption),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         Text(
           formatCentsWholeDollars(figure.cents),
           style: figure.cents < 0

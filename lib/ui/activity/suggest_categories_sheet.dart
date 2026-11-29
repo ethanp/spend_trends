@@ -96,7 +96,7 @@ class _SuggestCategoriesSheetState()
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildTitleRow(),
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             'Each suggestion becomes a rule. You’ll see which existing '
             'transactions it takes before it is created.',
@@ -149,7 +149,7 @@ class _SuggestCategoriesSheetState()
       padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg),
       itemCount: _suggestions.length,
       separatorBuilder: (context, index) =>
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
       itemBuilder: (context, index) => _buildSuggestionRow(_suggestions[index]),
     );
   }
@@ -182,7 +182,7 @@ class _SuggestCategoriesSheetState()
                         ),
                 ),
                 if (suggestion.transactionAmountCents.isNotEmpty) ...[
-                  const SizedBox(height: ELayout.spaceXs),
+                  ELayout.vSpace.xs,
                   Text(
                     _amountsLabel(suggestion),
                     style: EText.body.medium.copyWith(

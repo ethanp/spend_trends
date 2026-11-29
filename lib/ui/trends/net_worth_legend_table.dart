@@ -84,7 +84,7 @@ class _NetWorthLegendTableState() extends State<NetWorthLegendTable> {
                   size: 14,
                   color: FinanceColors.accentPrimary,
                 ),
-                const SizedBox(width: ELayout.spaceXs),
+                ELayout.hSpace.xs,
                 Text(
                   '${section.sectionName} · ${section.seriesList.length}',
                   style: EText.caption.copyWith(
@@ -130,7 +130,7 @@ class _NetWorthLegendTableState() extends State<NetWorthLegendTable> {
             child: Row(
               children: [
                 TrendLegendSwatch(series: series, isHidden: isHidden),
-                const SizedBox(width: ELayout.spaceSm),
+                ELayout.hSpace.sm,
                 Expanded(
                   child: Text(
                     series.name,

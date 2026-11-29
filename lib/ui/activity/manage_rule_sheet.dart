@@ -107,7 +107,7 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Rule', style: EText.sectionTitle),
-          const SizedBox(height: ELayout.spaceSm),
+          ELayout.vSpace.sm,
           Text(
             _rule.matchCaption,
             style: EText.body.medium.copyWith(
@@ -115,12 +115,12 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
               color: FinanceColors.accentPrimary,
             ),
           ),
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             _rule.isLimitedToOneAccount ? '$scopeLabel only' : scopeLabel,
             style: EText.caption,
           ),
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           TextButton(
             onPressed: _busy ? null : _pickTargetCategory,
             style: TextButton.styleFrom(
@@ -139,7 +139,7 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
                     color: FinanceColors.accentPrimary,
                   ),
                 ),
-                const SizedBox(width: ELayout.spaceXs),
+                ELayout.hSpace.xs,
                 const Icon(
                   Icons.keyboard_arrow_down,
                   size: 16,
@@ -516,7 +516,7 @@ class const _PrimaryMatchRow({
                 ],
               ),
             ),
-            const SizedBox(width: ELayout.spaceSm),
+            ELayout.hSpace.sm,
             Text(
               formatCents(transaction.amountCents),
               style: EText.body.medium.copyWith(fontWeight: FontWeight.w600),

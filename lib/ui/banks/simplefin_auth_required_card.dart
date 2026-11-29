@@ -62,10 +62,10 @@ class const SimpleFinAuthRequiredCard({
           'SimpleFIN requires you to fix your credentials for:',
           style: EText.body.medium,
         ),
-        const SizedBox(height: ELayout.spaceXs),
+        ELayout.vSpace.xs,
         for (var index = 0; index < names.length; index++)
           Text('${index + 1}. ${names[index]}', style: EText.body.medium),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         Text(
           'After you fix them, press Pull bank transactions again.',
           style: EText.body.medium,

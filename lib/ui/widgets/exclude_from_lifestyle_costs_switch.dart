@@ -15,13 +15,13 @@ class const ExcludeFromLifestyleCostsSwitch({
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Switch(value: excludes, onChanged: onChanged),
-        const SizedBox(width: ELayout.spaceSm),
+        ELayout.hSpace.sm,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Exclude from lifestyle costs', style: EText.body.medium),
-              const SizedBox(height: ELayout.spaceXs),
+              ELayout.vSpace.xs,
               Text(
                 'Keeps the category but leaves its rows out of Fixed costs, '
                 'Guilt-free, and the FIRE baseline.',

@@ -87,7 +87,7 @@ class const ActivityDetailPane({
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Uncategorized', style: EText.sectionTitle),
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         Text(
           totalCount == 0
               ? 'No uncategorized transactions.'
@@ -95,7 +95,7 @@ class const ActivityDetailPane({
           style: EText.section.copyWith(fontWeight: FontWeight.w600),
         ),
         if (totalCount > 0) ...[
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             _uncategorizedBreakdown(
               thisMonthCount: thisMonthCount,
@@ -106,18 +106,18 @@ class const ActivityDetailPane({
             style: EText.caption,
           ),
           if (outflowCents > 0) ...[
-            const SizedBox(height: ELayout.spaceXs),
+            ELayout.vSpace.xs,
             Text('${formatCents(outflowCents)} outflow', style: EText.caption),
           ],
         ],
-        const SizedBox(height: ELayout.spaceSm),
+        ELayout.vSpace.sm,
         Text(
           'Unlabeled activity — especially outflows — skews the annual spend '
           'pace that FI timelines will use. Clear every month, not just the '
           'current one.',
           style: EText.caption,
         ),
-        const SizedBox(height: ELayout.spaceLg),
+        ELayout.vSpace.lg,
         if (uncategorizedOnly)
           TextButton(
             onPressed: onUncategorizedFilterCleared,

@@ -83,12 +83,12 @@ class const _LifeEventsBody({required final List<LifeEvent> lifeEvents})
             'No life events yet',
             style: EText.section.copyWith(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: ELayout.spaceXs),
+          ELayout.vSpace.xs,
           Text(
             'Homes, jobs, and other dates show as lanes on Trends.',
             style: EText.caption,
           ),
-          const SizedBox(height: ELayout.spaceMd),
+          ELayout.vSpace.md,
           AppPrimaryButton(
             onPressed: () => LifeEventFormSheet.show(context, ref: ref),
             child: const Text('Add life event'),
@@ -123,7 +123,7 @@ class const _LifeEventsBody({required final List<LifeEvent> lifeEvents})
         ),
       ),
       for (var index = 0; index < laneLifeEvents.length; index++) ...[
-        if (index > 0) const SizedBox(height: ELayout.spaceSm),
+        if (index > 0) ELayout.vSpace.sm,
         _LifeEventListTile(
           lifeEvent: laneLifeEvents[index],
           onActivated: () => LifeEventFormSheet.show(
@@ -155,7 +155,7 @@ class const _LifeEventListTile({
               lifeEvent.title,
               style: EText.section.copyWith(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: ELayout.spaceXs),
+            ELayout.vSpace.xs,
             Text(
               lifeEvent.kind.lane.holdsOneKind
                   ? lifeEvent.dateCaption
@@ -163,7 +163,7 @@ class const _LifeEventListTile({
               style: EText.caption,
             ),
             if (lifeEvent.note != null) ...[
-              const SizedBox(height: ELayout.spaceXs),
+              ELayout.vSpace.xs,
               Text(lifeEvent.note!, style: EText.caption),
             ],
           ],

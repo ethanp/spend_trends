@@ -108,7 +108,7 @@ class _BankNameRenameFieldState() extends State<BankNameRenameField> {
             width: nameWidth.clamp(0.0, fieldMaxWidth),
             child: _nameField(),
           ),
-          const SizedBox(width: ELayout.spaceSm),
+          ELayout.hSpace.sm,
           _editAction(
             icon: Icons.check,
             tooltip: 'Save name',
@@ -118,7 +118,7 @@ class _BankNameRenameFieldState() extends State<BankNameRenameField> {
                 : Colors.white,
             onPressed: _saveRename,
           ),
-          const SizedBox(width: ELayout.spaceSm),
+          ELayout.hSpace.sm,
           _editAction(
             icon: Icons.close,
             tooltip: 'Cancel rename',
