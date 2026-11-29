@@ -81,13 +81,13 @@ class const AgentApiBankRoutes({required final ProviderContainer container}) {
       )).accounts)
         account.id,
     };
-    final result = await puller.pull(fullHistory: body['fullHistory'] == true);
+    final pullResult = await puller.pull(fullHistory: body['fullHistory'] == true);
     container.read(spendDataChangedProvider.notifier).notify();
     final snapshot = await CategorizationSnapshot.load(container);
     return jsonOk({
-      'accountCount': result.accountCount,
-      'newTransactionCount': result.transactionCount,
-      'errors': result.errors.mapL(
+      'accountCount': pullResult.accountCount,
+      'newTransactionCount': pullResult.transactionCount,
+      'errors': pullResult.errors.mapL(
         (error) => {'code': error.code, 'message': error.message},
       ),
       'newAccounts': [
@@ -95,10 +95,10 @@ class const AgentApiBankRoutes({required final ProviderContainer container}) {
           if (!accountIdsBefore.contains(account.id))
             snapshot.accountJson(account),
       ],
-      'recategorized': result.rulesRerun == null
+      'recategorized': pullResult.rulesRerun == null
           ? null
           : RuleChangeReport(
-              plan: result.rulesRerun!,
+              plan: pullResult.rulesRerun!,
               snapshot: snapshot,
             ).toJson(),
     });

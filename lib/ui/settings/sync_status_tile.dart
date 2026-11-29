@@ -18,7 +18,7 @@ class const SyncStatusTile() extends StatelessWidget {
             ),
           )
         else
-          const Text(
+          Text(
             'Set POWERSYNC_JWT_SECRET in .env and a host in '
             'ethan_sync/home_server.env to enable sync.',
             style: SettingsType.sectionMeta,

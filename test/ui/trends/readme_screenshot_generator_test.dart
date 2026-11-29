@@ -213,7 +213,7 @@ class _OverviewSpend() {
   ];
 
   List<BankTransaction> get transactions {
-    final rows = <BankTransaction>[];
+    final transactions = <BankTransaction>[];
     var index = 0;
     final now = DateTime.now();
     // Through last month, so the three-numbers windows ending today have data.
@@ -225,7 +225,7 @@ class _OverviewSpend() {
         final housingCents = year < 2024 || (year == 2024 && month < 6)
             ? -165000
             : -240000;
-        rows.addAll([
+        transactions.addAll([
           BankTransaction(
             id: 'pay-$index',
             accountId: _checkingId,
@@ -285,6 +285,6 @@ class _OverviewSpend() {
         index += 1;
       }
     }
-    return rows;
+    return transactions;
   }
 }

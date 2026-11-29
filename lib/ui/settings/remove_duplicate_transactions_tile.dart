@@ -36,9 +36,9 @@ class _RemoveDuplicateTransactionsTileState()
     });
     try {
       final remover = await ref.read(removeCopilotDuplicatesProvider.future);
-      final result = await remover.run();
+      final removalResult = await remover.run();
       ref.read(spendDataChangedProvider.notifier).notify();
-      setState(() => _message = _resultMessage(result));
+      setState(() => _message = _resultMessage(removalResult));
     } catch (error) {
       setState(() => _message = '$error');
     } finally {

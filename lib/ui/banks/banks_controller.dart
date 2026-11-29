@@ -57,12 +57,12 @@ class BanksController() extends Notifier<BanksActionState> {
     Uri? accessUrl;
     await _runBusyAction(() async {
       final puller = await ref.read(pullSimpleFinTransactionsProvider.future);
-      final result = await puller.connectWithSetupToken(
+      final connectResult = await puller.connectWithSetupToken(
         setupToken,
         onProgress: onProgress,
       );
       ref.read(spendDataChangedProvider.notifier).notify();
-      accessUrl = result.accessUrl;
+      accessUrl = connectResult.accessUrl;
     });
     return accessUrl;
   }
@@ -82,16 +82,16 @@ class BanksController() extends Notifier<BanksActionState> {
   }) async {
     await _runBusyAction(() async {
       final puller = await ref.read(pullSimpleFinTransactionsProvider.future);
-      final result = await puller.pull(
+      final pullResult = await puller.pull(
         fullHistory: true,
         onProgress: onProgress,
       );
       ref.read(spendDataChangedProvider.notifier).notify();
-      if (result.errors.isNotEmpty) {
+      if (pullResult.errors.isNotEmpty) {
         state = state.copyWith(
           actionError:
-              'Pulled ${result.transactionCount} txs; '
-              '${result.errors.length} bridge warning(s).',
+              'Pulled ${pullResult.transactionCount} txs; '
+              '${pullResult.errors.length} bridge warning(s).',
         );
       }
     });

@@ -309,11 +309,11 @@ class SimpleFinPullHistory(final PowerSyncDatabase _powerSync) {
   Future<List<SimpleFinPullAccountRecord>> _accountsForPull(
     String pullId,
   ) async {
-    final rows = await _powerSync.getAll(
+    final pullHistoryRows = await _powerSync.getAll(
       'SELECT * FROM simplefin_pull_accounts WHERE pull_id = ?',
       [pullId],
     );
-    return rows.mapL(_accountFromRow);
+    return pullHistoryRows.mapL(_accountFromRow);
   }
 
   SimpleFinPullRecord _pullFromRow(
@@ -372,9 +372,9 @@ class SimpleFinPullHistory(final PowerSyncDatabase _powerSync) {
   }
 
   Future<DateTime?> _migrateLegacyWatermark() async {
-    final value = await _readSyncState(_legacyLastSuccessfulPullKey);
-    if (value == null) return null;
-    final parsed = DateTime.tryParse(value);
+    final legacyPullTimestamp = await _readSyncState(_legacyLastSuccessfulPullKey);
+    if (legacyPullTimestamp == null) return null;
+    final parsed = DateTime.tryParse(legacyPullTimestamp);
     if (parsed == null) return null;
 
     final pullId = _uuid.v4();

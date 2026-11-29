@@ -52,11 +52,11 @@ class PullSimpleFinTransactions({
     final accessUrl = await _client.claimAccessUrl(setupToken);
     await _accessStore.save(accessUrl);
     _logger.log('Access URL saved; starting full-history pull');
-    final result = await pull(fullHistory: true, onProgress: onProgress);
+    final fullHistoryResult = await pull(fullHistory: true, onProgress: onProgress);
     return SimpleFinPullResult(
-      accountCount: result.accountCount,
-      transactionCount: result.transactionCount,
-      errors: result.errors,
+      accountCount: fullHistoryResult.accountCount,
+      transactionCount: fullHistoryResult.transactionCount,
+      errors: fullHistoryResult.errors,
       accessUrl: accessUrl,
     );
   }
@@ -125,7 +125,7 @@ class PullSimpleFinTransactions({
 
       final rulesRerun = await _categorizer.recategorizeAll();
       rulesRun = true;
-      final result = SimpleFinPullResult(
+      final completedPullResult = SimpleFinPullResult(
         accountCount: pulledAccountCount,
         transactionCount: pullResult.transactionCount,
         errors: pullResult.errors,
@@ -133,12 +133,12 @@ class PullSimpleFinTransactions({
       );
       onProgress?.call(
         SimpleFinPullProgress.finished(
-          accountCount: result.accountCount,
-          transactionCount: result.transactionCount,
-          errors: result.errors,
+          accountCount: completedPullResult.accountCount,
+          transactionCount: pullResult.transactionCount,
+          errors: pullResult.errors,
         ),
       );
-      return result;
+      return completedPullResult;
     } catch (error) {
       await _simpleFinPullHistory.finishPullFailed(
         pullId: pullId,

@@ -12,20 +12,20 @@ class const CopilotCsvTable({
   int get dataRowCount => dataRows.length;
 
   static CopilotCsvTable parse(String csvText) {
-    final rows = const CsvToListConverter(
+    final csvRows = const CsvToListConverter(
       eol: '\n',
       shouldParseNumbers: false,
     ).convert(csvText);
-    if (rows.length < 2) {
+    if (csvRows.length < 2) {
       throw StateError('Copilot CSV is empty.');
     }
 
-    final headers = rows.first
+    final headers = csvRows.first
         .map((cell) => cell.toString().trim().toLowerCase())
         .toList();
     return CopilotCsvTable(
       columns: CopilotCsvColumns.fromHeaders(headers),
-      dataRows: rows.sublist(1),
+      dataRows: csvRows.sublist(1),
     );
   }
 }

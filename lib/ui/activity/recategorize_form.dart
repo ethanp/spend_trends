@@ -86,9 +86,9 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
       : widget.transaction.rawDescription;
 
   bool get _noteDirty {
-    final current = _noteController.text.trim();
+    final currentNote = _noteController.text.trim();
     final original = widget.transaction.note.trimmedOrEmpty;
-    return current != original;
+    return currentNote != original;
   }
 
   @override

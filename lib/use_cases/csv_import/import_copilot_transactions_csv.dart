@@ -105,13 +105,13 @@ class ImportCopilotTransactionsCsv({
       normalizedMerchant: normalizedMerchant,
     );
 
-    final existing =
+    final existingTransaction =
         session.existingByExternalKey[externalKey] ??
         session.existingByContentKey[contentKey];
-    if (existing != null) {
+    if (existingTransaction != null) {
       _link.reconcileExisting(
         session: session,
-        existing: existing,
+        existing: existingTransaction,
         parsed: parsed,
         accountId: accountId,
         externalKey: externalKey,

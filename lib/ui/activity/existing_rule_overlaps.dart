@@ -21,8 +21,8 @@ class const ExistingRuleOverlaps({
   @override
   Widget build(BuildContext context) {
     return AnimatedSize(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
+      duration: EMotion.standard,
+      curve: EMotion.curve,
       alignment: Alignment.topLeft,
       child: overlaps.isEmpty
           ? const SizedBox(width: double.infinity)

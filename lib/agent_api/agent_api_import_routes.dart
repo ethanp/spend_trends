@@ -74,10 +74,10 @@ class const AgentApiImportRoutes({required final ProviderContainer container}) {
     final TransactionsRepository transactionsRepository = await container.read(
       transactionsRepositoryProvider.future,
     );
-    final rows = (body['transactions'] as List).mapL(
+    final importedTransactions = (body['transactions'] as List).mapL(
       (row) => _transactionFrom(row as Map<String, dynamic>, snapshot),
     );
-    final importedExternalIds = {for (final row in rows) row.externalId};
+    final importedExternalIds = {for (final row in importedTransactions) row.externalId};
     final otherSourceByAccountId = <String, List<BankTransaction>>{};
     final existingExternalIds = <String>{};
     for (final transaction in snapshot.transactions) {
@@ -91,7 +91,7 @@ class const AgentApiImportRoutes({required final ProviderContainer container}) {
     var insertedCount = 0;
     var refreshedCount = 0;
     final skippedAsDuplicates = <Map<String, Object?>>[];
-    for (final incoming in rows) {
+    for (final incoming in importedTransactions) {
       final alreadyImported = existingExternalIds.contains(incoming.externalId);
       if (!alreadyImported &&
           _hasSameTransaction(

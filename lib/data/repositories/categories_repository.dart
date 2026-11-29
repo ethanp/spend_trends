@@ -12,19 +12,19 @@ class CategoriesRepository(final PowerSyncDatabase _powerSync) {
   final _uuid = const Uuid();
 
   Future<List<SpendCategory>> listActive() async {
-    final rows = await _powerSync.getAll('''
+    final categoryRows = await _powerSync.getAll('''
       SELECT * FROM categories
       WHERE archived = 0
       ORDER BY sort_order ASC, name COLLATE NOCASE
       ''');
-    return rows.map(_categoryFromRow).toList();
+    return categoryRows.map(_categoryFromRow).toList();
   }
 
   Future<List<SpendCategory>> listAll() async {
-    final rows = await _powerSync.getAll(
+    final categoryRows = await _powerSync.getAll(
       'SELECT * FROM categories ORDER BY sort_order ASC',
     );
-    return rows.map(_categoryFromRow).toList();
+    return categoryRows.map(_categoryFromRow).toList();
   }
 
   Future<void> upsertCategory(SpendCategory category) async {
@@ -82,17 +82,17 @@ class CategoriesRepository(final PowerSyncDatabase _powerSync) {
         '"$trimmedName" is reserved for a built-in category.',
       );
     }
-    final existing = await _requireCategory(categoryId);
-    await upsertCategory(existing.copyWith(name: trimmedName));
+    final existingCategory = await _requireCategory(categoryId);
+    await upsertCategory(existingCategory.copyWith(name: trimmedName));
   }
 
   Future<void> setConsciousSpendingArea({
     required String categoryId,
     ConsciousSpendingArea? area,
   }) async {
-    final existing = await _requireCategory(categoryId);
+    final existingCategory = await _requireCategory(categoryId);
     await upsertCategory(
-      existing.copyWith(
+      existingCategory.copyWith(
         consciousSpendingArea: area,
         clearConsciousSpendingArea: area == null,
       ),
@@ -154,10 +154,10 @@ class CategoriesRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<List<CategorizationRule>> listRules() async {
-    final rows = await _powerSync.getAll(
+    final ruleRows = await _powerSync.getAll(
       'SELECT * FROM categorization_rules ORDER BY pattern',
     );
-    return rows.map(_ruleFromRow).toList();
+    return ruleRows.map(_ruleFromRow).toList();
   }
 
   /// Upserts and deletes rules in one write. Use [Categorizer.applyRuleChanges]

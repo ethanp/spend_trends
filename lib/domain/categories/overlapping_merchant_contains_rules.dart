@@ -29,15 +29,15 @@ List<RelatedExistingRule> overlappingMerchantContainsRules({
   final related = <RelatedExistingRule>[];
   for (final rule in existingRules) {
     if (rule.matchType != RuleMatchType.merchantContains) continue;
-    final existing = rule.pattern.trim().toLowerCase();
-    if (existing.isEmpty) continue;
+    final existingPattern = rule.pattern.trim().toLowerCase();
+    if (existingPattern.isEmpty) continue;
 
     final RelatedRuleRelation? relation;
-    if (existing == candidate) {
+    if (existingPattern == candidate) {
       relation = RelatedRuleRelation.same;
-    } else if (candidate.contains(existing)) {
+    } else if (candidate.contains(existingPattern)) {
       relation = RelatedRuleRelation.broader;
-    } else if (existing.contains(candidate)) {
+    } else if (existingPattern.contains(candidate)) {
       relation = RelatedRuleRelation.narrower;
     } else {
       relation = null;

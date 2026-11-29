@@ -52,17 +52,17 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
   @override
   void initState() {
     super.initState();
-    final existing = widget.ownedAsset;
-    _nameController = TextEditingController(text: existing?.asset.name ?? '');
-    _noteController = TextEditingController(text: existing?.asset.note ?? '');
-    _kind = existing?.asset.kind ?? OwnedAssetKind.home;
-    _soldOn = existing?.asset.soldOn?.localMidnight;
+    final existingOwnedAsset = widget.ownedAsset;
+    _nameController = TextEditingController(text: existingOwnedAsset?.asset.name ?? '');
+    _noteController = TextEditingController(text: existingOwnedAsset?.asset.note ?? '');
+    _kind = existingOwnedAsset?.asset.kind ?? OwnedAssetKind.home;
+    _soldOn = existingOwnedAsset?.asset.soldOn?.localMidnight;
     _valuedOn =
-        existing?.latestValuedOn?.localMidnight ?? DateTime.now().startOfDay;
+        existingOwnedAsset?.latestValuedOn?.localMidnight ?? DateTime.now().startOfDay;
     _valueController = TextEditingController(
-      text: existing == null
+      text: existingOwnedAsset == null
           ? ''
-          : (existing.latestValueCents / 100).toStringAsFixed(2),
+          : (existingOwnedAsset.latestValueCents / 100).toStringAsFixed(2),
     );
   }
 
@@ -303,10 +303,10 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
     required String name,
     required int valueCents,
   }) async {
-    final existing = widget.ownedAsset!;
+    final existingOwnedAsset = widget.ownedAsset!;
     if (!widget.updateValueOnly) {
       await repository.updateAsset(
-        existing.asset.copyWith(
+        existingOwnedAsset.asset.copyWith(
           name: name,
           kind: _kind,
           note: _noteController.text,
@@ -316,11 +316,11 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
         ),
       );
     }
-    final valueChanged = valueCents != existing.latestValueCents;
-    final dateChanged = _valuedOn.calendarDay != existing.latestValuedOn;
+    final valueChanged = valueCents != existingOwnedAsset.latestValueCents;
+    final dateChanged = _valuedOn.calendarDay != existingOwnedAsset.latestValuedOn;
     if (valueChanged || dateChanged) {
       await repository.appendValuation(
-        ownedAssetId: existing.asset.id,
+        ownedAssetId: existingOwnedAsset.asset.id,
         valueCents: valueCents,
         valuedOn: _valuedOn.calendarDay,
       );

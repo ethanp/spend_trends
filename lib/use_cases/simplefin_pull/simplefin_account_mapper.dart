@@ -39,10 +39,10 @@ class SimpleFinAccountMapper({
     required Iterable<SimpleFinError> authErrors,
     required DateTime syncedAt,
   }) async {
-    final existing = await _accountsRepository.findByExternalId(
+    final existingAccount = await _accountsRepository.findByExternalId(
       remoteAccount.id,
     );
-    final localId = existing?.id ?? _uuid.v4();
+    final localId = existingAccount?.id ?? _uuid.v4();
     final relink = needsRelink(
       remoteAccount: remoteAccount,
       authErrors: authErrors,
@@ -66,12 +66,12 @@ class SimpleFinAccountMapper({
       statusMessage: relink
           ? 'Authentication required — re-link in SimpleFIN'
           : null,
-      userLabel: existing?.userLabel,
-      connUserLabel: existing?.connUserLabel,
-      belongsToAccountId: existing?.belongsToAccountId,
+      userLabel: existingAccount?.userLabel,
+      connUserLabel: existingAccount?.connUserLabel,
+      belongsToAccountId: existingAccount?.belongsToAccountId,
     );
     final AccountKind kind =
-        existing?.kind ?? AccountKindClassifier.classify(draft);
+        existingAccount?.kind ?? AccountKindClassifier.classify(draft);
     final int? availableCents = remoteAccount.availableBalance?.asCents;
     final int balanceCents = kind.balanceCentsFromReported(
       draft.balanceCents,

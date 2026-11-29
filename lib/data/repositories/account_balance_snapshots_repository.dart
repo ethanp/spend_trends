@@ -13,13 +13,13 @@ class AccountBalanceSnapshotsRepository(final PowerSyncDatabase _powerSync) {
   /// Oldest first.
   Future<List<AccountBalanceSnapshot>> listAll() async {
     final stopwatch = Stopwatch()..start();
-    final rows = await _powerSync.getAll(
+    final balanceSnapshotRows = await _powerSync.getAll(
       'SELECT * FROM account_balance_snapshots ORDER BY recorded_on, id',
     );
     final int queryMs = stopwatch.elapsedMilliseconds;
-    final snapshots = rows.map(_fromRow).toList();
+    final snapshots = balanceSnapshotRows.map(_fromRow).toList();
     _log.log(
-      'listAll: query ${queryMs}ms, mapped ${rows.length} rows in '
+      'listAll: query ${queryMs}ms, mapped ${balanceSnapshotRows.length} balanceSnapshotRows in '
       '${stopwatch.elapsedMilliseconds - queryMs}ms',
     );
     return snapshots;

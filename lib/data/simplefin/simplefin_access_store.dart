@@ -32,9 +32,9 @@ class SimpleFinAccessStore({FlutterSecureStorage? storage}) {
     final fromEnv = _uriFromEnv();
     if (fromEnv != null) return fromEnv;
 
-    final value = await _storage.read(key: _keychainAccessUrlKey);
-    if (value == null || value.isEmpty) return null;
-    return Uri.tryParse(value);
+    final storedAccessUrl = await _storage.read(key: _keychainAccessUrlKey);
+    if (storedAccessUrl == null || storedAccessUrl.isEmpty) return null;
+    return Uri.tryParse(storedAccessUrl);
   }
 
   /// True when `.env` supplies the Access URL (reinstall-safe for this project).
@@ -45,9 +45,9 @@ class SimpleFinAccessStore({FlutterSecureStorage? storage}) {
   Future<bool> get isConnected async => await read() != null;
 
   Uri? _uriFromEnv() {
-    final value = dotenv.env[envAccessUrlKey].trimmedOrEmpty;
-    if (value.isEmpty) return null;
-    final uri = Uri.tryParse(value);
+    final envAccessUrl = dotenv.env[envAccessUrlKey].trimmedOrEmpty;
+    if (envAccessUrl.isEmpty) return null;
+    final uri = Uri.tryParse(envAccessUrl);
     if (uri == null || uri.scheme != 'https') return null;
     return uri;
   }

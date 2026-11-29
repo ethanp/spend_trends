@@ -388,7 +388,9 @@ class SimpleFinClient({
     try {
       final decoded = jsonDecode(body);
       if (decoded is Map<String, dynamic>) return decoded;
-    } catch (_) {}
+    } on FormatException {
+      // Non-JSON body (e.g. an HTML error page): callers treat null as "no JSON".
+    }
     return null;
   }
 

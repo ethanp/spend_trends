@@ -119,9 +119,9 @@ class SuggestMerchantCategories({
         continue;
       }
       final key = CategoryName(suggestion.categoryName).normalized;
-      final existing = byName[key];
-      if (existing != null) {
-        resolved.add(suggestion.withCategoryId(existing.id));
+      final existingCategory = byName[key];
+      if (existingCategory != null) {
+        resolved.add(suggestion.withCategoryId(existingCategory.id));
         continue;
       }
       final created = await _categoriesRepository.createCategory(
@@ -232,13 +232,13 @@ class SuggestMerchantCategories({
       if (merchant.isEmpty || categoryName.isEmpty) continue;
       if (CategoryName(categoryName).isCatchAll) continue;
 
-      final existing = categoryByName[CategoryName(categoryName).normalized];
-      if (existing != null) {
+      final existingCategory = categoryByName[CategoryName(categoryName).normalized];
+      if (existingCategory != null) {
         results.add(
           CategorySuggestion(
             merchant: merchant,
-            categoryId: existing.id,
-            categoryName: existing.name,
+            categoryId: existingCategory.id,
+            categoryName: existingCategory.name,
           ),
         );
         continue;
@@ -290,7 +290,10 @@ final suggestMerchantCategoriesProvider =
       if (DotEnvSyncBootstrap.isConfigured()) {
         try {
           proxyUrl = ref.watch(backendEndpointsProvider).llmProxyUrl;
-        } catch (_) {}
+        } catch (error) {
+          // Backend endpoints may be unresolvable; fall back to SERVER_HOST_LAN below.
+          _logger.warn('Backend LLM proxy URL unavailable: $error');
+        }
       }
       proxyUrl ??= () {
         final host = dotenv.env['SERVER_HOST_LAN']?.trim();

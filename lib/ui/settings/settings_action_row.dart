@@ -20,9 +20,7 @@ class const SettingsSectionStyle({required final Color accent}) {
 
 /// Type roles for Settings captions.
 class SettingsType._() {
-  static const sectionMeta = TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
+  static final sectionMeta = EText.body.small.copyWith(
     color: EColors.textMuted,
     height: 1.35,
   );

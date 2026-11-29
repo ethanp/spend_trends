@@ -36,16 +36,16 @@ class CsvImporter({
     required File file,
     required String accountName,
   }) async {
-    final rows = _parseCsvRows(await file.readAsString());
-    final columns = _requireColumnIndices(rows.first);
+    final csvRows = _parseCsvRows(await file.readAsString());
+    final columns = _requireColumnIndices(csvRows.first);
     final accountId = await _ensureCsvAccount(accountName: accountName);
     final importedCount = await _importDataRows(
-      rows: rows,
+      rows: csvRows,
       columns: columns,
       accountId: accountId,
     );
 
-    _logger.log('Imported $importedCount rows into $accountName');
+    _logger.log('Imported $importedCount csvRows into $accountName');
     return CsvImportResult(
       importedCount: importedCount,
       accountName: accountName,
@@ -53,14 +53,14 @@ class CsvImporter({
   }
 
   List<List<dynamic>> _parseCsvRows(String text) {
-    final rows = const CsvToListConverter(
+    final csvRows = const CsvToListConverter(
       eol: '\n',
       shouldParseNumbers: false,
     ).convert(text);
-    if (rows.isEmpty) {
+    if (csvRows.isEmpty) {
       throw StateError('CSV is empty.');
     }
-    return rows;
+    return csvRows;
   }
 
   _CsvColumnIndices _requireColumnIndices(List<dynamic> headerRow) {
@@ -94,25 +94,25 @@ class CsvImporter({
 
   Future<String> _ensureCsvAccount({required String accountName}) async {
     final externalAccountId = 'csv:${accountName.toLowerCase()}';
-    final existing = await _accountsRepository.findByExternalId(
+    final existingAccount = await _accountsRepository.findByExternalId(
       externalAccountId,
     );
-    final accountId = existing?.id ?? _uuid.v4();
+    final accountId = existingAccount?.id ?? _uuid.v4();
     final draft = Account(
       id: accountId,
       externalId: externalAccountId,
       name: accountName,
       currency: 'USD',
-      balanceCents: existing?.balanceCents ?? 0,
+      balanceCents: existingAccount?.balanceCents ?? 0,
       lastSyncedAt: DateTime.now(),
       status: AccountStatus.ok,
       statusMessage: 'Imported from CSV',
-      userLabel: existing?.userLabel,
-      connUserLabel: existing?.connUserLabel,
+      userLabel: existingAccount?.userLabel,
+      connUserLabel: existingAccount?.connUserLabel,
     );
     await _accountsRepository.upsertAccount(
       draft.copyWith(
-        kind: existing?.kind ?? AccountKindClassifier.classify(draft),
+        kind: existingAccount?.kind ?? AccountKindClassifier.classify(draft),
       ),
     );
     return accountId;
@@ -196,7 +196,9 @@ class CsvImporter({
     for (final format in formats) {
       try {
         return format.parseStrict(raw);
-      } catch (_) {}
+      } on FormatException {
+        // This format does not match; try the next one.
+      }
     }
     final parsed = DateTime.tryParse(raw);
     if (parsed != null) return parsed;

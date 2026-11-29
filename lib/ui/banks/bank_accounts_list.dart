@@ -138,12 +138,12 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
     BankInstitutionGroup group,
     double amountColumnWidth,
   ) {
-    final rows = <Widget>[];
+    final bankRows = <Widget>[];
     for (final account in group.accounts) {
-      if (rows.isNotEmpty) {
-        rows.add(const SizedBox(height: ELayout.spaceXs));
+      if (bankRows.isNotEmpty) {
+        bankRows.add(const SizedBox(height: ELayout.spaceXs));
       }
-      rows.add(
+      bankRows.add(
         BankAccountBalanceRow(
           account: account,
           amountColumnWidth: amountColumnWidth,
@@ -154,7 +154,7 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
         ),
       );
     }
-    return rows;
+    return bankRows;
   }
 
   Widget _institutionGroupHeader({

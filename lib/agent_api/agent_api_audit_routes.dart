@@ -219,7 +219,7 @@ class const AgentApiAuditRoutes({required final ProviderContainer container}) {
                 account.kind == AccountKind.savings))
           account,
     ];
-    final rows = cashAccounts.mapL(
+    final cashAccountRows = cashAccounts.mapL(
       (account) => {
         'account': account.displayNameWithInstitution,
         'startCents': _balanceOn(balances, account, firstDay.plusDays(-1)),
@@ -227,12 +227,12 @@ class const AgentApiAuditRoutes({required final ProviderContainer container}) {
       },
     );
     int sumOf(String key) =>
-        rows.fold(0, (sum, row) => sum + ((row[key] as int?) ?? 0));
+        cashAccountRows.fold(0, (sum, row) => sum + ((row[key] as int?) ?? 0));
     return {
       'startCents': sumOf('startCents'),
       'endCents': sumOf('endCents'),
       'changeCents': sumOf('endCents') - sumOf('startCents'),
-      'byAccount': rows,
+      'byAccount': cashAccountRows,
     };
   }
 
@@ -322,7 +322,7 @@ class const AgentApiAuditRoutes({required final ProviderContainer container}) {
       removeCopilotDuplicatesProvider.future,
     );
     final duplicatesPlan = await remover.plan();
-    final result = await remover.remove(
+    final removalResult = await remover.remove(
       CopilotDuplicatesPlan(
         linked: body['linked'] == false ? const [] : duplicatesPlan.linked,
         sameAccount: body['sameAccount'] == false
@@ -333,9 +333,9 @@ class const AgentApiAuditRoutes({required final ProviderContainer container}) {
     );
     container.read(spendDataChangedProvider.notifier).notify();
     return jsonOk({
-      'deletedCopilotCount': result.deletedCopilotCount,
-      'deletedSameAccountCount': result.deletedSameAccountCount,
-      'linkedAccountMasks': result.linkedAccountMasks,
+      'deletedCopilotCount': removalResult.deletedCopilotCount,
+      'deletedSameAccountCount': removalResult.deletedSameAccountCount,
+      'linkedAccountMasks': removalResult.linkedAccountMasks,
     });
   }
 }

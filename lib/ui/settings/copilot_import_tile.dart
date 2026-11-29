@@ -56,22 +56,22 @@ class _CopilotImportTileState() extends ConsumerState<CopilotImportTile> {
       _cancellation = cancellation;
     });
     try {
-      final result = await _importCsvWithProgress(cancellation);
-      if (result.cancelled) {
+      final importResult = await _importCsvWithProgress(cancellation);
+      if (importResult.cancelled) {
         if (!mounted) return;
         setState(() {
           _message =
-              'Cancelled after ${result.transactionCount} new'
-              '${result.alreadyPresentCount > 0 ? ', ${result.alreadyPresentCount} already present' : ''}.';
+              'Cancelled after ${importResult.transactionCount} new'
+              '${importResult.alreadyPresentCount > 0 ? ', ${importResult.alreadyPresentCount} already present' : ''}.';
         });
-        if (result.transactionCount > 0) {
+        if (importResult.transactionCount > 0) {
           ref.read(spendDataChangedProvider.notifier).notify();
         }
         return;
       }
 
       RemoveCopilotDuplicatesResult? dedupe;
-      if (result.transactionCount > 0) {
+      if (importResult.transactionCount > 0) {
         if (mounted) {
           setState(() => _message = 'Removing Copilot duplicates…');
         }
@@ -87,7 +87,7 @@ class _CopilotImportTileState() extends ConsumerState<CopilotImportTile> {
       if (!mounted) return;
       setState(() {
         _message = _resultMessage(
-          result,
+          importResult,
           dedupe ??
               const RemoveCopilotDuplicatesResult(
                 deletedCopilotCount: 0,

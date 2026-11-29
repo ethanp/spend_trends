@@ -15,11 +15,11 @@ class LifeEventsRepository(final PowerSyncDatabase _powerSync) {
 
   Future<List<LifeEvent>> listNewestFirst() async {
     try {
-      final rows = await _powerSync.getAll('''
+      final lifeEventRows = await _powerSync.getAll('''
         SELECT * FROM life_events
         ORDER BY started_on DESC, title COLLATE NOCASE
         ''');
-      return rows.map(_fromRow).toList();
+      return lifeEventRows.map(_fromRow).toList();
     } catch (error, stackTrace) {
       _log.error('Failed to list life events', error, stackTrace);
       rethrow;

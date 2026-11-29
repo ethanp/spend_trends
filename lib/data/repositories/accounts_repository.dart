@@ -9,10 +9,10 @@ import 'package:spend_trends/data/sync/spend_data_changed.dart';
 
 class AccountsRepository(final PowerSyncDatabase _powerSync) {
   Future<List<Account>> listAccounts() async {
-    final rows = await _powerSync.getAll(
+    final accountRows = await _powerSync.getAll(
       'SELECT * FROM accounts ORDER BY name COLLATE NOCASE',
     );
-    final accounts = rows.map(_fromRow).toList();
+    final accounts = accountRows.map(_fromRow).toList();
     accounts.sort(
       (left, right) => left.displayName.toLowerCase().compareTo(
         right.displayName.toLowerCase(),
@@ -40,8 +40,8 @@ class AccountsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<void> upsertAccount(Account account) async {
-    final existing = await findByExternalId(account.externalId);
-    final id = existing?.id ?? account.id;
+    final existingAccount = await findByExternalId(account.externalId);
+    final id = existingAccount?.id ?? account.id;
     await _powerSync.upsert('accounts', {
       'id': id,
       'external_id': account.externalId,
@@ -58,7 +58,7 @@ class AccountsRepository(final PowerSyncDatabase _powerSync) {
       'conn_user_label': account.connUserLabel,
       'account_kind': account.kind.storageValue,
       'belongs_to_account_id':
-          account.belongsToAccountId ?? existing?.belongsToAccountId,
+          account.belongsToAccountId ?? existingAccount?.belongsToAccountId,
     });
   }
 

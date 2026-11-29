@@ -27,11 +27,11 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
     );
     if (limit != null) sql.write(' LIMIT $limit');
     final stopwatch = Stopwatch()..start();
-    final rows = await _powerSync.getAll(sql.toString());
+    final transactionRows = await _powerSync.getAll(sql.toString());
     final int queryMs = stopwatch.elapsedMilliseconds;
-    final transactions = rows.map(_fromRow).toList();
+    final transactions = transactionRows.map(_fromRow).toList();
     _log.log(
-      'listAll: query ${queryMs}ms, mapped ${rows.length} rows in '
+      'listAll: query ${queryMs}ms, mapped ${transactionRows.length} transactionRows in '
       '${stopwatch.elapsedMilliseconds - queryMs}ms',
     );
     return transactions;
@@ -50,7 +50,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
     DateTime start,
     DateTime end,
   ) async {
-    final rows = await _powerSync.getAll(
+    final transactionRows = await _powerSync.getAll(
       '''
       SELECT * FROM transactions
       WHERE imported_at >= ? AND imported_at <= ?
@@ -61,7 +61,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
         end.toUtc().millisecondsSinceEpoch,
       ],
     );
-    return rows.map(_fromRow).toList();
+    return transactionRows.map(_fromRow).toList();
   }
 
   /// Inclusive of [start], exclusive of [end], by `posted_at`.
@@ -69,7 +69,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
     DateTime start,
     DateTime end,
   ) async {
-    final rows = await _powerSync.getAll(
+    final transactionRows = await _powerSync.getAll(
       '''
       SELECT * FROM transactions
       WHERE posted_at >= ? AND posted_at < ?
@@ -77,7 +77,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
       ''',
       [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
     );
-    return rows.map(_fromRow).toList();
+    return transactionRows.map(_fromRow).toList();
   }
 
   /// Rolling window ending now: `[now - days, now)`.
@@ -87,21 +87,21 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<List<BankTransaction>> listForAccount(String accountId) async {
-    final rows = await _powerSync.getAll(
+    final transactionRows = await _powerSync.getAll(
       'SELECT * FROM transactions WHERE account_id = ?',
       [accountId],
     );
-    return rows.map(_fromRow).toList();
+    return transactionRows.map(_fromRow).toList();
   }
 
   Future<List<BankTransaction>> listByIds(Set<String> transactionIds) async {
     if (transactionIds.isEmpty) return const [];
-    final rows = await _powerSync.getAll(
+    final transactionRows = await _powerSync.getAll(
       'SELECT * FROM transactions WHERE id IN '
       '(${List.filled(transactionIds.length, '?').join(', ')})',
       transactionIds.toList(),
     );
-    return rows.map(_fromRow).toList();
+    return transactionRows.map(_fromRow).toList();
   }
 
   Future<BankTransaction?> findByAccountExternalId({
@@ -129,11 +129,11 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   /// Presence map for import skip + note backfill without per-row lookups.
   Future<Map<String, TransactionPresence>>
   presenceByAccountExternalKey() async {
-    final rows = await _powerSync.getAll(
+    final transactionRows = await _powerSync.getAll(
       'SELECT id, account_id, external_id, note FROM transactions',
     );
     return {
-      for (final row in rows)
+      for (final row in transactionRows)
         '${row['account_id'] as String}|${row['external_id'] as String}':
             TransactionPresence(
               id: row['id'] as String,
@@ -197,11 +197,11 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   /// Inserts or refreshes bank fields. Category stays whatever rules last
   /// set; run [Categorizer.recategorizeAll] after a batch of new rows.
   Future<bool> upsertTransaction(BankTransaction transaction) async {
-    final existing = await findByAccountExternalId(
+    final existingTransaction = await findByAccountExternalId(
       accountId: transaction.accountId,
       externalId: transaction.externalId,
     );
-    final id = existing?.id ?? transaction.id;
+    final id = existingTransaction?.id ?? transaction.id;
     await _powerSync.upsert('transactions', {
       'id': id,
       'account_id': transaction.accountId,
@@ -211,22 +211,22 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
       'raw_description': transaction.rawDescription,
       'normalized_merchant': transaction.normalizedMerchant,
       'pending': transaction.pending ? 1 : 0,
-      'category_id': existing?.categoryId ?? transaction.categoryId,
+      'category_id': existingTransaction?.categoryId ?? transaction.categoryId,
       'category_rule_id':
-          existing?.categoryRuleId ?? transaction.categoryRuleId,
-      // Keep an existing note when the incoming row has none (e.g. SimpleFIN sync).
-      'note': _mergedNote(existing: existing?.note, incoming: transaction.note),
+          existingTransaction?.categoryRuleId ?? transaction.categoryRuleId,
+      // Keep an existingTransaction note when the incoming row has none (e.g. SimpleFIN sync).
+      'note': _mergedNote(existing: existingTransaction?.note, incoming: transaction.note),
       'transaction_type': transaction.transactionType,
       'excluded': transaction.excluded ? 1 : 0,
       'recurring_series': transaction.recurringSeries,
-      'imported_at': existing?.importedAtMillis ?? transaction.importedAtMillis,
+      'imported_at': existingTransaction?.importedAtMillis ?? transaction.importedAtMillis,
       'excluded_from_lifestyle_costs':
-          (existing?.excludedFromLifestyleCosts ??
+          (existingTransaction?.excludedFromLifestyleCosts ??
               transaction.excludedFromLifestyleCosts)
           ? 1
           : 0,
     });
-    return existing == null;
+    return existingTransaction == null;
   }
 
   /// Trims and stores [note]; empty/whitespace clears the note.
@@ -271,12 +271,12 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<List<BankTransaction>> listCategorizedByRule(String ruleId) async {
-    final rows = await _powerSync.getAll(
+    final transactionRows = await _powerSync.getAll(
       'SELECT * FROM transactions WHERE category_rule_id = ? '
       'ORDER BY posted_at DESC',
       [ruleId],
     );
-    return rows.map(_fromRow).toList();
+    return transactionRows.map(_fromRow).toList();
   }
 
   /// Writes the rule-derived category for each moved transaction in one batch.

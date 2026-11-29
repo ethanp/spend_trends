@@ -54,7 +54,7 @@ class const BanksAdvancedSection() extends ConsumerWidget {
         ),
         if (status.fromEnv) ...[
           const SizedBox(height: ELayout.spaceSm),
-          const Text(
+          Text(
             'Access URL comes from '
             '${SimpleFinAccessStore.envAccessUrlKey} in .env. '
             'Remove that line and restart to disconnect.',

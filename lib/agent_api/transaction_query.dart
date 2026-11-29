@@ -42,10 +42,10 @@ class const TransactionQuery({
   /// Query-string parameters, or a JSON object's values as strings.
   factory fromQueryParameters(Map<String, String> parameters) {
     Set<String>? listOf(String key) {
-      final value = parameters[key]?.trim();
-      if (value == null || value.isEmpty) return null;
+      final parameterValue = parameters[key]?.trim();
+      if (parameterValue == null || parameterValue.isEmpty) return null;
       return {
-        for (final part in value.split(','))
+        for (final part in parameterValue.split(','))
           if (part.trim().isNotEmpty) part.trim(),
       };
     }

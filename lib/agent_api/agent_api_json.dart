@@ -29,18 +29,18 @@ extension AgentApiRequestBody on Request {
 
 extension AgentApiJsonFields on Map<String, dynamic> {
   String requiredString(String key) {
-    final value = this[key];
-    if (value is! String || value.trim().isEmpty) {
+    final fieldValue = this[key];
+    if (fieldValue is! String || fieldValue.trim().isEmpty) {
       throw ArgumentError('"$key" is required.');
     }
-    return value.trim();
+    return fieldValue.trim();
   }
 
   List<String> requiredStringList(String key) {
-    final value = this[key];
-    if (value is! List || value.isEmpty) {
+    final fieldValue = this[key];
+    if (fieldValue is! List || fieldValue.isEmpty) {
       throw ArgumentError('"$key" must be a non-empty list of ids.');
     }
-    return value.mapL((element) => element as String);
+    return fieldValue.mapL((element) => element as String);
   }
 }

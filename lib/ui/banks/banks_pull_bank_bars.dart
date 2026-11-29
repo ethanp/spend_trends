@@ -24,7 +24,7 @@ class const BanksPullBankBars({
   }
 
   Widget _bankBar(SimpleFinBankLoad bank) {
-    final value = _barValue(bank);
+    final barValue = _barValue(bank);
     final failed = bank.phase == SimpleFinBankLoadPhase.failed;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -51,7 +51,7 @@ class const BanksPullBankBars({
         ),
         const SizedBox(height: ELayout.spaceXs),
         LinearProgressIndicator(
-          value: value,
+          value: barValue,
           minHeight: 4,
           backgroundColor: EColors.border,
           color: failed ? EColors.danger : FinanceColors.accentPrimary,

@@ -42,13 +42,13 @@ class ScheduledBankPull._() {
       final PullSimpleFinTransactions puller = await container.read(
         pullSimpleFinTransactionsProvider.future,
       );
-      final result = await puller.pull();
+      final pullResult = await puller.pull();
       stdout.writeln(
-        'Pulled ${result.accountCount} accounts, '
-        '${result.transactionCount} transactions, '
-        '${result.errors.length} bridge errors',
+        'Pulled ${pullResult.accountCount} accounts, '
+        '${pullResult.transactionCount} transactions, '
+        '${pullResult.errors.length} bridge errors',
       );
-      for (final bridgeError in result.errors) {
+      for (final bridgeError in pullResult.errors) {
         stdout.writeln('  ${bridgeError.code}: ${bridgeError.message}');
       }
 
