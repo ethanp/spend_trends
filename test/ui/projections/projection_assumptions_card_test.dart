@@ -7,7 +7,9 @@ import 'package:spend_trends/domain/projection/projection_assumptions.dart';
 import 'package:spend_trends/domain/projection/projection_starting_point.dart';
 import 'package:spend_trends/domain/projection/retirement_projection.dart';
 import 'package:spend_trends/data/repositories/life_events_repository.dart';
+import 'package:spend_trends/domain/projection/planned_residence.dart';
 import 'package:spend_trends/ui/projections/projection_assumptions_card.dart';
+import 'package:spend_trends/ui/projections/residence_sequencer.dart';
 import 'package:spend_trends/ui/projections/projections_providers.dart';
 
 void main() {
@@ -79,6 +81,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Clear'), findsOneWidget);
+  });
+
+  testWidgets('the residence sequencer chains a rental then a home', (
+    tester,
+  ) async {
+    final RetirementProjection sequenced = RetirementProjection(
+      start: projection.start,
+      lifePlan: projection.lifePlan,
+      assumptions: projection.assumptions.merged({
+        'residences': [
+          const PlannedRental(moveInYear: 2028, monthlyRent: 2800).toJson(),
+          const PlannedHome(
+            moveInYear: 2032,
+            price: 700000,
+            downPayment: 140000,
+            mortgageRatePercent: 6,
+          ).toJson(),
+        ],
+      }),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: SizedBox(
+                width: 520,
+                child: ResidenceSequencer(projection: sequenced),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Rent / month'), findsOneWidget);
+    expect(find.text('Price'), findsOneWidget);
+    expect(find.text('Add residence'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   test('saving an assumption keeps the last projection on screen', () async {

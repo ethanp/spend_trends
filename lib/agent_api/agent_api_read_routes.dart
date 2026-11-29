@@ -173,10 +173,11 @@ restored), and the pair nets to the interest.''';
     'GET /projections (retirement projection: starting point, assumptions, '
         'earliest retirement age, yearly balances)',
     'PATCH /projections/assumptions {birthDate? (YYYY-MM-DD), retirementAge?, '
-        'realReturnPercent?, ..., assumedMoveYear?, assumedMovePrice?, '
-        'assumedMoveDownPayment?, assumedMoveMortgageRatePercent?} (null '
-        'clears birthDate, an override, or the assumed move; an assumed move '
-        'is a 30-year-fixed home the projection adds without a life event)',
+        'realReturnPercent?, ..., residences?} (null clears birthDate or an '
+        'override; residences is the planned sequence after today’s, each '
+        '{kind: rental, moveInYear, monthlyRent} or {kind: owned, moveInYear, '
+        'price, downPayment, mortgageRatePercent} (a 30-year-fixed home), '
+        'which the projection adds without life events; [] clears them)',
     'GET /categories',
     'GET /accounts',
     'GET /rules?search=<pattern or note text>&category=<id>'

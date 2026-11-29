@@ -187,14 +187,11 @@ class RetirementProjection({
     );
   }();
 
-  /// [lifePlan] plus the assumptions' assumed move, if any: the plan the
-  /// years run on.
-  late final LifePlan lifePlanWithAssumedMove = switch (assumptions.assumedMove(
-    currentHome: lifePlan.homeOn(start.today),
-  )) {
-    null => lifePlan,
-    final HomeOwnership assumedHome => lifePlan.withHome(assumedHome),
-  };
+  /// [lifePlan] plus the assumptions' planned residences: the plan the years
+  /// run on.
+  late final LifePlan lifePlanWithPlannedResidences = lifePlan.withResidences(
+    assumptions.residenceEvents(currentHome: lifePlan.homeOn(start.today)),
+  );
 
   /// The job event's take-home on [day], or the last 365 days' without one.
   double _takeHomeAnnualOn(DateTime day) =>
@@ -258,7 +255,9 @@ class _YearByYear({
     projection.assumptions,
   );
   late final ProjectedHome _home = ProjectedHome(
-    home: projection.lifePlanWithAssumedMove.homeOn(projection.start.today),
+    home: projection.lifePlanWithPlannedResidences.homeLivedInOn(
+      projection.start.today,
+    ),
     value: projection.start.homeValue,
     mortgageBalanceNominal: projection.start.mortgageBalance,
   );
@@ -282,7 +281,7 @@ class _YearByYear({
       inflation: _inflation,
     );
     final HomeMove? move = _home.moveTo(
-      projection.lifePlanWithAssumedMove.homeOn(midYear),
+      projection.lifePlanWithPlannedResidences.homeLivedInOn(midYear),
       priceLevel: _priceLevel,
     );
     final double takeHome = isRetired
@@ -304,17 +303,23 @@ class _YearByYear({
     }
     final double spending =
         _spendingAnnual +
-        projection.lifePlanWithAssumedMove.childCostsIn(year) +
+        projection.lifePlanWithPlannedResidences.childCostsIn(year) +
         (marketplaceCoverage?.benchmarkPremiumAnnual ?? 0) +
         (age >= RetirementProjection._medicareFromAge ? _medicareAnnual : 0);
     final MortgagePaidInAYear mortgagePaid = _home.payTheMortgageForAYear(
       priceLevel: _priceLevel,
     );
     final double principalAndInterest = mortgagePaid.principalAndInterest;
-    final double housing = principalAndInterest + _home.carryingCostAnnual;
+    final double housing =
+        principalAndInterest +
+        _home.carryingCostAnnual +
+        (projection.lifePlanWithPlannedResidences
+                .rentalOn(midYear)
+                ?.rentAnnual ??
+            0);
     final double paidFromCollege = math.min(
       _savings.college,
-      projection.lifePlanWithAssumedMove.collegeCostsIn(year),
+      projection.lifePlanWithPlannedResidences.collegeCostsIn(year),
     );
     _savings.college -= paidFromCollege;
 
@@ -393,9 +398,8 @@ class _YearByYear({
       return null;
     }
     final int adults = projection.assumptions.filingStatus.adultCount;
-    final int dependents = projection.lifePlanWithAssumedMove.dependentsIn(
-      year,
-    );
+    final int dependents = projection.lifePlanWithPlannedResidences
+        .dependentsIn(year);
     final double knownPremium =
         projection.assumptions.marketplacePremiumMonthlyDollars * 12.0;
     final int knownAge = projection.currentAge!;

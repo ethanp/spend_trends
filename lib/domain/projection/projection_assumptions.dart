@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:spend_trends/domain/projection/life_event.dart';
+import 'package:spend_trends/domain/projection/planned_residence.dart';
 import 'package:spend_trends/domain/taxes/filing_status.dart';
 
 /// What the retirement projection assumes about the future. Everything is in
@@ -10,9 +10,9 @@ import 'package:spend_trends/domain/taxes/filing_status.dart';
 ///
 /// Live data seeds take-home, spending, and balances; job, home, and child
 /// life events change them from when they apply. The spending override
-/// replaces the seeded non-housing spending when set. An assumed move is a
-/// home the projection adds on its own, to try a move before it is a life
-/// event.
+/// replaces the seeded non-housing spending when set. Planned residences
+/// are rentals and homes the projection adds on its own, in sequence, to
+/// try moves before they are life events.
 ///
 /// Taxes follow the federal return for [filingStatus] (Texas has no state
 /// income tax). A Roth conversion bracket fills ordinary income to the top of
@@ -40,51 +40,20 @@ class const ProjectionAssumptions({
   final int socialSecurityMonthlyDollars = 2561,
   final int? spendingOverrideAnnualDollars,
 
-  /// The year an assumed move happens; null assumes no move.
-  final int? assumedMoveYear,
-  final int assumedMovePrice = 600000,
-  final int assumedMoveDownPayment = 120000,
-
-  /// On a fixed 30-year mortgage.
-  final double assumedMoveMortgageRatePercent = 6,
+  /// Where you plan to live after today's residence, in order; empty keeps
+  /// the residence you have.
+  final List<PlannedResidence> residences = const [],
 }) {
   static const settingsId = 'retirement_projection';
-  static const assumedMoveEventId = 'assumed-move';
-  static const _assumedMoveMortgageYears = 30;
 
-  /// Insurance as a share of price when there is no current home to scale
-  /// from.
-  static const _insuranceShareOfPriceWithoutHome = 0.009;
-
-  /// The home an assumed move buys, carried like [currentHome] (its tax and
-  /// upkeep rates, HOA, escrow; insurance scaled to the new price) and
-  /// moved into with the usual move costs; null without an assumed move.
-  HomeOwnership? assumedMove({required HomeOwnership? currentHome}) {
-    final int? moveYear = assumedMoveYear;
-    if (moveYear == null) return null;
-    final int downPayment = math.min(assumedMoveDownPayment, assumedMovePrice);
-    return HomeOwnership(
-      id: assumedMoveEventId,
-      title: 'Assumed move',
-      startedOn: DateTime(moveYear),
-      price: assumedMovePrice,
-      downPayment: downPayment,
-      mortgage: downPayment == assumedMovePrice
-          ? null
-          : Mortgage(
-              ratePercent: assumedMoveMortgageRatePercent,
-              years: _assumedMoveMortgageYears,
-              hasEscrow: currentHome?.mortgage?.hasEscrow ?? false,
-            ),
-      insuranceAnnual: currentHome == null || currentHome.price == 0
-          ? (assumedMovePrice * _insuranceShareOfPriceWithoutHome).round()
-          : (currentHome.insuranceAnnual * assumedMovePrice / currentHome.price)
-                .round(),
-      hoaAnnual: currentHome?.hoaAnnual ?? 0,
-      maintenancePercent: currentHome?.maintenancePercent ?? 2,
-      propertyTaxPercent: currentHome?.propertyTaxPercent ?? 2,
-    );
-  }
+  /// [residences] as the life events the projection runs on.
+  List<LifeEvent> residenceEvents({required HomeOwnership? currentHome}) => [
+    for (var position = 0; position < residences.length; position++)
+      residences[position].asLifeEvent(
+        position: position,
+        currentHome: currentHome,
+      ),
+  ];
 
   factory fromJson(Map<String, dynamic> json) {
     const defaults = ProjectionAssumptions();
@@ -112,15 +81,14 @@ class const ProjectionAssumptions({
           defaults.socialSecurityMonthlyDollars,
       spendingOverrideAnnualDollars:
           json['spendingOverrideAnnualDollars'] as int?,
-      assumedMoveYear: json['assumedMoveYear'] as int?,
-      assumedMovePrice:
-          json['assumedMovePrice'] as int? ?? defaults.assumedMovePrice,
-      assumedMoveDownPayment:
-          json['assumedMoveDownPayment'] as int? ??
-          defaults.assumedMoveDownPayment,
-      assumedMoveMortgageRatePercent:
-          (json['assumedMoveMortgageRatePercent'] as num?)?.toDouble() ??
-          defaults.assumedMoveMortgageRatePercent,
+      residences:
+          [
+            for (final residence
+                in json['residences'] as List<dynamic>? ?? const [])
+              PlannedResidence.fromJson(residence as Map<String, dynamic>),
+          ]..sort(
+            (earlier, later) => earlier.moveInYear.compareTo(later.moveInYear),
+          ),
     );
   }
 
@@ -135,10 +103,7 @@ class const ProjectionAssumptions({
     'marketplacePremiumMonthlyDollars': marketplacePremiumMonthlyDollars,
     'socialSecurityMonthlyDollars': socialSecurityMonthlyDollars,
     'spendingOverrideAnnualDollars': spendingOverrideAnnualDollars,
-    'assumedMoveYear': assumedMoveYear,
-    'assumedMovePrice': assumedMovePrice,
-    'assumedMoveDownPayment': assumedMoveDownPayment,
-    'assumedMoveMortgageRatePercent': assumedMoveMortgageRatePercent,
+    'residences': [for (final residence in residences) residence.toJson()],
   };
 
   /// Equal when every saved key is: a sync echo of the same row is not a

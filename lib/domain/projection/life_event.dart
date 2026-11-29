@@ -82,6 +82,7 @@ sealed class const LifeEvent({
       startedOn: startedOn,
       endedOn: endedOn,
       note: note,
+      monthlyRent: details['monthlyRent'] as int? ?? 0,
     ),
     LifeEventKind.childBirth => ChildBirth(
       id: id,
@@ -96,7 +97,8 @@ sealed class const LifeEvent({
 
   /// The kind's own fields as stored JSON; null for kinds with none.
   Map<String, Object?>? get details => switch (this) {
-    Milestone() || Rental() || ChildBirth() => null,
+    Milestone() || ChildBirth() => null,
+    final Rental rental => {'monthlyRent': rental.monthlyRent},
     final Job job => {
       'takeHomeSalaryAnnual': job.takeHomeSalaryAnnual,
       'takeHomeBonusAnnual': job.takeHomeBonusAnnual,
@@ -330,17 +332,21 @@ class const HomeOwnership({
       homeValue * propertyTaxPercent / 100;
 }
 
-/// Renting a place; marks the housing lane and has no effect on the
-/// projection.
+/// Renting a place, and what it costs each month (today's dollars; 0 when
+/// the rent is not known). Renting replaces any home before it, which the
+/// projection sells.
 class const Rental({
   required super.id,
   required super.title,
   required super.startedOn,
   super.endedOn,
   super.note,
+  final int monthlyRent = 0,
 }) extends LifeEvent {
   @override
   LifeEventKind get kind => LifeEventKind.rental;
+
+  int get rentAnnual => monthlyRent * 12;
 }
 
 /// A child born (or due) on [startedOn], and what raising them costs.

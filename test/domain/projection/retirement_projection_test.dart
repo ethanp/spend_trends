@@ -5,6 +5,7 @@ import 'package:spend_trends/domain/accounts/account_kind.dart';
 import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
 import 'package:spend_trends/domain/projection/life_event.dart';
 import 'package:spend_trends/domain/projection/life_plan.dart';
+import 'package:spend_trends/domain/projection/planned_residence.dart';
 import 'package:spend_trends/domain/projection/projection_assumptions.dart';
 import 'package:spend_trends/domain/projection/projection_starting_point.dart';
 import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
@@ -260,59 +261,91 @@ void main() {
     });
   });
 
-  group('an assumed move', () {
+  group('planned residences', () {
     final now = home(id: 'now', startedOn: DateTime(2020), price: 500000);
     final start = startingPoint(homeValue: 500000, mortgageBalance: 300000);
-    ProjectionAssumptions assuming({int? moveYear, int downPayment = 180000}) =>
+    ProjectionAssumptions planning(List<PlannedResidence> residences) =>
         ProjectionAssumptions(
           birthDate: DateTime(1990),
-          assumedMoveYear: moveYear,
-          assumedMovePrice: 900000,
-          assumedMoveDownPayment: downPayment,
-          assumedMoveMortgageRatePercent: 6.5,
+          residences: residences,
         );
+    PlannedHome plannedHome({
+      int moveInYear = 2028,
+      int downPayment = 180000,
+    }) => PlannedHome(
+      moveInYear: moveInYear,
+      price: 900000,
+      downPayment: downPayment,
+      mortgageRatePercent: 6.5,
+    );
+    HomeOwnership asHome(PlannedHome planned) =>
+        planned.asLifeEvent(position: 0, currentHome: now) as HomeOwnership;
 
-    test('projects like the same home entered as a life event', () {
-      final assumed = projectionWith(
-        start: start,
-        assumptions: assuming(moveYear: 2028),
-        lifeEvents: [now],
-      ).years;
-      final HomeOwnership asEvent = assuming(moveYear: 2028)
-          .assumedMove(currentHome: now)!;
-      final entered = projectionWith(
-        start: start,
-        assumptions: assuming(),
-        lifeEvents: [now, asEvent],
-      ).years;
-      expect(assumed[1].moveCosts, greaterThan(0));
-      expect(assumed[1].moveCosts, entered[1].moveCosts);
-      expect(assumed.last.netWorth, closeTo(entered.last.netWorth, 1));
-    });
+    test(
+      'a planned home projects like the same home entered as a life event',
+      () {
+        final planned = plannedHome();
+        final assumed = projectionWith(
+          start: start,
+          assumptions: planning([planned]),
+          lifeEvents: [now],
+        ).years;
+        final entered = projectionWith(
+          start: start,
+          assumptions: planning(const []),
+          lifeEvents: [now, asHome(planned)],
+        ).years;
+        expect(assumed[1].moveCosts, greaterThan(0));
+        expect(assumed[1].moveCosts, entered[1].moveCosts);
+        expect(assumed.last.netWorth, closeTo(entered.last.netWorth, 1));
+      },
+    );
 
-    test('is carried like the current home and costs a move', () {
-      final HomeOwnership assumedHome = assuming(moveYear: 2028)
-          .assumedMove(currentHome: now)!;
-      expect(assumedHome.loanAmount, 720000);
-      expect(assumedHome.mortgage!.years, 30);
-      expect(assumedHome.propertyTaxPercent, now.propertyTaxPercent);
-      expect(assumedHome.insuranceAnnual, (3000 * 900000 / 500000).round());
+    test('a planned home is carried like the current home', () {
+      final HomeOwnership planned = asHome(plannedHome());
+      expect(planned.loanAmount, 720000);
+      expect(planned.mortgage!.years, 30);
+      expect(planned.propertyTaxPercent, now.propertyTaxPercent);
+      expect(planned.insuranceAnnual, (3000 * 900000 / 500000).round());
     });
 
     test('a down payment at the price buys with cash', () {
-      expect(
-        assuming(
-          moveYear: 2028,
-          downPayment: 2000000,
-        ).assumedMove(currentHome: now)!.mortgage,
-        isNull,
-      );
+      expect(asHome(plannedHome(downPayment: 2000000)).mortgage, isNull);
     });
 
-    test('switching it off leaves the saved plan alone', () {
-      final assumptions = assuming(moveYear: 2028)
-          .merged({'assumedMoveYear': null});
-      expect(assumptions.assumedMove(currentHome: now), isNull);
+    test('renting sells the home and pays rent instead of carrying it', () {
+      final years = projectionWith(
+        start: start,
+        assumptions: planning([
+          const PlannedRental(moveInYear: 2028, monthlyRent: 3000),
+        ]),
+        lifeEvents: [now],
+      ).years;
+      final stayed = projectionWith(
+        start: start,
+        assumptions: planning(const []),
+        lifeEvents: [now],
+      ).years;
+      expect(years[1].housing, 36000);
+      expect(years[1].moveCosts, greaterThan(0));
+      expect(years[1].housing, lessThan(stayed[1].housing));
+    });
+
+    test('residences chain in move-in order', () {
+      final assumptions = ProjectionAssumptions.fromJson({
+        'residences': [
+          plannedHome(moveInYear: 2034).toJson(),
+          const PlannedRental(moveInYear: 2028, monthlyRent: 3000).toJson(),
+        ],
+      });
+      expect(assumptions.residences.map((residence) => residence.moveInYear), [
+        2028,
+        2034,
+      ]);
+    });
+
+    test('clearing them leaves the saved plan alone', () {
+      final assumptions = planning([plannedHome()]).merged({'residences': []});
       expect(
         projectionWith(
           start: start,

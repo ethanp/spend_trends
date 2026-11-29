@@ -17,6 +17,30 @@ class LifePlan(List<LifeEvent> lifeEvents) {
   /// Null when no home event applies.
   HomeOwnership? homeOn(DateTime day) => _latestApplying<HomeOwnership>(day);
 
+  /// The home or rental lived in on [day]: whichever applying one started
+  /// latest. Null when none applies.
+  LifeEvent? residenceOn(DateTime day) {
+    for (final lifeEvent in _latestStartedFirst) {
+      if ((lifeEvent is HomeOwnership || lifeEvent is Rental) &&
+          lifeEvent.appliesOn(day)) {
+        return lifeEvent;
+      }
+    }
+    return null;
+  }
+
+  /// The home lived in on [day]; null when renting or without a residence.
+  HomeOwnership? homeLivedInOn(DateTime day) => switch (residenceOn(day)) {
+    final HomeOwnership home => home,
+    _ => null,
+  };
+
+  /// The rental lived in on [day]; null when in a home or without one.
+  Rental? rentalOn(DateTime day) => switch (residenceOn(day)) {
+    final Rental rental => rental,
+    _ => null,
+  };
+
   /// Yearly cost of every child in [year], today's dollars.
   double childCostsIn(int year) =>
       children.fold(0.0, (total, child) => total + child.costIn(year));
@@ -28,10 +52,10 @@ class LifePlan(List<LifeEvent> lifeEvents) {
   double collegeCostsIn(int year) =>
       children.fold(0.0, (total, child) => total + child.collegeCostIn(year));
 
-  /// This plan plus [home], which applies from its start like any home
-  /// event; the saved life events are untouched.
-  LifePlan withHome(HomeOwnership home) =>
-      LifePlan([..._latestStartedFirst, home]);
+  /// This plan plus [residences], each applying from its start like any
+  /// home or rental event; the saved life events are untouched.
+  LifePlan withResidences(List<LifeEvent> residences) =>
+      LifePlan([..._latestStartedFirst, ...residences]);
 
   T? _latestApplying<T extends LifeEvent>(DateTime day) {
     for (final lifeEvent in _latestStartedFirst) {

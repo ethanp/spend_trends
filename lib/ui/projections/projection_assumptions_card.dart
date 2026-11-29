@@ -10,6 +10,7 @@ import 'package:spend_trends/use_cases/projection/projection_assumptions_editor.
 import 'package:spend_trends/ui/widgets/app_date_picker.dart';
 
 import 'assumption_slider.dart';
+import 'residence_sequencer.dart';
 
 /// Projection assumptions as sliders and switches, in groups. Dragging
 /// re-runs the projection on every frame; under each slider, a line shows
@@ -17,8 +18,6 @@ import 'assumption_slider.dart';
 class const ProjectionAssumptionsCard({
   required final RetirementProjection projection,
 }) extends ConsumerWidget {
-  static const _assumedMoveYearsAhead = 3;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Map<String, AssumptionSlider> sliderByKey = {
@@ -39,8 +38,8 @@ class const ProjectionAssumptionsCard({
                 'itself to the earliest age that keeps savings from running '
                 'out as you change the others, and the line under each other '
                 'slider shows it across that slider’s range. Jobs, homes, and children are '
-                'life events; an assumed move tries one without adding it '
-                'there. Taxes are 2026 federal brackets. Accounts with a '
+                'life events; planned residences try a sequence of rentals and homes '
+                'without adding them there. Taxes are 2026 federal brackets. Accounts with a '
                 'recorded tax basis use it; the rest assume 60% of a taxable '
                 'balance is cost and 50% of a Roth balance is contributions. '
                 'Retired before 65, the household buys the benchmark '
@@ -73,17 +72,9 @@ class const ProjectionAssumptionsCard({
                   sliderRow('inflationPercent'),
                 ],
               ),
-              ELabeledControlSection(
-                title: 'Move',
-                rows: [
-                  _assumedMoveRow(ref),
-                  if (projection.assumptions.assumedMoveYear != null)
-                    for (final slider in _assumedMoveSliders())
-                      slider.rowFor(projection),
-                ],
-              ),
             ],
           ),
+          ResidenceSequencer(projection: projection),
         ],
       ),
     );
@@ -146,21 +137,6 @@ class const ProjectionAssumptionsCard({
     );
   }
 
-  /// Switches the assumed move on (a few years out, keeping its last price,
-  /// down payment, and rate) or off.
-  ELabeledControlRow _assumedMoveRow(WidgetRef ref) {
-    return ELabeledControlRow.toggle(
-      label: 'Assume a move',
-      value: projection.assumptions.assumedMoveYear != null,
-      onChanged: (assumesMove) =>
-          ref.read(projectionAssumptionsEditorProvider).apply({
-            'assumedMoveYear': assumesMove
-                ? DateTime.now().year + _assumedMoveYearsAhead
-                : null,
-          }),
-    );
-  }
-
   List<AssumptionSlider> _sliders() => [
     AssumptionSlider(
       label: 'Planned retirement age',
@@ -202,52 +178,4 @@ class const ProjectionAssumptionsCard({
       caption: (value) => '${value.round()}',
     ),
   ];
-
-  /// The assumed move's year, price, down payment, and rate. Every sweep
-  /// reads the % of pay needed, so the cost of each choice shows.
-  List<AssumptionSlider> _assumedMoveSliders() {
-    final int thisYear = DateTime.now().year;
-    return [
-      AssumptionSlider(
-        label: 'Move in',
-        range: AssumptionSweepRange(
-          assumptionKey: 'assumedMoveYear',
-          min: thisYear.toDouble(),
-          max: (thisYear + 25).toDouble(),
-          step: 1,
-        ),
-        caption: (value) => '${value.round()}',
-      ),
-      AssumptionSlider(
-        label: 'New home price',
-        range: const AssumptionSweepRange(
-          assumptionKey: 'assumedMovePrice',
-          min: 250000,
-          max: 2000000,
-          step: 10000,
-        ),
-        caption: (value) => formatCentsWholeDollars((value * 100).round()),
-      ),
-      AssumptionSlider(
-        label: 'Down payment',
-        range: const AssumptionSweepRange(
-          assumptionKey: 'assumedMoveDownPayment',
-          min: 0,
-          max: 1000000,
-          step: 5000,
-        ),
-        caption: (value) => formatCentsWholeDollars((value * 100).round()),
-      ),
-      AssumptionSlider(
-        label: 'Mortgage rate',
-        range: const AssumptionSweepRange(
-          assumptionKey: 'assumedMoveMortgageRatePercent',
-          min: 3,
-          max: 9,
-          step: 0.05,
-        ),
-        caption: (value) => '${value.toStringAsFixed(2)}%',
-      ),
-    ];
-  }
 }
