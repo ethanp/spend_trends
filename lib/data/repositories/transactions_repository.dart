@@ -215,11 +215,15 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
       'category_rule_id':
           existingTransaction?.categoryRuleId ?? transaction.categoryRuleId,
       // Keep an existingTransaction note when the incoming row has none (e.g. SimpleFIN sync).
-      'note': _mergedNote(existing: existingTransaction?.note, incoming: transaction.note),
+      'note': _mergedNote(
+        existing: existingTransaction?.note,
+        incoming: transaction.note,
+      ),
       'transaction_type': transaction.transactionType,
       'excluded': transaction.excluded ? 1 : 0,
       'recurring_series': transaction.recurringSeries,
-      'imported_at': existingTransaction?.importedAtMillis ?? transaction.importedAtMillis,
+      'imported_at':
+          existingTransaction?.importedAtMillis ?? transaction.importedAtMillis,
       'excluded_from_lifestyle_costs':
           (existingTransaction?.excludedFromLifestyleCosts ??
               transaction.excludedFromLifestyleCosts)

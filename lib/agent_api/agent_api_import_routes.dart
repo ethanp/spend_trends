@@ -77,7 +77,9 @@ class const AgentApiImportRoutes({required final ProviderContainer container}) {
     final importedTransactions = (body['transactions'] as List).mapL(
       (row) => _transactionFrom(row as Map<String, dynamic>, snapshot),
     );
-    final importedExternalIds = {for (final row in importedTransactions) row.externalId};
+    final importedExternalIds = {
+      for (final row in importedTransactions) row.externalId,
+    };
     final otherSourceByAccountId = <String, List<BankTransaction>>{};
     final existingExternalIds = <String>{};
     for (final transaction in snapshot.transactions) {

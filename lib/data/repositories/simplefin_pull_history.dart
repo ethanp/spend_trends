@@ -372,7 +372,9 @@ class SimpleFinPullHistory(final PowerSyncDatabase _powerSync) {
   }
 
   Future<DateTime?> _migrateLegacyWatermark() async {
-    final legacyPullTimestamp = await _readSyncState(_legacyLastSuccessfulPullKey);
+    final legacyPullTimestamp = await _readSyncState(
+      _legacyLastSuccessfulPullKey,
+    );
     if (legacyPullTimestamp == null) return null;
     final parsed = DateTime.tryParse(legacyPullTimestamp);
     if (parsed == null) return null;

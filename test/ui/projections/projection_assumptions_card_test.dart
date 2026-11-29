@@ -48,7 +48,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(Slider), findsNWidgets(9));
+    expect(find.byType(Slider), findsNWidgets(7));
     expect(find.text('last 365 days'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^invest \d+%$')), findsNothing);
     expect(tester.takeException(), isNull);
@@ -100,7 +100,7 @@ void main() {
     expect(shown.value, same(projection));
   });
 
-  test('the responder follows a drag without ever going back', () async {
+  test('the planned age follows a drag without ever going back', () async {
     final assumptions = ProjectionAssumptions(
       birthDate: DateTime(1990, 11, 22),
     );
@@ -120,7 +120,7 @@ void main() {
     await container.read(projectionAssumptionsProvider.future);
     final List<ProjectionAssumptions?> followed = [];
     container.listen(
-      draftedRespondedAssumptionsProvider,
+      draftedFittedAssumptionsProvider,
       (_, next) => followed.add(next),
     );
     final drafts = container.read(projectionAssumptionDraftsProvider.notifier);
@@ -128,7 +128,7 @@ void main() {
     drafts.drag('realReturnPercent', 4.0);
     drafts.drag('realReturnPercent', 3.0);
     while (container
-            .read(draftedRespondedAssumptionsProvider)
+            .read(draftedFittedAssumptionsProvider)
             ?.realReturnPercent !=
         3.0) {
       await Future<void>.delayed(const Duration(milliseconds: 20));

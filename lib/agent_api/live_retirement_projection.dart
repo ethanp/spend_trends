@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spend_trends/agent_api/categorization_snapshot.dart';
-import 'package:spend_trends/domain/projection/assumption_responder.dart';
+import 'package:spend_trends/domain/projection/planned_retirement_age.dart';
 import 'package:spend_trends/domain/projection/retirement_projection.dart';
 import 'package:spend_trends/data/repositories/life_events_repository.dart';
 import 'package:spend_trends/data/repositories/owned_assets_repository.dart';
@@ -33,11 +33,11 @@ class const LiveRetirementProjection({
     return RetirementProjection(
       start: saved.start,
       lifePlan: saved.lifePlan,
-      assumptions: AssumptionResponder(
+      assumptions: PlannedRetirementAge(
         start: saved.start,
         lifePlan: saved.lifePlan,
         assumptions: saved.assumptions,
-      ).solved,
+      ).fittedAssumptions,
     );
   }
 }

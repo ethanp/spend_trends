@@ -81,7 +81,9 @@ class const AgentApiBankRoutes({required final ProviderContainer container}) {
       )).accounts)
         account.id,
     };
-    final pullResult = await puller.pull(fullHistory: body['fullHistory'] == true);
+    final pullResult = await puller.pull(
+      fullHistory: body['fullHistory'] == true,
+    );
     container.read(spendDataChangedProvider.notifier).notify();
     final snapshot = await CategorizationSnapshot.load(container);
     return jsonOk({

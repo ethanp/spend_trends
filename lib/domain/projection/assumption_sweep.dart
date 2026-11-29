@@ -1,4 +1,4 @@
-import 'package:spend_trends/domain/projection/assumption_responder.dart';
+import 'package:spend_trends/domain/projection/planned_retirement_age.dart';
 import 'package:spend_trends/domain/projection/projection_assumptions.dart';
 import 'package:spend_trends/domain/projection/retirement_projection.dart';
 
@@ -8,11 +8,6 @@ class const AssumptionSweepRange({
   required final double min,
   required final double max,
   required final double step,
-
-  /// Whether a higher value leaves more savings at the end of the plan
-  /// (a later retirement age, a higher return) or less (more spending, more
-  /// inflation). It says which way a responder moves to stay solvent.
-  final bool higherLeavesMore = true,
 }) {
   static const retirementAge = AssumptionSweepRange(
     assumptionKey: 'retirementAge',
@@ -25,7 +20,6 @@ class const AssumptionSweepRange({
     min: 30000,
     max: 150000,
     step: 1000,
-    higherLeavesMore: false,
   );
   static const realReturn = AssumptionSweepRange(
     assumptionKey: 'realReturnPercent',
@@ -38,7 +32,6 @@ class const AssumptionSweepRange({
     min: 1,
     max: 6,
     step: 0.1,
-    higherLeavesMore: false,
   );
   static const taxableCost = AssumptionSweepRange(
     assumptionKey: 'taxableCostPercent',
@@ -57,7 +50,6 @@ class const AssumptionSweepRange({
     min: 200,
     max: 1500,
     step: 10,
-    higherLeavesMore: false,
   );
   static const socialSecurity = AssumptionSweepRange(
     assumptionKey: 'socialSecurityMonthlyDollars',
@@ -70,21 +62,7 @@ class const AssumptionSweepRange({
     min: 80,
     max: 105,
     step: 1,
-    higherLeavesMore: false,
   );
-
-  /// The assumptions that can be the responder, by key.
-  static const Map<String, AssumptionSweepRange> responderCandidates = {
-    'retirementAge': retirementAge,
-    'spendingOverrideAnnualDollars': nonHousingSpending,
-    'realReturnPercent': realReturn,
-    'inflationPercent': inflation,
-    'taxableCostPercent': taxableCost,
-    'rothContributionsPercent': rothContributions,
-    'marketplacePremiumMonthlyDollars': marketplacePremium,
-    'socialSecurityMonthlyDollars': socialSecurity,
-    'endAge': planThroughAge,
-  };
 
   int get stepCount => ((max - min) / step).round();
 
@@ -102,24 +80,22 @@ class const AssumptionSweepRange({
       other.assumptionKey == assumptionKey &&
       other.min == min &&
       other.max == max &&
-      other.step == step &&
-      other.higherLeavesMore == higherLeavesMore;
+      other.step == step;
 
   @override
-  int get hashCode =>
-      Object.hash(assumptionKey, min, max, step, higherLeavesMore);
+  int get hashCode => Object.hash(assumptionKey, min, max, step);
 }
 
-/// One sampled value of the swept assumption and where the responder
-/// settled for it.
+/// One sampled value of the swept assumption and the planned retirement age
+/// that fits it.
 class const SweepPoint({
   required final double value,
-  required final double responderValue,
+  required final int plannedRetirementAge,
 });
 
-/// How the responder moves as a single assumption moves across its range,
-/// every other assumption held where it is: the landscape a slider drags
-/// through. Each sample re-solves the responder, so it is the slowest
+/// How the planned retirement age moves as a single assumption moves across
+/// its range, every other assumption held where it is: the landscape a
+/// slider drags through. Each sample re-fits the age, so it is the slowest
 /// computation on the Projections tab.
 class AssumptionSweep({
   required final RetirementProjection projection,
@@ -134,12 +110,12 @@ class AssumptionSweep({
   /// slider.
   static const _maxSampleCount = 24;
 
-  /// Empty for the responder's own slider: its value is worked out, not
-  /// swept.
+  /// Empty for the retirement age's own slider: its value is worked out,
+  /// not swept.
   late final List<SweepPoint> points = _sample();
 
   List<SweepPoint> _sample() {
-    if (assumptionKey == projection.assumptions.responder) return const [];
+    if (assumptionKey == 'retirementAge') return const [];
     final stepCount = ((max - min) / step).round();
     final stride = (stepCount / (_maxSampleCount - 1)).ceil();
     return [
@@ -150,18 +126,14 @@ class AssumptionSweep({
   }
 
   SweepPoint _pointAt(double value) {
-    final ProjectionAssumptions responded = AssumptionResponder(
+    final ProjectionAssumptions fitted = PlannedRetirementAge(
       start: projection.start,
       lifePlan: projection.lifePlan,
       assumptions: projection.assumptions.merged({
         assumptionKey: _jsonValue(value),
       }),
-    ).solved;
-    return SweepPoint(
-      value: value,
-      responderValue: (responded.toJson()[responded.responder] as num)
-          .toDouble(),
-    );
+    ).fittedAssumptions;
+    return SweepPoint(value: value, plannedRetirementAge: fitted.retirementAge);
   }
 
   /// Whole-number assumptions are stored as ints.

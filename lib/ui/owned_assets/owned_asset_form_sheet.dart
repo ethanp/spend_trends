@@ -53,12 +53,17 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
   void initState() {
     super.initState();
     final existingOwnedAsset = widget.ownedAsset;
-    _nameController = TextEditingController(text: existingOwnedAsset?.asset.name ?? '');
-    _noteController = TextEditingController(text: existingOwnedAsset?.asset.note ?? '');
+    _nameController = TextEditingController(
+      text: existingOwnedAsset?.asset.name ?? '',
+    );
+    _noteController = TextEditingController(
+      text: existingOwnedAsset?.asset.note ?? '',
+    );
     _kind = existingOwnedAsset?.asset.kind ?? OwnedAssetKind.home;
     _soldOn = existingOwnedAsset?.asset.soldOn?.localMidnight;
     _valuedOn =
-        existingOwnedAsset?.latestValuedOn?.localMidnight ?? DateTime.now().startOfDay;
+        existingOwnedAsset?.latestValuedOn?.localMidnight ??
+        DateTime.now().startOfDay;
     _valueController = TextEditingController(
       text: existingOwnedAsset == null
           ? ''
@@ -317,7 +322,8 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
       );
     }
     final valueChanged = valueCents != existingOwnedAsset.latestValueCents;
-    final dateChanged = _valuedOn.calendarDay != existingOwnedAsset.latestValuedOn;
+    final dateChanged =
+        _valuedOn.calendarDay != existingOwnedAsset.latestValuedOn;
     if (valueChanged || dateChanged) {
       await repository.appendValuation(
         ownedAssetId: existingOwnedAsset.asset.id,

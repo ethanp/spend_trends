@@ -109,11 +109,7 @@ class const CategoryTrendSeriesLegend({
     if (stackVertically) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          metaColumn,
-          ELayout.vSpace.md,
-          rankedChild,
-        ],
+        children: [metaColumn, ELayout.vSpace.md, rankedChild],
       );
     }
 

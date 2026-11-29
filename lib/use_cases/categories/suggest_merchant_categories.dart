@@ -232,7 +232,8 @@ class SuggestMerchantCategories({
       if (merchant.isEmpty || categoryName.isEmpty) continue;
       if (CategoryName(categoryName).isCatchAll) continue;
 
-      final existingCategory = categoryByName[CategoryName(categoryName).normalized];
+      final existingCategory =
+          categoryByName[CategoryName(categoryName).normalized];
       if (existingCategory != null) {
         results.add(
           CategorySuggestion(

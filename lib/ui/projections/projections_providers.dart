@@ -7,7 +7,7 @@ import 'package:spend_trends/domain/accounts/account.dart';
 import 'package:spend_trends/domain/categories/category.dart';
 import 'package:spend_trends/domain/projection/life_event.dart';
 import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/projection/assumption_responder.dart';
+import 'package:spend_trends/domain/projection/planned_retirement_age.dart';
 import 'package:spend_trends/domain/projection/assumption_sweep.dart';
 import 'package:spend_trends/domain/projection/life_plan.dart';
 import 'package:spend_trends/domain/projection/projection_assumptions.dart';
@@ -59,9 +59,9 @@ final projectionStartingPointProvider = FutureProvider<ProjectionStartingPoint>(
   },
 );
 
-/// [assumptions] with the responder moved to the edge of solvency, for the
+/// [assumptions] with the retirement age fitted to the others, for the
 /// saved assumptions: they change rarely, so each solve is cached by value.
-final respondedAssumptionsProvider = FutureProvider.autoDispose
+final fittedAssumptionsProvider = FutureProvider.autoDispose
     .family<ProjectionAssumptions, ProjectionAssumptions>((
       ref,
       assumptions,
@@ -72,25 +72,25 @@ final respondedAssumptionsProvider = FutureProvider.autoDispose
       final LifePlan lifePlan = LifePlan(
         await ref.watch(lifeEventsProvider.future),
       );
-      return _solveResponderOffMainIsolate(start, lifePlan, assumptions);
+      return _fitOffMainIsolate(start, lifePlan, assumptions);
     });
 
 /// Each solve re-runs the projection several times, so it runs on another
 /// isolate to keep frames smooth.
-Future<ProjectionAssumptions> _solveResponderOffMainIsolate(
+Future<ProjectionAssumptions> _fitOffMainIsolate(
   ProjectionStartingPoint start,
   LifePlan lifePlan,
   ProjectionAssumptions assumptions,
 ) => Isolate.run(
-  () => AssumptionResponder(
+  () => PlannedRetirementAge(
     start: start,
     lifePlan: lifePlan,
     assumptions: assumptions,
-  ).solved,
+  ).fittedAssumptions,
 );
 
 /// The projection from the live starting point, life events, and the saved
-/// assumptions, with the responder moved to fit the others.
+/// assumptions, with the retirement age fitted to the others.
 final retirementProjectionProvider = FutureProvider<RetirementProjection>((
   ref,
 ) async {
@@ -98,7 +98,7 @@ final retirementProjectionProvider = FutureProvider<RetirementProjection>((
     projectionAssumptionsProvider.future,
   );
   final ProjectionAssumptions assumptions = await ref.watch(
-    respondedAssumptionsProvider(saved).future,
+    fittedAssumptionsProvider(saved).future,
   );
   final ProjectionStartingPoint start = await ref.watch(
     projectionStartingPointProvider.future,
@@ -143,7 +143,7 @@ class ProjectionAssumptionDrafts() extends Notifier<Map<String, Object?>> {
     ) {
       final ProjectionAssumptions? shown = next.value?.assumptions;
       if (shown != null &&
-          saved.matchesApartFromResponderValue(shown) &&
+          saved.matchesApartFromRetirementAge(shown) &&
           !completer.isCompleted) {
         completer.complete();
       }
@@ -162,7 +162,7 @@ final _draftedAssumptionsProvider = Provider<ProjectionAssumptions?>((ref) {
   return ref.watch(projectionAssumptionsProvider).value?.merged(drafts);
 });
 
-/// The responder's value for the assumptions being dragged, kept current
+/// The retirement age fitted to the assumptions being dragged, kept current
 /// while a slider moves.
 ///
 /// Solving takes longer than a frame, so this follows the drag the way a
@@ -171,12 +171,12 @@ final _draftedAssumptionsProvider = Provider<ProjectionAssumptions?>((ref) {
 /// (it is only a little behind). The state never goes back to an older
 /// value, and nothing waits in a queue: values dragged past mid-solve are
 /// skipped. Null when nothing is being dragged.
-final draftedRespondedAssumptionsProvider =
-    NotifierProvider<DraftedRespondedAssumptions, ProjectionAssumptions?>(
-      DraftedRespondedAssumptions.new,
+final draftedFittedAssumptionsProvider =
+    NotifierProvider<DraftedFittedAssumptions, ProjectionAssumptions?>(
+      DraftedFittedAssumptions.new,
     );
 
-class DraftedRespondedAssumptions() extends Notifier<ProjectionAssumptions?> {
+class DraftedFittedAssumptions() extends Notifier<ProjectionAssumptions?> {
   ProjectionAssumptions? _newestDragged;
   var _isSolving = false;
 
@@ -196,15 +196,14 @@ class DraftedRespondedAssumptions() extends Notifier<ProjectionAssumptions?> {
   Future<void> _solveUntilCaughtUp() async {
     _isSolving = true;
     try {
-      ProjectionAssumptions? solvedFor;
-      while (_newestDragged != null && _newestDragged != solvedFor) {
-        solvedFor = _newestDragged;
-        final ProjectionAssumptions responded =
-            await _solveResponderOffMainIsolate(
-              await ref.read(projectionStartingPointProvider.future),
-              LifePlan(await ref.read(lifeEventsProvider.future)),
-              solvedFor!,
-            );
+      ProjectionAssumptions? fittedFor;
+      while (_newestDragged != null && _newestDragged != fittedFor) {
+        fittedFor = _newestDragged;
+        final ProjectionAssumptions responded = await _fitOffMainIsolate(
+          await ref.read(projectionStartingPointProvider.future),
+          LifePlan(await ref.read(lifeEventsProvider.future)),
+          fittedFor!,
+        );
         if (!ref.mounted || _newestDragged == null) return;
         state = responded;
       }
@@ -229,10 +228,10 @@ final draftedRetirementProjectionProvider =
       final RetirementProjection? saved = savedAsync.value;
       if (saved == null) return savedAsync;
       if (drafts.isEmpty) return AsyncData(saved);
-      // The dragged values apply at once; the responder keeps the latest
-      // value solved for them, or its saved place before the first lands.
+      // The dragged values apply at once; the retirement age keeps the latest
+      // value fitted to them, or its saved place before the first lands.
       final ProjectionAssumptions drafted =
-          (ref.watch(draftedRespondedAssumptionsProvider) ?? saved.assumptions)
+          (ref.watch(draftedFittedAssumptionsProvider) ?? saved.assumptions)
               .merged(drafts);
       return AsyncData(
         RetirementProjection(

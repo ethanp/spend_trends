@@ -52,7 +52,10 @@ class PullSimpleFinTransactions({
     final accessUrl = await _client.claimAccessUrl(setupToken);
     await _accessStore.save(accessUrl);
     _logger.log('Access URL saved; starting full-history pull');
-    final fullHistoryResult = await pull(fullHistory: true, onProgress: onProgress);
+    final fullHistoryResult = await pull(
+      fullHistory: true,
+      onProgress: onProgress,
+    );
     return SimpleFinPullResult(
       accountCount: fullHistoryResult.accountCount,
       transactionCount: fullHistoryResult.transactionCount,

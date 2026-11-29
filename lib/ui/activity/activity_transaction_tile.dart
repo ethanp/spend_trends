@@ -125,8 +125,7 @@ class const ActivityTransactionTile({
             (ruleButton != null || extraTrailing != null))
           ELayout.hSpace.xs,
         ?ruleButton,
-        if (ruleButton != null && extraTrailing != null)
-          ELayout.hSpace.xs,
+        if (ruleButton != null && extraTrailing != null) ELayout.hSpace.xs,
         ?extraTrailing,
       ],
     );

@@ -148,8 +148,7 @@ class _SuggestCategoriesSheetState()
     return ListView.separated(
       padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg),
       itemCount: _suggestions.length,
-      separatorBuilder: (context, index) =>
-          ELayout.vSpace.sm,
+      separatorBuilder: (context, index) => ELayout.vSpace.sm,
       itemBuilder: (context, index) => _buildSuggestionRow(_suggestions[index]),
     );
   }

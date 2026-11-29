@@ -151,10 +151,7 @@ class const _PullHistoryRow({
               ],
             ),
           ),
-          if (expanded) ...[
-            ELayout.vSpace.sm,
-            _PullDetail(pull: pull),
-          ],
+          if (expanded) ...[ELayout.vSpace.sm, _PullDetail(pull: pull)],
         ],
       ),
     );

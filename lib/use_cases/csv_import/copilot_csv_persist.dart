@@ -106,7 +106,9 @@ class CopilotCsvPersist({
     required String accountMask,
   }) async {
     final externalId = 'copilot:$accountName:$accountMask';
-    final existingAccount = await accountsRepository.findByExternalId(externalId);
+    final existingAccount = await accountsRepository.findByExternalId(
+      externalId,
+    );
     if (existingAccount != null) return existingAccount.id;
 
     final accountId = uuid.v4();

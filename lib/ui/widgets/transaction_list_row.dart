@@ -42,17 +42,11 @@ class const TransactionListRow({
       padding: const EdgeInsets.all(ELayout.spaceMd),
       child: Row(
         children: [
-          for (final cell in leadingCells) ...[
-            cell,
-            ELayout.hSpace.sm,
-          ],
+          for (final cell in leadingCells) ...[cell, ELayout.hSpace.sm],
           Expanded(child: _title()),
           ELayout.hSpace.md,
           _amount(),
-          if (trailing != null) ...[
-            ELayout.hSpace.sm,
-            trailing!,
-          ],
+          if (trailing != null) ...[ELayout.hSpace.sm, trailing!],
         ],
       ),
     );

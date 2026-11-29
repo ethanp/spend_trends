@@ -15,6 +15,11 @@ class ProjectedSavings({
   /// 529 money: pays college years and never funds retirement.
   required var double college,
 }) {
+  /// Share of an account's value assumed to be cost where no tax basis is
+  /// recorded. These barely move the result, so they are not adjustable.
+  static const _assumedTaxableCostPercent = 60;
+  static const _assumedRothContributionsPercent = 50;
+
   /// Today's balances and their recorded tax basis; accounts with none
   /// take the assumed share.
   factory startingFrom(
@@ -28,7 +33,7 @@ class ProjectedSavings({
         value: taxableValue,
         cost: start.taxBasisFor(
           AccountTaxTreatment.taxable,
-          assumedBasisPercent: assumptions.taxableCostPercent,
+          assumedBasisPercent: _assumedTaxableCostPercent,
         ),
       ),
       traditional: start.balanceFor(AccountTaxTreatment.traditional),
@@ -36,7 +41,7 @@ class ProjectedSavings({
         balance: rothBalance,
         contributions: start.taxBasisFor(
           AccountTaxTreatment.roth,
-          assumedBasisPercent: assumptions.rothContributionsPercent,
+          assumedBasisPercent: _assumedRothContributionsPercent,
         ),
       ),
       college: start.balanceFor(AccountTaxTreatment.college),

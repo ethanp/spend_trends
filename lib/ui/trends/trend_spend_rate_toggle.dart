@@ -16,8 +16,7 @@ class const TrendSpendRateToggle() extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final rate in TrendSpendRate.values) ...[
-          if (rate != TrendSpendRate.values.first)
-            ELayout.hSpace.xs,
+          if (rate != TrendSpendRate.values.first) ELayout.hSpace.xs,
           _rateChip(
             label: rate.toggleLabel,
             isSelected: spendRate == rate,

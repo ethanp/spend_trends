@@ -39,7 +39,7 @@ class const AgentApiProjectionRoutes({
           'conversions (conversions freely withdrawable five tax years '
           'later): each account’s recorded taxBasisCents (PATCH /accounts, '
           'or POST /imports/empower/tax-basis), cash at its balance, and '
-          'taxableCostPercent / rothContributionsPercent of the rest. '
+          'a fixed 60% (taxable) / 50% (Roth) of the rest. '
           'Inflation makes taxable gains. Working years tax draws on top of '
           'the wages behind take-home (payroll tax and 401(k) undone). '
           'Retired before 65 the household buys the age-rated benchmark '

@@ -117,7 +117,6 @@ void main() {
         retirementAge: 60,
         realReturnPercent: 0,
         inflationPercent: 0,
-        taxableCostPercent: 60,
       ),
     ).years.first;
     expect(firstYear.traditional, 220000);
@@ -366,7 +365,7 @@ void main() {
     expect(withCollege[3].liquid, greaterThan(withoutCollege[3].liquid));
   });
 
-  test('a higher real return never makes the responder retire later', () {
+  test('a higher real return never makes the planned age later', () {
     final sweep = AssumptionSweep(
       projection: RetirementProjection(
         lifePlan: LifePlan(const []),
@@ -378,7 +377,9 @@ void main() {
       max: 9,
       step: 0.1,
     );
-    final retirementAges = sweep.points.mapL((point) => point.responderValue);
+    final retirementAges = sweep.points.mapL(
+      (point) => point.plannedRetirementAge,
+    );
     expect(sweep.points.first.value, 2);
     expect(sweep.points.last.value, 9);
     for (var index = 1; index < retirementAges.length; index++) {

@@ -89,9 +89,7 @@ class _BanksScreenState() extends ConsumerState<BanksScreen> {
                   ),
                 ),
                 if (status.isConnected) ...[
-                  SliverToBoxAdapter(
-                    child: ELayout.vSpace.xl,
-                  ),
+                  SliverToBoxAdapter(child: ELayout.vSpace.xl),
                   SliverPadding(
                     padding: _horizontalPadding,
                     sliver: SliverToBoxAdapter(

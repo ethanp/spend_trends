@@ -8,7 +8,6 @@ import 'package:spend_trends/domain/projection/assumption_sweep.dart';
 import 'package:spend_trends/domain/projection/projection_assumptions.dart';
 import 'package:spend_trends/domain/projection/retirement_projection.dart';
 import 'package:spend_trends/ui/projections/projections_providers.dart';
-import 'package:spend_trends/use_cases/projection/projection_assumptions_editor.dart';
 
 /// One assumption as a slider: its range and step, and how a value reads.
 class const AssumptionSlider({
@@ -30,24 +29,21 @@ class const AssumptionSlider({
   /// slider sits. Dragging re-runs the projection as you go; letting go
   /// saves.
   ELabeledControlRow rowFor(RetirementProjection projection) {
-    final bool isResponder = projection.assumptions.responder == _assumptionKey;
+    final bool isRetirementAge = _assumptionKey == 'retirementAge';
     return ELabeledControlRow.slider(
       label: label,
-      caption: _captionIn(projection, isResponder: isResponder),
+      caption: _captionIn(projection, isRetirementAge: isRetirementAge),
       slider: _AssumptionSliderControl(
         key: ValueKey(_assumptionKey),
         slider: this,
         shownValue: _shownValueIn(projection),
-        isResponder: isResponder,
+        isRetirementAge: isRetirementAge,
       ),
       valueText: caption(_shownValueIn(projection)),
       below: _AssumptionSweepLine(
         slider: this,
         shownValue: _shownValueIn(projection),
-        responderValue:
-            (projection.assumptions.toJson()[projection.assumptions.responder]
-                    as num)
-                .toDouble(),
+        plannedRetirementAge: projection.assumptions.retirementAge.toDouble(),
       ),
     );
   }
@@ -58,39 +54,29 @@ class const AssumptionSlider({
       const ProjectionAssumptions().toJson()[_assumptionKey] as num?;
 
   /// Under the label: the actual-figure note while an override is unset, a
-  /// chip back to the default once it is changed, and whether this slider
-  /// responds. A responder's value is worked out, so it has no default to
-  /// return to, and neither does a setting that is off by default (the
+  /// chip back to the default once it is changed. The retirement age is
+  /// worked out from the others, so it says so instead and has no default
+  /// to return to; neither does a setting that is off by default (the
   /// assumed move's year). Null when none apply.
   Widget? _captionIn(
     RetirementProjection projection, {
-    required bool isResponder,
+    required bool isRetirementAge,
   }) {
-    final bool canRespond = AssumptionSweepRange.responderCandidates
-        .containsKey(_assumptionKey);
+    if (isRetirementAge) return const Text('worked out from the others');
     final num? setValue = _setValueIn(projection);
     final bool notesActual = actualValue != null && setValue == null;
     final bool hasDefault = _defaultValue != null || actualValue != null;
-    final bool canClear =
-        !isResponder && hasDefault && setValue != _defaultValue;
-    if (!canRespond && !notesActual && !canClear) return null;
+    final bool canClear = hasDefault && setValue != _defaultValue;
+    if (!notesActual && !canClear) return null;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: ELayout.spaceSm,
       children: [
-        if (notesActual && !isResponder) const Text('last 365 days'),
+        if (notesActual) const Text('last 365 days'),
         if (canClear)
           _ClearChip(
             assumptionKey: _assumptionKey,
             defaultValue: _defaultValue,
-          ),
-        if (canRespond)
-          _ResponderCaption(
-            assumptionKey: _assumptionKey,
-            isResponder: isResponder,
-            responderBefore: projection.assumptions.responder,
-            responderBeforeValue: projection.assumptions
-                .toJson()[projection.assumptions.responder],
           ),
       ],
     );
@@ -136,39 +122,11 @@ class const _ClearChip({
   }
 }
 
-/// A toggle chip, on for the responder; turning it on for another slider
-/// makes that slider the responder. The previous responder keeps the value it had
-/// found, so the others do not jump.
-class const _ResponderCaption({
-  required final String assumptionKey,
-  required final bool isResponder,
-  required final String responderBefore,
-  required final Object? responderBeforeValue,
-}) extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return EFilterChip(
-      label: 'Respond',
-      color: isResponder ? EColors.accentGlow : EColors.textMuted,
-      selected: isResponder,
-      compact: true,
-      textStyle: EText.label.small,
-      onActivated: () {
-        if (isResponder) return;
-        ref.read(projectionAssumptionsEditorProvider).apply({
-          'responder': assumptionKey,
-          responderBefore: responderBeforeValue,
-        });
-      },
-    );
-  }
-}
-
 class const _AssumptionSliderControl({
   super.key,
   required final AssumptionSlider slider,
   required final double shownValue,
-  required final bool isResponder,
+  required final bool isRetirementAge,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -192,11 +150,11 @@ class const _AssumptionSliderControl({
           min: range.min,
           max: range.max,
           divisions: ((range.max - range.min) / range.step).round(),
-          onChanged: isResponder
+          onChanged: isRetirementAge
               ? null
               : (value) =>
                     drafts.drag(slider._assumptionKey, slider._stored(value)),
-          onChangeEnd: isResponder
+          onChangeEnd: isRetirementAge
               ? null
               : (value) => drafts.release(
                   slider._assumptionKey,
@@ -211,7 +169,7 @@ class const _AssumptionSliderControl({
 class const _AssumptionSweepLine({
   required final AssumptionSlider slider,
   required final double shownValue,
-  required final double responderValue,
+  required final double plannedRetirementAge,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -232,7 +190,7 @@ class const _AssumptionSweepLine({
                   points: sweepPoints,
                   range: slider.range,
                   currentValue: shownValue,
-                  currentResponderValue: responderValue,
+                  currentPlannedRetirementAge: plannedRetirementAge,
                 ),
               ),
       ),
@@ -240,27 +198,27 @@ class const _AssumptionSweepLine({
   }
 }
 
-/// Where the responder settles across the slider's range as a stepped line
-/// (higher is a higher responder value: a later retirement, more spending),
-/// and a dot at the slider's current value and the responder's current one.
+/// The planned retirement age across the slider's range as a stepped line
+/// (higher is a later retirement), and a dot at the slider's current value
+/// and the current planned age.
 class _SweepLinePainter({
   required final List<SweepPoint> points,
   required final AssumptionSweepRange range,
   required final double currentValue,
-  required final double currentResponderValue,
+  required final double currentPlannedRetirementAge,
 }) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (points.isEmpty) return;
-    final responderValues = points.mapL((point) => point.responderValue);
-    final lowest = responderValues.reduce(math.min);
-    final highest = responderValues.reduce(math.max);
+    final plannedAges = points.mapL((point) => point.plannedRetirementAge);
+    final lowest = plannedAges.reduce(math.min);
+    final highest = plannedAges.reduce(math.max);
     double xOf(double value) =>
         (value - range.min) / (range.max - range.min) * size.width;
-    double yOf(double responderValue) => highest == lowest
+    double yOf(num plannedAge) => highest == lowest
         ? size.height / 2
         : size.height -
-              (responderValue - lowest) / (highest - lowest) * size.height;
+              (plannedAge - lowest) / (highest - lowest) * size.height;
 
     canvas.drawPath(
       _steppedLine(xOf, yOf),
@@ -272,17 +230,17 @@ class _SweepLinePainter({
     canvas.drawCircle(
       Offset(
         xOf(currentValue),
-        yOf(currentResponderValue.clamp(lowest, highest)),
+        yOf(currentPlannedRetirementAge.clamp(lowest, highest)),
       ),
       3,
       Paint()..color = EColors.accentGlow,
     );
   }
 
-  /// Each sample holds its responder value until halfway to the next.
+  /// Each sample holds its planned age until halfway to the next.
   Path _steppedLine(
     double Function(double value) xOf,
-    double Function(double responderValue) yOf,
+    double Function(num plannedAge) yOf,
   ) {
     final path = Path();
     for (var index = 0; index < points.length; index++) {
@@ -291,7 +249,7 @@ class _SweepLinePainter({
       final right = index == points.length - 1
           ? x
           : (x + xOf(points[index + 1].value)) / 2;
-      final y = yOf(points[index].responderValue);
+      final y = yOf(points[index].plannedRetirementAge);
       if (index == 0) {
         path.moveTo(left, y);
       } else {
@@ -306,5 +264,5 @@ class _SweepLinePainter({
   bool shouldRepaint(_SweepLinePainter oldDelegate) =>
       oldDelegate.points != points ||
       oldDelegate.currentValue != currentValue ||
-      oldDelegate.currentResponderValue != currentResponderValue;
+      oldDelegate.currentPlannedRetirementAge != currentPlannedRetirementAge;
 }

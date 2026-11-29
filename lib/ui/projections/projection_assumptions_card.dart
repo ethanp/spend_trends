@@ -35,15 +35,15 @@ class const ProjectionAssumptionsCard({
           const ECardHeader(
             title: 'Assumptions',
             blurb:
-                'Today’s dollars. One slider responds: it moves itself to the '
-                'value that just keeps savings from running out as you change '
-                'the others (retirement age by default; turn on Respond under '
-                'another to switch). The line under each slider is where the '
-                'responder settles across its range. Jobs, homes, and children are '
+                'Today’s dollars. The planned retirement age is worked out: it moves '
+                'itself to the earliest age that keeps savings from running '
+                'out as you change the others, and the line under each other '
+                'slider shows it across that slider’s range. Jobs, homes, and children are '
                 'life events; an assumed move tries one without adding it '
                 'there. Taxes are 2026 federal brackets. Accounts with a '
-                'recorded tax basis use it; the rest take the share set '
-                'here. Retired before 65, the household buys the benchmark '
+                'recorded tax basis use it; the rest assume 60% of a taxable '
+                'balance is cost and 50% of a Roth balance is contributions. '
+                'Retired before 65, the household buys the benchmark '
                 'marketplace plan (priced by age) and gets the premium tax '
                 'credit up to 400% of the poverty line.',
           ),
@@ -71,13 +71,6 @@ class const ProjectionAssumptionsCard({
                 rows: [
                   sliderRow('realReturnPercent'),
                   sliderRow('inflationPercent'),
-                ],
-              ),
-              ELabeledControlSection(
-                title: 'Tax basis',
-                rows: [
-                  sliderRow('taxableCostPercent'),
-                  sliderRow('rothContributionsPercent'),
                 ],
               ),
               ELabeledControlSection(
@@ -190,16 +183,6 @@ class const ProjectionAssumptionsCard({
       label: 'Inflation',
       range: AssumptionSweepRange.inflation,
       caption: (value) => '${value.toStringAsFixed(1)}%',
-    ),
-    AssumptionSlider(
-      label: 'Taxable cost, where unknown',
-      range: AssumptionSweepRange.taxableCost,
-      caption: (value) => '${value.round()}% of value',
-    ),
-    AssumptionSlider(
-      label: 'Roth contributions, where unknown',
-      range: AssumptionSweepRange.rothContributions,
-      caption: (value) => '${value.round()}% of balance',
     ),
     AssumptionSlider(
       label: 'Marketplace plan, one adult today',

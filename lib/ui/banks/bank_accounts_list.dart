@@ -126,8 +126,7 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
               isCopilotGroup: isCopilotGroup,
               showAccountRows: showAccountRows,
             ),
-          if (showInstitutionLabel && showAccountRows)
-            ELayout.vSpace.md,
+          if (showInstitutionLabel && showAccountRows) ELayout.vSpace.md,
           if (showAccountRows) ..._accountRows(group, amountColumnWidth),
         ],
       ),

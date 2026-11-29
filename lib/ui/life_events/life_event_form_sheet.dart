@@ -56,8 +56,12 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
   void initState() {
     super.initState();
     final existingLifeEvent = widget.lifeEvent;
-    _titleController = TextEditingController(text: existingLifeEvent?.title ?? '');
-    _noteController = TextEditingController(text: existingLifeEvent?.note ?? '');
+    _titleController = TextEditingController(
+      text: existingLifeEvent?.title ?? '',
+    );
+    _noteController = TextEditingController(
+      text: existingLifeEvent?.note ?? '',
+    );
     _startedOn = (existingLifeEvent?.startedOn ?? DateTime.now()).startOfDay;
     _endedOn = (existingLifeEvent?.endedOn ?? _startedOn).startOfDay;
     if (existingLifeEvent == null) {
@@ -123,10 +127,7 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
               ],
               ELayout.vSpace.md,
               _saveButton(),
-              if (_isEditing) ...[
-                ELayout.vSpace.sm,
-                _deleteButton(),
-              ],
+              if (_isEditing) ...[ELayout.vSpace.sm, _deleteButton()],
             ],
           ),
         ),
