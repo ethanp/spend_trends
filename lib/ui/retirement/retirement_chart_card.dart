@@ -19,7 +19,6 @@ import 'package:spend_trends/data/repositories/accounts_repository.dart';
 import 'package:spend_trends/data/repositories/account_balance_snapshots_repository.dart';
 import 'package:spend_trends/data/repositories/owned_assets_repository.dart';
 import 'package:spend_trends/ui/retirement/savings_history.dart';
-import 'package:spend_trends/ui/trends/trend_chart_catalog.dart';
 import 'package:spend_trends/ui/theme/finance_colors.dart';
 
 final _savingsHistoryProvider = FutureProvider<SavingsHistory>((ref) async {
@@ -54,8 +53,9 @@ final _savingsHistoryProvider = FutureProvider<SavingsHistory>((ref) async {
 class const RetirementChartCard({required final Retirement retirement})
     extends ConsumerWidget {
   static const _chartHeight = 320.0;
-  static const _retirementColor = EColors.warning;
-  static const _todayColor = EColors.textMuted;
+  static const _retirementColor = Color(0xFF94D5BD);
+  static const _todayColor = Color(0xFF9CAEC6);
+  static const _liquidTotalColor = Color(0xFFB9AFFF);
 
   /// Years of chart a label spans, so labels closer than this stack.
   static const _labelClearanceYears = 14;
@@ -92,7 +92,8 @@ class const RetirementChartCard({required final Retirement retirement})
           EBulletList(
             bullets: [
               'Actual through today, projected after.',
-              retirement.canRetire ? 'Gray line: today · gold: retirement.' : 'Gray line: today. Savings run out at every retirement age.',
+              if (!retirement.canRetire)
+                'Savings run out at every retirement age.',
               retirement.canRetire
                   ? 'Legend values are at retirement.'
                   : 'Legend values are at ${retirement.assumptions.endAge}.',
@@ -107,7 +108,7 @@ class const RetirementChartCard({required final Retirement retirement})
     _RetirementLine(
       id: 'liquid',
       label: 'Liquid total',
-      color: TrendChartCatalog.netWorthLineColor,
+      color: _liquidTotalColor,
       valueOf: (savings) => savings.liquid,
     ),
     for (final treatment in [
@@ -155,7 +156,7 @@ class const RetirementChartCard({required final Retirement retirement})
           id: line.id,
           color: line.color,
           dash: line.dash,
-          strokeWidth: line.id == 'liquid' ? 2 : 1.2,
+          strokeWidth: line.id == 'liquid' ? 2.5 : 1.5,
           hits: EChartPointHits.ignore,
           points: [
             for (final point in points)
@@ -227,6 +228,12 @@ class const RetirementChartCard({required final Retirement retirement})
     return EChartLegendEntry(
       swatch: Container(width: 10, height: 10, color: line.color),
       label: line.label,
+      labelStyle: EText.caption.copyWith(
+        color: Color.lerp(line.color, EColors.textPrimary, 0.4),
+      ),
+      valueStyle: EText.caption.semibold.copyWith(
+        color: Color.lerp(line.color, EColors.textPrimary, 0.65),
+      ),
       value: legendYear == null
           ? null
           : formatCentsWholeDollars((line.valueOf(legendYear) * 100).round()),

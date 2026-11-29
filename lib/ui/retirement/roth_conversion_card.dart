@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spend_trends/domain/retirement/retirement.dart';
 import 'package:spend_trends/domain/retirement/roth_conversion_comparison.dart';
+import 'package:spend_trends/ui/retirement/retirement_providers.dart';
 import 'package:spend_trends/use_cases/retirement/retirement_assumptions_editor.dart';
 
 /// Each Roth conversion choice on the same plan: lifetime tax, what heirs
@@ -18,8 +19,9 @@ class const RothConversionCard({required final Retirement retirement})
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final comparison = RothConversionComparison(retirement);
-    final List<RothConversionOutcome> outcomes = comparison.outcomes;
+    final RothConversionResults? results = ref
+        .watch(rothConversionResultsProvider)
+        .value;
     return ECard(
       kind: ESurfaceKind.row,
       child: Column(
@@ -36,7 +38,8 @@ class const RothConversionCard({required final Retirement retirement})
             ],
           ),
           ELayout.vSpace.sm,
-          _outcomeTable(ref, outcomes, comparison.bestForFire),
+          if (results != null)
+            _outcomeTable(ref, results.outcomes, results.bestForFire),
         ],
       ),
     );

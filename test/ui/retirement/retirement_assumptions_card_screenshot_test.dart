@@ -1,5 +1,6 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,13 +12,14 @@ import 'package:spend_trends/domain/retirement/planned_residence.dart';
 import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
 import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
 import 'package:spend_trends/domain/retirement/retirement.dart';
+import 'package:spend_trends/ui/retirement/assumption_benchmark_cards.dart';
+import 'package:spend_trends/ui/retirement/assumption_sweep_line.dart';
 import 'package:spend_trends/ui/retirement/retirement_assumptions_card.dart';
 import 'package:spend_trends/ui/retirement/retirement_providers.dart';
 
-/// The whole Assumptions card as it looks on the phone (an iPhone 14 Pro
-/// Max, 430 x 932 pt at 3x, the iPhone 17 Pro Max-class simulator form
-/// factor) and on a Mac window, in the app's own fonts. Goldens double as
-/// the screenshots to judge the layout by:
+/// The Assumptions card at iPhone and Mac widths in the app's own fonts.
+/// The test surfaces are tall enough to show the whole scrollable card.
+/// To regenerate the goldens:
 /// `flutter test --update-goldens test/ui/retirement/retirement_assumptions_card_screenshot_test.dart`
 class const _Screen({
   required final String name,
@@ -32,14 +34,14 @@ class const _Screen({
 const _screens = [
   _Screen(
     name: 'iphone_14_pro_max',
-    size: Size(430, 2100),
+    size: Size(430, 4200),
     platform: TargetPlatform.iOS,
     devicePixelRatio: 3.0,
     systemTextScale: 1.235,
   ),
   _Screen(
     name: 'macos_quarter_monitor',
-    size: Size(960, 1800),
+    size: Size(960, 3275),
     platform: TargetPlatform.macOS,
   ),
 ];
@@ -47,7 +49,12 @@ const _screens = [
 const _goldenKey = ValueKey('assumptions-card-golden');
 
 void main() {
-  setUpAll(ETheme.loadFontsForWidgetTests);
+  setUpAll(() async {
+    await ETheme.loadFontsForWidgetTests();
+    final loader = FontLoader('Source Serif 4')
+      ..addFont(rootBundle.load('assets/fonts/SourceSerif4-Variable.ttf'));
+    await loader.load();
+  });
 
   for (final screen in _screens) {
     testWidgets('assumptions card at ${screen.name}', (tester) async {
@@ -63,6 +70,31 @@ void main() {
         await tester.pumpWidget(_cardScreen(retirement));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        expect(
+          tester.getBottomLeft(find.byType(RetirementAssumptionsCard)).dy,
+          lessThanOrEqualTo(screen.size.height - ELayout.spaceLg),
+        );
+        final Finder inflationPlot = find.descendant(
+          of: find.byWidgetPredicate(
+            (widget) =>
+                widget is AssumptionSweepLine &&
+                widget.range == AssumptionSweepRange.inflation,
+          ),
+          matching: find.byType(CustomPaint),
+        );
+        final Finder inflationCards = find.byWidgetPredicate(
+          (widget) =>
+              widget is AssumptionBenchmarkCards &&
+              widget.range == AssumptionSweepRange.inflation,
+        );
+        expect(
+          tester.getSize(inflationCards).width,
+          tester.getSize(inflationPlot).width,
+        );
+        expect(
+          tester.getTopRight(inflationCards).dx,
+          tester.getTopRight(inflationPlot).dx,
+        );
 
         await expectLater(
           find.byKey(_goldenKey),
@@ -102,21 +134,24 @@ Widget _cardScreen(Retirement retirement) {
   );
 }
 
-/// A gentle fall across the range, so the lines under the sliders draw
-/// without running the real sweeps (which solve on other isolates).
+/// Stepped sweeps in both directions without solving on other isolates.
 List<SweepPoint> _fixtureSweep(AssumptionSweepRange range) {
+  if (range == AssumptionSweepRange.retirementAge) return const [];
   const sampleCount = 12;
+  final bool falls =
+      range == AssumptionSweepRange.realReturn ||
+      range == AssumptionSweepRange.socialSecurity;
   return [
     for (var sample = 0; sample < sampleCount; sample++)
       SweepPoint(
         value: range.min + (range.max - range.min) * sample / (sampleCount - 1),
-        plannedRetirementAge: 52 - sample ~/ 2,
+        plannedRetirementAge: falls ? 49 - sample ~/ 2 : 44 + sample ~/ 2,
       ),
   ];
 }
 
-/// A real return changed from its default, so the Clear chip shows, and a
-/// rental then a home planned.
+/// Preset and actual-spending defaults alongside overrides, with a rental
+/// then a home planned.
 Retirement _fixtureRetirement() {
   return Retirement(
     start: RetirementStartingPoint(
@@ -146,6 +181,8 @@ Retirement _fixtureRetirement() {
     assumptions: RetirementAssumptions(
       birthDate: DateTime(1990, 11, 22),
       realReturnPercent: 5.1,
+      marketplacePremiumMonthlyDollars: 650,
+      spendingOverrideAnnualDollars: 85000,
       residences: const [
         PlannedRental(moveInYear: 2029, monthlyRent: 2500),
         PlannedHome(

@@ -11,6 +11,10 @@ import 'package:spend_trends/ui/widgets/app_date_picker.dart';
 
 import 'assumption_slider.dart';
 import 'residence_sequencer.dart';
+import 'retirement_longevity_benchmarks.dart';
+import 'retirement_market_benchmarks.dart';
+import 'retirement_money_benchmarks.dart';
+import 'retirement_providers.dart';
 
 /// Retirement assumptions as sliders and switches, in groups. Dragging
 /// re-runs the retirement on every frame; under each slider, a line shows
@@ -19,11 +23,14 @@ class const RetirementAssumptionsCard({required final Retirement retirement})
     extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final RetirementAssumptionDrafts drafts = ref.read(
+      retirementAssumptionDraftsProvider.notifier,
+    );
     final Map<String, AssumptionSlider> sliderByKey = {
       for (final slider in _sliders()) slider.range.assumptionKey: slider,
     };
     ELabeledControlRow sliderRow(String assumptionKey) =>
-        sliderByKey[assumptionKey]!.rowFor(retirement);
+        sliderByKey[assumptionKey]!.rowFor(retirement, drafts);
     return ECard(
       kind: ESurfaceKind.row,
       child: Column(
@@ -51,7 +58,7 @@ class const RetirementAssumptionsCard({required final Retirement retirement})
                 rows: [
                   _birthDateRow(context, ref),
                   _filingJointlyRow(ref),
-                  sliderRow('retirementAge'),
+                  _calculatedRetirementAgeRow(),
                   sliderRow('endAge'),
                 ],
               ),
@@ -77,6 +84,22 @@ class const RetirementAssumptionsCard({required final Retirement retirement})
       ),
     );
   }
+
+  ELabeledControlRow _calculatedRetirementAgeRow() =>
+      ELabeledControlRow.trailing(
+        label: 'Planned retirement age',
+        caption: Text(
+          retirement.canRetire
+              ? 'Calculated from your assumptions'
+              : 'Savings run out at every age',
+        ),
+        child: Text(
+          retirement.canRetire
+              ? '${retirement.assumptions.retirementAge}'
+              : 'None lasts',
+          style: EText.caption.primary,
+        ),
+      );
 
   /// Opens a calendar (starting on the year grid); saves the pick.
   ELabeledControlRow _birthDateRow(BuildContext context, WidgetRef ref) {
@@ -137,42 +160,43 @@ class const RetirementAssumptionsCard({required final Retirement retirement})
 
   List<AssumptionSlider> _sliders() => [
     AssumptionSlider(
-      label: 'Planned retirement age',
-      range: AssumptionSweepRange.retirementAge,
-      caption: (value) => '${value.round()}',
-    ),
-    AssumptionSlider(
       label: 'Non-housing spending',
       range: AssumptionSweepRange.nonHousingSpending,
       actualValue: retirement.start.nonHousingSpendingAnnual,
+      benchmarks: RetirementMoneyBenchmarks.spending,
       caption: (value) =>
           '${formatCentsWholeDollars((value * 100).round())}/yr',
     ),
     AssumptionSlider(
       label: 'Real return',
       range: AssumptionSweepRange.realReturn,
+      benchmarks: RetirementMarketBenchmarks.realReturn,
       caption: (value) => '${value.toStringAsFixed(1)}%',
     ),
     AssumptionSlider(
       label: 'Inflation',
       range: AssumptionSweepRange.inflation,
+      benchmarks: RetirementMarketBenchmarks.inflation,
       caption: (value) => '${value.toStringAsFixed(1)}%',
     ),
     AssumptionSlider(
       label: 'Marketplace plan, one adult today',
       range: AssumptionSweepRange.marketplacePremium,
+      benchmarks: RetirementMoneyBenchmarks.marketplacePremium,
       caption: (value) =>
           '${formatCentsWholeDollars((value * 100).round())}/mo',
     ),
     AssumptionSlider(
       label: 'Social Security from 62',
       range: AssumptionSweepRange.socialSecurity,
+      benchmarks: RetirementMoneyBenchmarks.socialSecurity,
       caption: (value) =>
           '${formatCentsWholeDollars((value * 100).round())}/mo',
     ),
     AssumptionSlider(
       label: 'Plan through age',
       range: AssumptionSweepRange.planThroughAge,
+      benchmarks: RetirementLongevityBenchmarks.planThroughAge,
       caption: (value) => '${value.round()}',
     ),
   ];

@@ -93,6 +93,12 @@ const Schema spendTrendsSchema = Schema([
     Column.integer('valued_on'),
   ]),
   Table('retirement_settings', [Column.text('settings_json')]),
+  Table('retirement_scenarios', [
+    Column.text('note'),
+    Column.integer('fire_age'),
+    Column.text('assumptions_json'),
+    Column.integer('saved_on'),
+  ]),
   Table('account_balance_snapshots', [
     Column.text('account_id'),
     Column.integer('balance_cents'),

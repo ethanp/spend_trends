@@ -8,6 +8,7 @@ import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
 import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:spend_trends/domain/retirement/life_plan.dart';
 import 'package:spend_trends/domain/retirement/planned_residence.dart';
+import 'package:spend_trends/domain/retirement/residence_lifestyle.dart';
 import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
 import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
 import 'package:spend_trends/domain/retirement/retirement.dart';
@@ -52,6 +53,7 @@ const _screenWidths = [
 ];
 
 void main() {
+  const fixtureHeight = 1700.0;
   setUpAll(ETheme.loadFontsForWidgetTests);
 
   for (final screenWidth in _screenWidths) {
@@ -60,7 +62,7 @@ void main() {
       addTearDown(tester.view.reset);
       tester.view.devicePixelRatio = screenWidth.devicePixelRatio;
       tester.view.physicalSize =
-          Size(screenWidth.width, 1000) * screenWidth.devicePixelRatio;
+          Size(screenWidth.width, fixtureHeight) * screenWidth.devicePixelRatio;
       tester.platformDispatcher.textScaleFactorTestValue =
           screenWidth.systemTextScale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -68,6 +70,7 @@ void main() {
         await tester.pumpWidget(_sequencerScreen());
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        expect(tester.getBottomLeft(find.byType(ResidenceSequencer)).dy, lessThanOrEqualTo(fixtureHeight - ELayout.spaceLg));
 
         await expectLater(
           find.byKey(_goldenKey),
@@ -147,13 +150,18 @@ Retirement _fixtureRetirement() {
     ]),
     assumptions: RetirementAssumptions(
       birthDate: DateTime(1990, 11, 22),
-      residences: const [
-        PlannedRental(moveInYear: 2029, monthlyRent: 2500),
+      residences: [
+        PlannedRental(
+          moveInYear: 2029,
+          monthlyRent: 2500,
+          lifestyle: ResidenceLifestyle.fromPreset(ResidenceLifestylePreset.vietnam),
+        ),
         PlannedHome(
           moveInYear: 2032,
           price: 900000,
           downPayment: 180000,
           mortgageRatePercent: 6.5,
+          lifestyle: ResidenceLifestyle.fromPreset(ResidenceLifestylePreset.singapore),
         ),
       ],
     ),

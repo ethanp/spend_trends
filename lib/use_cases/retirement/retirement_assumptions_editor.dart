@@ -8,13 +8,21 @@ import 'package:spend_trends/data/repositories/retirement_settings_repository.da
 /// [RetirementAssumptions.merged]) to the synced row, which
 /// [retirementAssumptionsProvider] follows.
 class RetirementAssumptionsEditor(final Ref _ref) {
-  Future<RetirementAssumptions> apply(Map<String, dynamic> changes) async {
-    final RetirementSettingsRepository repository = await _ref.read(
+  Future<void> _saveTail = Future.value();
+
+  Future<RetirementAssumptions> apply(Map<String, dynamic> changes) {
+    final Future<RetirementSettingsRepository> pendingRepository = _ref.read(
       retirementSettingsRepositoryProvider.future,
     );
-    final updated = (await repository.loadAssumptions()).merged(changes);
-    await repository.saveAssumptions(updated);
-    return updated;
+    final Future<RetirementAssumptions> save = _saveTail.then((_) async {
+      final RetirementSettingsRepository repository = await pendingRepository;
+      final updated = (await repository.loadAssumptions()).merged(changes);
+      await repository.saveAssumptions(updated);
+      return updated;
+    });
+    // The returned future surfaces each failure. The next edit can still save.
+    _saveTail = save.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return save;
   }
 }
 

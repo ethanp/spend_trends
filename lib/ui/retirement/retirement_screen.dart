@@ -6,6 +6,7 @@ import 'package:spend_trends/app_identity.dart';
 import 'package:spend_trends/domain/retirement/retirement.dart';
 import 'package:spend_trends/ui/retirement/retirement_assumptions_card.dart';
 import 'package:spend_trends/ui/retirement/retirement_chart_card.dart';
+import 'package:spend_trends/ui/retirement/retirement_scenarios_card.dart';
 import 'package:spend_trends/ui/retirement/retirement_starting_point_card.dart';
 import 'package:spend_trends/ui/retirement/fire_outlook_card.dart';
 import 'package:spend_trends/ui/retirement/retirement_providers.dart';
@@ -78,6 +79,7 @@ class const RetirementScreen() extends ConsumerWidget {
             RetirementStartingPointCard(retirement: retirement),
           ],
         ),
+        RetirementScenariosCard(retirement: retirement),
       ],
     );
   }

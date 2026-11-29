@@ -29,6 +29,10 @@ class RothConversionComparison(final Retirement retirement) {
         challenger.isBetterForFireThan(best) ? challenger : best,
   );
 
+  /// Everything the Roth card shows, as one value that can cross isolates.
+  RothConversionResults get results =>
+      RothConversionResults(outcomes: outcomes, bestForFire: bestForFire);
+
   RothConversionOutcome _outcomeFilling(int? bracketPercent) {
     final Retirement filled =
         bracketPercent == retirement.assumptions.rothConversionBracketPercent
@@ -75,6 +79,14 @@ class RothConversionComparison(final Retirement retirement) {
             heirsTax.billFor(YearIncome(ordinaryIncome: yearlyDraw)).total;
   }
 }
+
+/// A comparison's outcomes and which of them [bestForFire] names, sent
+/// together so the best one is still one of the outcomes after a copy
+/// between isolates.
+class const RothConversionResults({
+  required final List<RothConversionOutcome> outcomes,
+  required final RothConversionOutcome bestForFire,
+});
 
 /// What one conversion choice leads to, today's dollars.
 class const RothConversionOutcome({

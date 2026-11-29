@@ -5,6 +5,7 @@ import 'package:spend_trends/domain/categories/category.dart';
 import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:spend_trends/domain/accounts/owned_asset.dart';
 import 'package:spend_trends/domain/retirement/life_plan.dart';
+import 'package:spend_trends/domain/retirement/planned_residence.dart';
 import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
 import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
 import 'package:spend_trends/domain/retirement/retirement_home.dart';
@@ -151,19 +152,33 @@ class Retirement({
 
   /// Earliest retirement age whose liquid savings never run out before
   /// [RetirementAssumptions.endAge]; null if none does (or no birth date).
+  ///
+  /// Found by halving the range, assuming a later retirement never makes the
+  /// plan less solvent (as [PlannedRetirementAge] does), so it simulates a
+  /// handful of ages rather than every one.
   late final int? earliestRetirementAge = () {
     final DateTime? birthDate = assumptions.birthDate;
     if (birthDate == null) return null;
-    for (
-      var retirementAge = start.today.year - birthDate.year;
-      retirementAge < assumptions.endAge;
-      retirementAge++
-    ) {
-      final simulated = yearsRetiringAt(retirementAge);
-      if (simulated.every((year) => year.liquid >= 0)) return retirementAge;
+    final int firstAge = start.today.year - birthDate.year;
+    final int lastAge = assumptions.endAge - 1;
+    if (firstAge > lastAge) return null;
+    if (_lastsRetiringAt(firstAge)) return firstAge;
+    if (!_lastsRetiringAt(lastAge)) return null;
+    var tooEarlyAge = firstAge;
+    var lastingAge = lastAge;
+    while (lastingAge - tooEarlyAge > 1) {
+      final int middleAge = (tooEarlyAge + lastingAge) ~/ 2;
+      if (_lastsRetiringAt(middleAge)) {
+        lastingAge = middleAge;
+      } else {
+        tooEarlyAge = middleAge;
+      }
     }
-    return null;
+    return lastingAge;
   }();
+
+  bool _lastsRetiringAt(int retirementAge) =>
+      yearsRetiringAt(retirementAge).every((year) => year.liquid >= 0);
 
   /// Whether some retirement age lasts to [RetirementAssumptions.endAge].
   /// When none does, [years] show the latest age in range as a best case
@@ -205,6 +220,17 @@ class Retirement({
     assumptions.residenceEvents(currentHome: lifePlan.homeOn(start.today)),
   );
 
+  double get baseNonHousingSpendingAnnual =>
+      assumptions.spendingOverrideAnnualDollars?.toDouble() ??
+      start.nonHousingSpendingAnnual;
+
+  late final Map<String, double> _plannedLifestyleSpending = {
+    for (final (position, residence) in assumptions.residences.indexed)
+      PlannedResidence.lifeEventId(position): residence.lifestyle.spendingFrom(
+        baseNonHousingSpendingAnnual,
+      ),
+  };
+
   /// The job event's take-home on [day], or the last 365 days' without one.
   double _takeHomeAnnualOn(DateTime day) =>
       lifePlan.jobOn(day)?.takeHomeAnnual.toDouble() ?? start.takeHomeAnnual;
@@ -242,7 +268,21 @@ class Retirement({
   /// [RetirementAssumptions.endAge]. Each year's age is the one reached on
   /// that year's birthday, so a year keeps its age whether or not today is
   /// past this year's birthday. Retiring at an age works through that year.
-  List<RetirementYear> yearsRetiringAt(int retirementAge) {
+  ///
+  /// Each age is simulated once for every [Retirement] with the same start,
+  /// life plan, and other assumptions (see [_SimulationCache]): [years], the
+  /// earliest-age search, and a retirement whose age was only refitted share
+  /// the runs.
+  List<RetirementYear> yearsRetiringAt(int retirementAge) =>
+      _yearsByRetirementAge.putIfAbsent(
+        retirementAge,
+        () => _simulateRetiringAt(retirementAge),
+      );
+
+  late final Map<int, List<RetirementYear>> _yearsByRetirementAge =
+      _SimulationCache.yearsByRetirementAgeFor(this);
+
+  List<RetirementYear> _simulateRetiringAt(int retirementAge) {
     final DateTime? birthDate = assumptions.birthDate;
     if (birthDate == null) return const [];
     final run = _YearByYear(retirement: this, retirementAge: retirementAge);
@@ -255,6 +295,59 @@ class Retirement({
         run.advanceTo(year - birthDate.year, year: year),
     ];
   }
+}
+
+/// The simulated years of recently used plans, by retirement age.
+///
+/// A simulation depends on everything except the planned retirement age,
+/// which only picks the age to simulate: so a retirement that differs from
+/// another only by its age (a slider drag whose fit just landed), and a
+/// value the slider was dragged back over, find their runs here instead of
+/// repeating them. Plans are matched by the identity of their start and
+/// life plan and by the value of their assumptions.
+class _SimulationCache() {
+  static const _plansKept = 32;
+
+  /// Oldest first: a plan used again moves to the end.
+  static final _yearsByPlan =
+      <_SimulatedPlan, Map<int, List<RetirementYear>>>{};
+
+  static Map<int, List<RetirementYear>> yearsByRetirementAgeFor(
+    Retirement retirement,
+  ) {
+    final plan = _SimulatedPlan(
+      start: retirement.start,
+      lifePlan: retirement.lifePlan,
+      assumptionsExceptAge: retirement.assumptions.merged({'retirementAge': 0}),
+    );
+    final Map<int, List<RetirementYear>> yearsByAge =
+        _yearsByPlan.remove(plan) ?? {};
+    _yearsByPlan[plan] = yearsByAge;
+    if (_yearsByPlan.length > _plansKept) {
+      _yearsByPlan.remove(_yearsByPlan.keys.first);
+    }
+    return yearsByAge;
+  }
+}
+
+class const _SimulatedPlan({
+  required final RetirementStartingPoint start,
+  required final LifePlan lifePlan,
+  required final RetirementAssumptions assumptionsExceptAge,
+}) {
+  @override
+  bool operator ==(Object other) =>
+      other is _SimulatedPlan &&
+      identical(other.start, start) &&
+      identical(other.lifePlan, lifePlan) &&
+      other.assumptionsExceptAge == assumptionsExceptAge;
+
+  @override
+  int get hashCode => Object.hash(
+    identityHashCode(start),
+    identityHashCode(lifePlan),
+    assumptionsExceptAge,
+  );
 }
 
 /// One simulation run, a year at a time.
@@ -273,9 +366,6 @@ class _YearByYear({
     value: retirement.start.homeValue,
     mortgageBalanceNominal: retirement.start.mortgageBalance,
   );
-  late final double _spendingAnnual =
-      retirement.assumptions.spendingOverrideAnnualDollars?.toDouble() ??
-      retirement.start.nonHousingSpendingAnnual;
   late final double _realReturn =
       retirement.assumptions.realReturnPercent / 100;
   late final double _inflation = retirement.assumptions.inflationPercent / 100;
@@ -292,8 +382,10 @@ class _YearByYear({
       realReturn: _realReturn,
       inflation: _inflation,
     );
+    final LifeEvent? residence = retirement.lifePlanWithPlannedResidences
+        .residenceOn(midYear);
     final HomeMove? move = _home.moveTo(
-      retirement.lifePlanWithPlannedResidences.homeLivedInOn(midYear),
+      residence is HomeOwnership ? residence : null,
       priceLevel: _priceLevel,
     );
     final double takeHome = isRetired
@@ -314,7 +406,8 @@ class _YearByYear({
       _savings.traditional += retirement.start.payrollContributionsAnnual;
     }
     final double spending =
-        _spendingAnnual +
+        (retirement._plannedLifestyleSpending[residence?.id] ??
+            retirement.baseNonHousingSpendingAnnual) +
         retirement.lifePlanWithPlannedResidences.childCostsIn(year) +
         (marketplaceCoverage?.benchmarkPremiumAnnual ?? 0) +
         (age >= Retirement._medicareFromAge ? _medicareAnnual : 0);
@@ -325,10 +418,7 @@ class _YearByYear({
     final double housing =
         principalAndInterest +
         _home.carryingCostAnnual +
-        (retirement.lifePlanWithPlannedResidences
-                .rentalOn(midYear)
-                ?.rentAnnual ??
-            0);
+        (residence is Rental ? residence.rentAnnual : 0);
     final double paidFromCollege = math.min(
       _savings.college,
       retirement.lifePlanWithPlannedResidences.collegeCostsIn(year),

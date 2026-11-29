@@ -47,5 +47,6 @@ sync_rules:
           - SELECT * FROM owned_assets
           - SELECT * FROM owned_asset_valuations
           - SELECT * FROM retirement_settings
+          - SELECT * FROM retirement_scenarios
           - SELECT * FROM account_balance_snapshots
           - SELECT * FROM imported_net_worth_days

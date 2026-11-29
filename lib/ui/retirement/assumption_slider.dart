@@ -1,17 +1,21 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
 import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
 import 'package:spend_trends/domain/retirement/retirement.dart';
 import 'package:spend_trends/ui/retirement/assumption_sweep_line.dart';
 import 'package:spend_trends/ui/retirement/retirement_providers.dart';
 
+import 'assumption_benchmark_cards.dart';
+import 'retirement_slider.dart';
+import 'retirement_value_stepper.dart';
+
 /// One assumption as a slider: its range and step, and how a value reads.
 class const AssumptionSlider({
   required final String label,
   required final AssumptionSweepRange range,
   required final String Function(double value) caption,
+  final AssumptionBenchmarks? benchmarks,
 
   /// For an override: the actual figure over the last 365 days, used
   /// while the override is unset.
@@ -19,150 +23,135 @@ class const AssumptionSlider({
 }) {
   String get _assumptionKey => range.assumptionKey;
 
+  bool get _reverseAxis => benchmarks?.lowerIsWorse ?? false;
+
   /// Label, slider, and value. Under the slider, a line traces the result
   /// (the headline's) across the slider's whole range, with a dot where the
   /// slider sits. Dragging re-runs the retirement as you go; letting go
   /// saves.
-  ELabeledControlRow rowFor(Retirement retirement) {
-    final bool isRetirementAge = _assumptionKey == 'retirementAge';
+  ELabeledControlRow rowFor(
+    Retirement retirement,
+    RetirementAssumptionDrafts drafts,
+  ) {
+    final num? setValue = _setValueIn(retirement);
+    final num? defaultValue = _defaultValue;
+    final double? baselineValue = defaultValue?.toDouble() ?? actualValue;
+    final double currentValue =
+        setValue?.toDouble() ?? actualValue ?? range.min;
+    final bool canReset = baselineValue != null && setValue != defaultValue;
+    void save(double value) => drafts.release(_assumptionKey, _stored(value));
     return ELabeledControlRow.slider(
       label: label,
-      caption: _captionIn(retirement, isRetirementAge: isRetirementAge),
-      slider: _AssumptionSliderControl(
-        key: ValueKey(_assumptionKey),
-        slider: this,
-        shownValue: _shownValueIn(retirement),
-        isRetirementAge: isRetirementAge,
+      caption: actualValue != null && setValue == null
+          ? const Text('last 365 days')
+          : null,
+      valueControl: _valueControls(
+        currentValue,
+        onAdjusted: save,
+        onReset: canReset
+            ? () => drafts.release(_assumptionKey, defaultValue)
+            : null,
       ),
-      valueText: isRetirementAge && !retirement.canRetire
-          ? 'None lasts'
-          : caption(_shownValueIn(retirement)),
-      below: AssumptionSweepLine(
+      slider: RetirementSlider(
+        key: ValueKey(_assumptionKey),
         range: range,
-        shownValue: _shownValueIn(retirement),
+        value: currentValue,
+        defaultValue: baselineValue,
+        reverseAxis: _reverseAxis,
+        onDragged: (value) => drafts.drag(_assumptionKey, _stored(value)),
+        onReleased: save,
+      ),
+      below: _sweepAndBenchmarks(retirement, currentValue, baselineValue),
+    );
+  }
+
+  Widget _valueControls(
+    double currentValue, {
+    required ValueChanged<double> onAdjusted,
+    required VoidCallback? onReset,
+  }) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: ELayout.spaceXs,
+    children: [
+      if (onReset != null) _resetButton(onReset),
+      RetirementValueStepper(
+        label: label.toLowerCase(),
+        range: range,
+        value: currentValue,
+        formatValue: benchmarks?.formatValue ?? caption,
+        onAdjusted: onAdjusted,
+      ),
+    ],
+  );
+
+  Widget _resetButton(VoidCallback onReset) => Tooltip(
+    message: actualValue == null
+        ? 'Reset ${label.toLowerCase()} to default'
+        : 'Use actual spending from the last 365 days',
+    child: TextButton(
+      onPressed: onReset,
+      style: TextButton.styleFrom(
+        foregroundColor: EColors.accentGlow,
+        textStyle: EText.label.small.copyWith(
+          fontSize: ELayout.typeSize(10),
+          fontWeight: FontWeight.w400,
+          height: 1,
+          letterSpacing: 0.15,
+        ),
+        minimumSize: const Size(28, 32),
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 1,
+        children: [Icon(Icons.restart_alt, size: 17), Text('reset')],
+      ),
+    ),
+  );
+
+  Widget _sweepAndBenchmarks(
+    Retirement retirement,
+    double currentValue,
+    double? baselineValue,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AssumptionSweepLine(
+        range: range,
+        shownValue: currentValue.clamp(range.min, range.max),
+        reverseAxis: _reverseAxis,
         plannedRetirementAge: retirement.assumptions.retirementAge.toDouble(),
         valueLabel: caption,
       ),
-    );
-  }
+      if (benchmarks case final AssumptionBenchmarks scenarios)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AssumptionSweepLine.trackInset,
+            ELayout.spaceXs,
+            AssumptionSweepLine.trackInset,
+            ELayout.spaceSm,
+          ),
+          child: AssumptionBenchmarkCards(
+            assumptionLabel: label,
+            benchmarks: scenarios,
+            range: range,
+            defaultValue: baselineValue,
+            caption: caption,
+          ),
+        ),
+    ],
+  );
 
   /// What the app assumes before you set it (an unset override reads the
   /// actual figure instead).
   num? get _defaultValue =>
       const RetirementAssumptions().toJson()[_assumptionKey] as num?;
 
-  /// Under the label: the actual-figure note while an override is unset, a
-  /// chip back to the default once it is changed. The retirement age is
-  /// worked out from the others, so it says so instead and has no default
-  /// to return to; neither does a setting that is off by default (the
-  /// assumed move's year). Null when none apply.
-  Widget? _captionIn(Retirement retirement, {required bool isRetirementAge}) {
-    if (isRetirementAge) {
-      return Text(
-        retirement.canRetire
-            ? 'worked out from the others'
-            : 'savings run out at every age',
-      );
-    }
-    final num? setValue = _setValueIn(retirement);
-    final bool notesActual = actualValue != null && setValue == null;
-    final bool hasDefault = _defaultValue != null || actualValue != null;
-    final bool canClear = hasDefault && setValue != _defaultValue;
-    if (!notesActual && !canClear) return null;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: ELayout.spaceSm,
-      children: [
-        if (notesActual) const Text('last 365 days'),
-        if (canClear)
-          _ClearChip(
-            assumptionKey: _assumptionKey,
-            defaultValue: _defaultValue,
-          ),
-      ],
-    );
-  }
-
   /// Null only for an unset override.
   num? _setValueIn(Retirement retirement) =>
       retirement.assumptions.toJson()[_assumptionKey] as num?;
 
-  double _shownValueIn(Retirement retirement) =>
-      (_setValueIn(retirement)?.toDouble() ?? actualValue ?? range.min).clamp(
-        range.min,
-        range.max,
-      );
-
-  /// Snapped to the step; whole-number assumptions are stored as ints.
-  Object _stored(double value) {
-    final double snapped = (value / range.step).round() * range.step;
-    if (range.step >= 1) return snapped.round();
-    return double.parse(snapped.toStringAsFixed(1));
-  }
-}
-
-/// Sets the assumption back to its default (an unset override for the
-/// actual figure).
-class const _ClearChip({
-  required final String assumptionKey,
-  required final num? defaultValue,
-}) extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return EFilterChip(
-      label: 'Clear',
-      icon: Icons.close,
-      color: EColors.textMuted,
-      selected: false,
-      compact: true,
-      textStyle: EText.label.small,
-      onActivated: () => ref
-          .read(retirementAssumptionDraftsProvider.notifier)
-          .release(assumptionKey, defaultValue),
-    );
-  }
-}
-
-class const _AssumptionSliderControl({
-  super.key,
-  required final AssumptionSlider slider,
-  required final double shownValue,
-  required final bool isRetirementAge,
-}) extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final RetirementAssumptionDrafts drafts = ref.read(
-      retirementAssumptionDraftsProvider.notifier,
-    );
-    final AssumptionSweepRange range = slider.range;
-    return SliderTheme(
-      data: SliderThemeData(
-        trackHeight: 2,
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-        overlayShape: const RoundSliderOverlayShape(
-          overlayRadius: AssumptionSweepLine.trackInset,
-        ),
-        tickMarkShape: SliderTickMarkShape.noTickMark,
-      ),
-      child: SizedBox(
-        height: 18,
-        child: Slider(
-          value: shownValue,
-          min: range.min,
-          max: range.max,
-          divisions: ((range.max - range.min) / range.step).round(),
-          onChanged: isRetirementAge
-              ? null
-              : (value) =>
-                    drafts.drag(slider._assumptionKey, slider._stored(value)),
-          onChangeEnd: isRetirementAge
-              ? null
-              : (value) => drafts.release(
-                  slider._assumptionKey,
-                  slider._stored(value),
-                ),
-        ),
-      ),
-    );
-  }
+  Object _stored(double value) => range.step >= 1 ? value.round() : value;
 }

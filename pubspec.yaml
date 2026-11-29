@@ -49,6 +49,11 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/fonts/SourceSerif4-OFL.txt
+  fonts:
+    - family: Source Serif 4
+      fonts:
+        - asset: assets/fonts/SourceSerif4-Variable.ttf
 
 flutter_launcher_icons:
   android: false

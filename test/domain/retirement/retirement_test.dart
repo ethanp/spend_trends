@@ -6,6 +6,7 @@ import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
 import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:spend_trends/domain/retirement/life_plan.dart';
 import 'package:spend_trends/domain/retirement/planned_residence.dart';
+import 'package:spend_trends/domain/retirement/residence_lifestyle.dart';
 import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
 import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
 import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
@@ -344,6 +345,65 @@ void main() {
       ]);
     });
 
+    test(
+      'lifestyle spending follows the active residence and scales the override',
+      () {
+        final assumptions = RetirementAssumptions(
+          birthDate: DateTime(1990),
+          spendingOverrideAnnualDollars: 50000,
+          residences: [
+            const PlannedRental(
+              moveInYear: 2028,
+              monthlyRent: 3000,
+            ).withLifestyle(
+              ResidenceLifestyle.fromPreset(ResidenceLifestylePreset.vietnam),
+            ),
+            const PlannedRental(
+              moveInYear: 2030,
+              monthlyRent: 3000,
+            ).withLifestyle(
+              ResidenceLifestyle.fromPreset(ResidenceLifestylePreset.singapore),
+            ),
+          ],
+        );
+        final years = retirementWith(
+          start: start,
+          assumptions: RetirementAssumptions.fromJson(assumptions.toJson()),
+          lifeEvents: [
+            now,
+            Rental(
+              id: 'later',
+              title: 'Later rental',
+              startedOn: DateTime(2032),
+              monthlyRent: 3000,
+            ),
+          ],
+        ).years;
+        expect(years.take(6).map((year) => year.spending), [
+          50000,
+          30000,
+          30000,
+          60000,
+          60000,
+          50000,
+        ]);
+        expect(
+          years.skip(1).take(5).map((year) => year.housing),
+          everyElement(36000),
+        );
+      },
+    );
+
+    test('old residence settings use the full lifestyle budget', () {
+      final PlannedResidence residence = PlannedResidence.fromJson({
+        'kind': 'rental',
+        'moveInYear': 2028,
+        'monthlyRent': 2000,
+      });
+      expect(residence.lifestyle.percent, 100);
+      expect(residence.lifestyle.preset, isNull);
+    });
+
     test('clearing them leaves the saved plan alone', () {
       final assumptions = planning([plannedHome()]).merged({'residences': []});
       expect(
@@ -404,10 +464,7 @@ void main() {
         start: startingPoint(),
         assumptions: RetirementAssumptions(birthDate: DateTime(1990)),
       ),
-      assumptionKey: 'realReturnPercent',
-      min: 2,
-      max: 9,
-      step: 0.1,
+      range: AssumptionSweepRange.realReturn,
     );
     final retirementAges = sweep.points.mapL(
       (point) => point.plannedRetirementAge,
@@ -439,16 +496,13 @@ void main() {
           ],
         ),
       ),
-      assumptionKey: 'residences.0.price',
-      min: 150000,
-      max: 2000000,
-      step: 10000,
+      range: AssumptionSweepRange.homePrice(position: 0),
     );
     final plannedAges = sweep.points.mapL(
       (point) => point.plannedRetirementAge,
     );
     expect(sweep.points.first.value, 150000);
-    expect(sweep.points.last.value, 2000000);
+    expect(sweep.points.last.value, 4000000);
     for (var index = 1; index < plannedAges.length; index++) {
       expect(plannedAges[index], greaterThanOrEqualTo(plannedAges[index - 1]));
     }

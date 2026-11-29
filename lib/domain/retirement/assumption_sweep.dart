@@ -2,12 +2,32 @@ import 'package:spend_trends/domain/retirement/planned_retirement_age.dart';
 import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
 import 'package:spend_trends/domain/retirement/retirement.dart';
 
+/// A stretch of a slider's range, up to [upTo], moved in steps of [step].
+class const SteppedBand({
+  required final double upTo,
+  required final double step,
+}) {
+  @override
+  bool operator ==(Object other) =>
+      other is SteppedBand && other.upTo == upTo && other.step == step;
+
+  @override
+  int get hashCode => Object.hash(upTo, step);
+}
+
 /// Which assumption a sweep moves, and across what range.
+///
+/// A slider moves one step at a time and its track is divided evenly into
+/// steps. With [bands] the steps get wider up the range (each band starts
+/// where the one before ended, and the last ends at [max]), so the track
+/// spends its room where the values people choose are. [step] is then the
+/// finest step.
 class const AssumptionSweepRange({
   required final String assumptionKey,
   required final double min,
   required final double max,
   required final double step,
+  final List<SteppedBand> bands = const [],
 }) {
   static const retirementAge = AssumptionSweepRange(
     assumptionKey: 'retirementAge',
@@ -29,7 +49,7 @@ class const AssumptionSweepRange({
   );
   static const inflation = AssumptionSweepRange(
     assumptionKey: 'inflationPercent',
-    min: 1,
+    min: 2,
     max: 6,
     step: 0.1,
   );
@@ -54,7 +74,7 @@ class const AssumptionSweepRange({
   static const socialSecurity = AssumptionSweepRange(
     assumptionKey: 'socialSecurityMonthlyDollars',
     min: 0,
-    max: 5000,
+    max: 2950,
     step: 50,
   );
   static const planThroughAge = AssumptionSweepRange(
@@ -72,21 +92,92 @@ class const AssumptionSweepRange({
     required double min,
     required double max,
     required double step,
+    List<SteppedBand> bands = const [],
   }) => AssumptionSweepRange(
     assumptionKey: 'residences.$position.${figure.name}',
     min: min,
     max: max,
     step: step,
+    bands: bands,
   );
 
-  int get stepCount => ((max - min) / step).round();
+  /// A planned home's price. Steps widen as the price climbs, close to
+  /// exponentially: about a third of the track each for $150k to $500k,
+  /// $500k to $1.5M, and $1.5M to $4M.
+  factory homePrice({required int position}) => AssumptionSweepRange.residence(
+    position: position,
+    figure: PlannedResidenceFigure.price,
+    min: 150000,
+    max: 4000000,
+    step: 10000,
+    bands: const [
+      SteppedBand(upTo: 500000, step: 10000),
+      SteppedBand(upTo: 1500000, step: 25000),
+      SteppedBand(upTo: 4000000, step: 100000),
+    ],
+  );
 
-  /// The value [stepIndex] steps up from [min], as the assumption is
-  /// stored: whole numbers for whole steps.
-  Object storedValueAt(int stepIndex) {
-    final double value = min + stepIndex * step;
-    if (step >= 1) return value.round();
-    return double.parse(value.toStringAsFixed(2));
+  List<SteppedBand> get _bands =>
+      bands.isEmpty ? [SteppedBand(upTo: max, step: step)] : bands;
+
+  int get stepCount {
+    var count = 0;
+    var bandStart = min;
+    for (final SteppedBand band in _bands) {
+      count += ((band.upTo - bandStart) / band.step).round();
+      bandStart = band.upTo;
+    }
+    return count;
+  }
+
+  /// How many steps up from [min] [value] sits (fractional between steps).
+  double stepIndexOf(double value) {
+    final double clamped = value.clamp(min, max);
+    var stepsBefore = 0.0;
+    var bandStart = min;
+    for (final SteppedBand band in _bands) {
+      if (clamped <= band.upTo) {
+        return stepsBefore + (clamped - bandStart) / band.step;
+      }
+      stepsBefore += ((band.upTo - bandStart) / band.step).round();
+      bandStart = band.upTo;
+    }
+    return stepsBefore;
+  }
+
+  /// How far along the track [value] sits: 0 at [min], 1 at [max]. The
+  /// track is divided evenly into steps, so wide bands take no more room
+  /// than their step count.
+  double positionOf(double value) => stepIndexOf(value) / stepCount;
+
+  /// The value [stepIndex] steps up from [min].
+  double valueAtStep(int stepIndex) {
+    var stepsBefore = 0;
+    var bandStart = min;
+    for (final SteppedBand band in _bands) {
+      final int bandSteps = ((band.upTo - bandStart) / band.step).round();
+      if (stepIndex <= stepsBefore + bandSteps) {
+        return double.parse(
+          (bandStart + (stepIndex - stepsBefore) * band.step)
+              .clamp(min, max)
+              .toStringAsFixed(2),
+        );
+      }
+      stepsBefore += bandSteps;
+      bandStart = band.upTo;
+    }
+    return max;
+  }
+
+  /// From a saved value between steps, moves to the next step in the given
+  /// direction. An off-range value can move back to the nearest endpoint.
+  double? adjacentValue(double value, {required bool increase}) {
+    if (min == max || (increase ? value >= max : value <= min)) return null;
+    if (value < min || value > max) return value.clamp(min, max);
+    final double stepIndex = double.parse(
+      stepIndexOf(value).toStringAsFixed(8),
+    );
+    return valueAtStep(increase ? stepIndex.floor() + 1 : stepIndex.ceil() - 1);
   }
 
   @override
@@ -95,10 +186,16 @@ class const AssumptionSweepRange({
       other.assumptionKey == assumptionKey &&
       other.min == min &&
       other.max == max &&
-      other.step == step;
+      other.step == step &&
+      other.bands.length == bands.length &&
+      [
+        for (var index = 0; index < bands.length; index++)
+          bands[index] == other.bands[index],
+      ].every((same) => same);
 
   @override
-  int get hashCode => Object.hash(assumptionKey, min, max, step);
+  int get hashCode =>
+      Object.hash(assumptionKey, min, max, step, Object.hashAll(bands));
 }
 
 /// A figure of a planned residence that a slider sets.
@@ -108,6 +205,7 @@ enum PlannedResidenceFigure() {
   price,
   downPayment,
   mortgageRatePercent,
+  lifestyleSpendingPercent,
 }
 
 /// One sampled value of the swept assumption and the planned retirement age
@@ -123,12 +221,9 @@ class const SweepPoint({
 /// computation on the Retirement tab.
 class AssumptionSweep({
   required final Retirement retirement,
-  required final String assumptionKey,
-  required final double min,
-  required final double max,
 
-  /// The slider's step; samples land on its values.
-  required final double step,
+  /// The slider's range; samples land on its steps.
+  required final AssumptionSweepRange range,
 }) {
   /// Enough points to read the curve without solving hundreds of times per
   /// slider.
@@ -139,21 +234,30 @@ class AssumptionSweep({
   late final List<SweepPoint> points = _sample();
 
   List<SweepPoint> _sample() {
-    if (assumptionKey == 'retirementAge') return const [];
-    final stepCount = ((max - min) / step).round();
-    final stride = (stepCount / (_maxSampleCount - 1)).ceil();
-    return [
-      for (var stepIndex = 0; stepIndex < stepCount; stepIndex += stride)
-        _pointAt(min + stepIndex * step),
-      _pointAt(max),
+    if (range.assumptionKey == 'retirementAge') return const [];
+    final int stride = (range.stepCount / (_maxSampleCount - 1)).ceil();
+    final sampledValues = [
+      for (var stepIndex = 0; stepIndex < range.stepCount; stepIndex += stride)
+        range.valueAtStep(stepIndex),
+      range.max,
     ];
+    // Neighboring values fit nearly the same age, so each starts its search
+    // from the one before.
+    final points = <SweepPoint>[];
+    for (final double value in sampledValues) {
+      points.add(
+        _pointAt(value, ageToTryFirst: points.lastOrNull?.plannedRetirementAge),
+      );
+    }
+    return points;
   }
 
-  SweepPoint _pointAt(double value) {
+  SweepPoint _pointAt(double value, {required int? ageToTryFirst}) {
     final RetirementAssumptions fitted = PlannedRetirementAge(
       start: retirement.start,
       lifePlan: retirement.lifePlan,
       assumptions: retirement.assumptions.merged(_changeFor(value)),
+      ageToTryFirst: ageToTryFirst ?? retirement.assumptions.retirementAge,
     ).fittedAssumptions;
     return SweepPoint(value: value, plannedRetirementAge: fitted.retirementAge);
   }
@@ -161,9 +265,9 @@ class AssumptionSweep({
   /// The assumption change that sets the swept figure to [value]: one key,
   /// or the saved residences with one figure of one of them replaced.
   Map<String, dynamic> _changeFor(double value) {
-    final List<String> keyParts = assumptionKey.split('.');
+    final List<String> keyParts = range.assumptionKey.split('.');
     if (keyParts.first != 'residences') {
-      return {assumptionKey: _jsonValue(value)};
+      return {range.assumptionKey: _jsonValue(value)};
     }
     final int position = int.parse(keyParts[1]);
     final String figure = keyParts[2];
@@ -181,7 +285,7 @@ class AssumptionSweep({
 
   /// Whole-number assumptions are stored as ints.
   Object _jsonValue(double value) =>
-      retirement.assumptions.toJson()[assumptionKey] is double
+      retirement.assumptions.toJson()[range.assumptionKey] is double
       ? value
       : value.round();
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,12 +14,15 @@ import 'package:spend_trends/domain/retirement/life_plan.dart';
 import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
 import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
 import 'package:spend_trends/domain/retirement/retirement.dart';
+import 'package:spend_trends/domain/retirement/retirement_scenario.dart';
+import 'package:spend_trends/domain/retirement/roth_conversion_comparison.dart';
 import 'package:spend_trends/domain/transactions/transaction.dart';
 import 'package:spend_trends/data/repositories/transactions_repository.dart';
 import 'package:spend_trends/data/repositories/accounts_repository.dart';
 import 'package:spend_trends/data/repositories/categories_repository.dart';
 import 'package:spend_trends/data/repositories/life_events_repository.dart';
 import 'package:spend_trends/data/repositories/owned_assets_repository.dart';
+import 'package:spend_trends/data/repositories/retirement_scenarios_repository.dart';
 import 'package:spend_trends/data/repositories/retirement_settings_repository.dart';
 
 /// The saved assumptions, following their synced row: a save here or on
@@ -80,12 +84,14 @@ final fittedAssumptionsProvider = FutureProvider.autoDispose
 Future<RetirementAssumptions> _fitOffMainIsolate(
   RetirementStartingPoint start,
   LifePlan lifePlan,
-  RetirementAssumptions assumptions,
-) => Isolate.run(
+  RetirementAssumptions assumptions, {
+  int? ageToTryFirst,
+}) => Isolate.run(
   () => PlannedRetirementAge(
     start: start,
     lifePlan: lifePlan,
     assumptions: assumptions,
+    ageToTryFirst: ageToTryFirst,
   ).fittedAssumptions,
 );
 
@@ -116,30 +122,48 @@ final retirementAssumptionDraftsProvider =
     );
 
 class RetirementAssumptionDrafts() extends Notifier<Map<String, Object?>> {
+  final _latestChanges = <String, Object>{};
+
   @override
   Map<String, Object?> build() => const {};
 
-  void drag(String assumptionKey, Object? value) =>
-      state = {...state, assumptionKey: value};
+  void drag(String assumptionKey, Object? value) {
+    _latestChanges[assumptionKey] = Object();
+    state = {...state, assumptionKey: value};
+  }
 
   /// Saves the released value, then drops the draft once the saved
   /// retirement carries it, so the slider never snaps back.
   Future<void> release(String assumptionKey, Object? value) async {
-    final RetirementAssumptions saved = await ref
-        .read(retirementAssumptionsEditorProvider)
-        .apply({assumptionKey: value});
-    await _untilSavedRetirementUses(saved);
-    state = {...state}..remove(assumptionKey);
+    drag(assumptionKey, value);
+    final Object change = _latestChanges[assumptionKey]!;
+    try {
+      final RetirementAssumptions saved = await ref
+          .read(retirementAssumptionsEditorProvider)
+          .apply({assumptionKey: value});
+      if (!ref.mounted || _latestChanges[assumptionKey] != change) return;
+      await _untilSavedRetirementUses(assumptionKey, saved, change);
+    } finally {
+      if (ref.mounted && _latestChanges[assumptionKey] == change) {
+        state = {...state}..remove(assumptionKey);
+      }
+    }
   }
 
   /// The saved retirement follows the settings row a moment after a save.
-  Future<void> _untilSavedRetirementUses(RetirementAssumptions saved) {
+  Future<void> _untilSavedRetirementUses(
+    String assumptionKey,
+    RetirementAssumptions saved,
+    Object change,
+  ) {
+    final String savedValue = jsonEncode(saved.toJson()[assumptionKey]);
     final completer = Completer<void>();
     final subscription = ref.listen(retirementProvider, (previous, next) {
+      if (completer.isCompleted) return;
       final RetirementAssumptions? shown = next.value?.assumptions;
-      if (shown != null &&
-          saved.matchesApartFromRetirementAge(shown) &&
-          !completer.isCompleted) {
+      if (_latestChanges[assumptionKey] != change ||
+          (shown != null &&
+              jsonEncode(shown.toJson()[assumptionKey]) == savedValue)) {
         completer.complete();
       }
     }, fireImmediately: true);
@@ -198,6 +222,7 @@ class DraftedFittedAssumptions() extends Notifier<RetirementAssumptions?> {
           await ref.read(retirementStartingPointProvider.future),
           LifePlan(await ref.read(lifeEventsProvider.future)),
           fittedFor!,
+          ageToTryFirst: state?.retirementAge,
         );
         if (!ref.mounted || _newestDragged == null) return;
         state = responded;
@@ -245,13 +270,48 @@ final assumptionSweepProvider =
       range,
     ) async {
       final Retirement saved = await ref.watch(retirementProvider.future);
+      // Only the inputs cross to the isolate, not the simulated years the
+      // saved retirement has already filled in.
+      final RetirementStartingPoint start = saved.start;
+      final LifePlan lifePlan = saved.lifePlan;
+      final RetirementAssumptions assumptions = saved.assumptions;
       return Isolate.run(
         () => AssumptionSweep(
-          retirement: saved,
-          assumptionKey: range.assumptionKey,
-          min: range.min,
-          max: range.max,
-          step: range.step,
+          retirement: Retirement(
+            start: start,
+            lifePlan: lifePlan,
+            assumptions: assumptions,
+          ),
+          range: range,
         ).points,
       );
     });
+
+/// Each Roth conversion choice on the saved retirement. It re-runs the plan
+/// for every choice, so it runs on another isolate and follows saves, not
+/// drags: while a slider moves the card keeps the last saved comparison.
+final rothConversionResultsProvider = FutureProvider<RothConversionResults>((
+  ref,
+) async {
+  final Retirement saved = await ref.watch(retirementProvider.future);
+  // Only the inputs cross to the isolate, not the simulated years the
+  // saved retirement has already filled in.
+  final RetirementStartingPoint start = saved.start;
+  final LifePlan lifePlan = saved.lifePlan;
+  final RetirementAssumptions assumptions = saved.assumptions;
+  return Isolate.run(
+    () => RothConversionComparison(
+      Retirement(start: start, lifePlan: lifePlan, assumptions: assumptions),
+    ).results,
+  );
+});
+
+/// The saved scenarios, newest first, following their synced table.
+final retirementScenariosProvider = StreamProvider<List<RetirementScenario>>((
+  ref,
+) async* {
+  final RetirementScenariosRepository repository = await ref.watch(
+    retirementScenariosRepositoryProvider.future,
+  );
+  yield* repository.watchScenarios();
+});

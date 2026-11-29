@@ -8,10 +8,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
 import 'package:spend_trends/domain/retirement/life_event.dart';
 import 'package:spend_trends/domain/retirement/planned_residence.dart';
+import 'package:spend_trends/domain/retirement/residence_lifestyle.dart';
 import 'package:spend_trends/domain/retirement/retirement.dart';
 import 'package:spend_trends/ui/retirement/assumption_sweep_line.dart';
 import 'package:spend_trends/ui/retirement/retirement_providers.dart';
 import 'package:spend_trends/use_cases/retirement/retirement_assumptions_editor.dart';
+
+import 'residence_lifestyle_details_button.dart';
+import 'retirement_slider.dart';
+import 'retirement_value_stepper.dart';
 
 /// Where you plan to live, as a timeline: today's residence from the life
 /// events, then each planned rental or home in order, every one moving out
@@ -90,15 +95,22 @@ class const ResidenceSequencer({required final Retirement retirement})
     final RetirementAssumptionDrafts drafts = ref.read(
       retirementAssumptionDraftsProvider.notifier,
     );
-    Object residencesWith(PlannedResidence changed) => [
-      for (var other = 0; other < residences.length; other++)
-        (other == position ? changed : residences[other]).toJson(),
-    ];
+    Object residencesWith(PlannedResidence Function(PlannedResidence) adjust) {
+      final List<PlannedResidence> latest =
+          ref.read(draftedRetirementProvider).value?.assumptions.residences ??
+          residences;
+      return [
+        for (var other = 0; other < latest.length; other++)
+          (other == position ? adjust(latest[other]) : latest[other]).toJson(),
+      ];
+    }
+
     return _PlannedResidenceNode(
       key: ValueKey(position),
       residence: residences[position],
       // Between its neighbors, so dragging never reorders the sequence.
       position: position,
+      baseNonHousingSpendingAnnual: retirement.baseNonHousingSpendingAnnual,
       plannedRetirementAge: retirement.assumptions.retirementAge.toDouble(),
       earliestMoveInYear: position == 0
           ? retirement.start.today.year
@@ -106,7 +118,6 @@ class const ResidenceSequencer({required final Retirement retirement})
       latestMoveInYear: position == residences.length - 1
           ? retirement.start.today.year + _yearsAhead
           : residences[position + 1].moveInYear,
-      onChanged: (changed) => _save(ref, [...residences]..[position] = changed),
       onDragged: (changed) =>
           drafts.drag('residences', residencesWith(changed)),
       onReleased: (changed) =>
@@ -176,7 +187,7 @@ class const _TimelineNode({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _row(rail: _headerRail(), content: header, isHeader: true),
+        _row(rail: _headerRail(), content: header),
         if (body != null)
           _row(
             rail: _line(visible: !isLast),
@@ -191,22 +202,18 @@ class const _TimelineNode({
     );
   }
 
-  Widget _row({
-    required Widget rail,
-    required Widget content,
-    bool isHeader = false,
-  }) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: isHeader
-            ? CrossAxisAlignment.center
-            : CrossAxisAlignment.stretch,
-        spacing: ELayout.spaceSm,
-        children: [
-          SizedBox(width: _railWidth, child: rail),
-          Expanded(child: content),
-        ],
-      ),
+  /// The rail runs the full height of [content]. A stack rather than an
+  /// intrinsic-height row, since sweep lines under the sliders size
+  /// themselves from their width.
+  Widget _row({required Widget rail, required Widget content}) {
+    return Stack(
+      children: [
+        Positioned(left: 0, top: 0, bottom: 0, width: _railWidth, child: rail),
+        Padding(
+          padding: const EdgeInsets.only(left: _railWidth + ELayout.spaceSm),
+          child: content,
+        ),
+      ],
     );
   }
 
@@ -281,12 +288,14 @@ class const _PlannedResidenceNode({
   super.key,
   required final PlannedResidence residence,
   required final int position,
+  required final double baseNonHousingSpendingAnnual,
   required final double plannedRetirementAge,
   required final int earliestMoveInYear,
   required final int latestMoveInYear,
-  required final ValueChanged<PlannedResidence> onChanged,
-  required final ValueChanged<PlannedResidence> onDragged,
-  required final ValueChanged<PlannedResidence> onReleased,
+  required final void Function(PlannedResidence Function(PlannedResidence))
+  onDragged,
+  required final void Function(PlannedResidence Function(PlannedResidence))
+  onReleased,
   required final VoidCallback onRemoved,
 }) extends StatelessWidget {
   @override
@@ -300,7 +309,7 @@ class const _PlannedResidenceNode({
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: ELayout.spaceXs,
-            children: [..._sliders(), _costSummary()],
+            children: [..._sliders(), _costSummary(), ..._lifestyleControls()],
           ),
         ),
       ),
@@ -313,15 +322,17 @@ class const _PlannedResidenceNode({
       children: [
         _KindSwitch(
           isRental: residence is PlannedRental,
-          onRentalSelected: () => onChanged(
-            PlannedRental(
-              moveInYear: residence.moveInYear,
+          onRentalSelected: () => onReleased(
+            (current) => PlannedRental(
+              moveInYear: current.moveInYear,
+              lifestyle: current.lifestyle,
               monthlyRent: PlannedResidence.defaultMonthlyRent,
             ),
           ),
-          onOwnedSelected: () => onChanged(
-            PlannedHome(
-              moveInYear: residence.moveInYear,
+          onOwnedSelected: () => onReleased(
+            (current) => PlannedHome(
+              moveInYear: current.moveInYear,
+              lifestyle: current.lifestyle,
               price: PlannedResidence.defaultPrice,
               downPayment: PlannedResidence.defaultDownPayment,
               mortgageRatePercent: PlannedResidence.defaultMortgageRatePercent,
@@ -363,7 +374,7 @@ class const _PlannedResidenceNode({
 
   List<Widget> _sliders() => [
     _ResidenceSliderRow(
-      label: 'Move in',
+      label: 'Move-in year',
       range: _rangeFor(
         PlannedResidenceFigure.moveInYear,
         min: earliestMoveInYear.toDouble(),
@@ -372,13 +383,11 @@ class const _PlannedResidenceNode({
       ),
       plannedRetirementAge: plannedRetirementAge,
       valueLabel: (year) => '${year.round()}',
-      valueText: '${residence.moveInYear}',
       value: residence.moveInYear.toDouble(),
-      min: earliestMoveInYear.toDouble(),
-      max: latestMoveInYear.toDouble(),
-      step: 1,
-      onDragged: (year) => onDragged(_withMoveInYear(year.round())),
-      onReleased: (year) => onReleased(_withMoveInYear(year.round())),
+      onDragged: (year) =>
+          onDragged((current) => _withMoveInYear(current, year.round())),
+      onReleased: (year) =>
+          onReleased((current) => _withMoveInYear(current, year.round())),
     ),
     ...switch (residence) {
       final PlannedRental rental => [
@@ -391,40 +400,26 @@ class const _PlannedResidenceNode({
             step: 50,
           ),
           plannedRetirementAge: plannedRetirementAge,
-          valueLabel: (rent) => NumberFormat.currency(
-            symbol: '\$',
-            decimalDigits: 0,
-          ).format(rent.round()),
-          valueText: NumberFormat.currency(
-            symbol: '\$',
-            decimalDigits: 0,
-          ).format(rental.monthlyRent),
+          valueLabel: _wholeDollars.format,
           value: rental.monthlyRent.toDouble(),
-          min: 800,
-          max: 8000,
-          step: 50,
-          onDragged: (rent) => onDragged(_rentalWith(rental, rent)),
-          onReleased: (rent) => onReleased(_rentalWith(rental, rent)),
+          onDragged: (rent) =>
+              onDragged((current) => _rentalWith(current, rent)),
+          onReleased: (rent) =>
+              onReleased((current) => _rentalWith(current, rent)),
         ),
       ],
       final PlannedHome home => [
         _ResidenceSliderRow(
           label: 'Price',
-          range: _rangeFor(
-            PlannedResidenceFigure.price,
-            min: 150000,
-            max: 2000000,
-            step: 10000,
-          ),
+          range: AssumptionSweepRange.homePrice(position: position),
           plannedRetirementAge: plannedRetirementAge,
           valueLabel: (price) => _dollars(price.round()),
-          valueText: _dollars(home.price),
+          formatValue: _wholeDollars.format,
           value: home.price.toDouble(),
-          min: 150000,
-          max: 2000000,
-          step: 10000,
-          onDragged: (price) => onDragged(_homeWith(home, price: price)),
-          onReleased: (price) => onReleased(_homeWith(home, price: price)),
+          onDragged: (price) =>
+              onDragged((current) => _homeWith(current, price: price)),
+          onReleased: (price) =>
+              onReleased((current) => _homeWith(current, price: price)),
         ),
         _ResidenceSliderRow(
           label: 'Down payment',
@@ -436,13 +431,12 @@ class const _PlannedResidenceNode({
           ),
           plannedRetirementAge: plannedRetirementAge,
           valueLabel: (down) => _dollars(down.round()),
-          valueText: _dollars(home.downPayment),
+          formatValue: _wholeDollars.format,
           value: home.downPayment.toDouble(),
-          min: 0,
-          max: home.price.toDouble(),
-          step: 5000,
-          onDragged: (down) => onDragged(_homeWith(home, downPayment: down)),
-          onReleased: (down) => onReleased(_homeWith(home, downPayment: down)),
+          onDragged: (down) =>
+              onDragged((current) => _homeWith(current, downPayment: down)),
+          onReleased: (down) =>
+              onReleased((current) => _homeWith(current, downPayment: down)),
         ),
         _ResidenceSliderRow(
           label: 'Mortgage rate',
@@ -454,19 +448,68 @@ class const _PlannedResidenceNode({
           ),
           plannedRetirementAge: plannedRetirementAge,
           valueLabel: (rate) => '${double.parse(rate.toStringAsFixed(2))}%',
-          valueText: '${home.mortgageRatePercent}%',
           value: home.mortgageRatePercent,
-          min: 3,
-          max: 9,
-          step: 0.05,
-          onDragged: (rate) =>
-              onDragged(_homeWith(home, mortgageRatePercent: rate)),
-          onReleased: (rate) =>
-              onReleased(_homeWith(home, mortgageRatePercent: rate)),
+          onDragged: (rate) => onDragged(
+            (current) => _homeWith(current, mortgageRatePercent: rate),
+          ),
+          onReleased: (rate) => onReleased(
+            (current) => _homeWith(current, mortgageRatePercent: rate),
+          ),
         ),
       ],
     },
   ];
+
+  List<Widget> _lifestyleControls() => [
+    const SizedBox(height: ELayout.spaceXs),
+    _ResidenceSliderRow(
+      label: 'Lifestyle spending',
+      range: _rangeFor(
+        PlannedResidenceFigure.lifestyleSpendingPercent,
+        min: ResidenceLifestyle.minPercent.toDouble(),
+        max: ResidenceLifestyle.maxPercent.toDouble(),
+        step: 1,
+      ),
+      plannedRetirementAge: plannedRetirementAge,
+      valueLabel: (value) => '${value.round()}%',
+      value: residence.lifestyle.percent.toDouble(),
+      detailsButton: ResidenceLifestyleDetailsButton(
+        lifestyle: residence.lifestyle,
+      ),
+      labeledValues: [
+        for (final preset in ResidenceLifestylePreset.values)
+          LabeledSweepValue(
+            label: preset.label,
+            value: preset.percent.toDouble(),
+          ),
+      ],
+      onLabeledValueSelected: (labeled) => onReleased(
+        (current) => current.withLifestyle(
+          ResidenceLifestyle.fromPreset(
+            ResidenceLifestylePreset.values.singleWhere(
+              (preset) => preset.percent == labeled.value.round(),
+            ),
+          ),
+        ),
+      ),
+      onDragged: (value) =>
+          onDragged((current) => _withLifestylePercent(current, value.round())),
+      onReleased: (value) => onReleased(
+        (current) => _withLifestylePercent(current, value.round()),
+      ),
+    ),
+    Text(
+      '${_wholeDollars.format(residence.lifestyle.spendingFrom(baseNonHousingSpendingAnnual))}/yr in non-housing spending',
+      style: EText.label.small.muted,
+    ),
+  ];
+
+  PlannedResidence _withLifestylePercent(
+    PlannedResidence current,
+    int percent,
+  ) => current.lifestyle.percent == percent
+      ? current
+      : current.withLifestyle(ResidenceLifestyle(percent: percent));
 
   /// What the figures come to, so a panel reads as a cost, not just inputs.
   Widget _costSummary() {
@@ -495,34 +538,46 @@ class const _PlannedResidenceNode({
         ' a month, principal and interest';
   }
 
+  static final _wholeDollars = NumberFormat.currency(
+    symbol: r'$',
+    decimalDigits: 0,
+  );
+
   static String _dollars(int dollars) => formatCentsWholeDollars(dollars * 100);
 
-  PlannedResidence _withMoveInYear(int year) => switch (residence) {
-    final PlannedRental rental => PlannedRental(
-      moveInYear: year,
-      monthlyRent: rental.monthlyRent,
-    ),
-    final PlannedHome home => _homeWith(home, moveInYear: year),
-  };
+  PlannedResidence _withMoveInYear(PlannedResidence current, int year) =>
+      switch (current) {
+        final PlannedRental rental => PlannedRental(
+          moveInYear: year,
+          monthlyRent: rental.monthlyRent,
+          lifestyle: rental.lifestyle,
+        ),
+        final PlannedHome home => _homeWith(home, moveInYear: year),
+      };
 
-  PlannedRental _rentalWith(PlannedRental rental, double monthlyRent) =>
-      PlannedRental(
-        moveInYear: rental.moveInYear,
-        monthlyRent: monthlyRent.round(),
-      );
+  PlannedResidence _rentalWith(PlannedResidence current, double monthlyRent) =>
+      current is PlannedRental
+      ? PlannedRental(
+          moveInYear: current.moveInYear,
+          monthlyRent: monthlyRent.round(),
+          lifestyle: current.lifestyle,
+        )
+      : current;
 
   /// A down payment never exceeds the price: lowering the price takes it
   /// along.
-  PlannedHome _homeWith(
-    PlannedHome home, {
+  PlannedResidence _homeWith(
+    PlannedResidence home, {
     int? moveInYear,
     double? price,
     double? downPayment,
     double? mortgageRatePercent,
   }) {
+    if (home is! PlannedHome) return home;
     final int newPrice = price?.round() ?? home.price;
     return PlannedHome(
       moveInYear: moveInYear ?? home.moveInYear,
+      lifestyle: home.lifestyle,
       price: newPrice,
       downPayment: math.min(downPayment?.round() ?? home.downPayment, newPrice),
       mortgageRatePercent: mortgageRatePercent ?? home.mortgageRatePercent,
@@ -594,63 +649,47 @@ class const _ResidenceSliderRow({
 
   /// How a value reads at a tick under the sweep line.
   required final String Function(double value) valueLabel,
-  required final String valueText,
+  final String Function(double value)? formatValue,
   required final double value,
-  required final double min,
-  required final double max,
-  required final double step,
+
+  /// Beside the stepper, for a slider that needs explaining.
+  final Widget? detailsButton,
+
+  /// Values the sweep line names, selectable by tapping their label.
+  final List<LabeledSweepValue> labeledValues = const [],
+  final ValueChanged<LabeledSweepValue>? onLabeledValueSelected,
   required final ValueChanged<double> onDragged,
   required final ValueChanged<double> onReleased,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => ELabeledControlRow.slider(
+    label: label,
+    valueControl: Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(label, style: EText.caption)),
-            Text(
-              valueText,
-              style: EText.caption.copyWith(
-                color: EColors.textPrimary,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-        SliderTheme(
-          data: SliderThemeData(
-            trackHeight: 2,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-            overlayShape: const RoundSliderOverlayShape(
-              overlayRadius: AssumptionSweepLine.trackInset,
-            ),
-            tickMarkShape: SliderTickMarkShape.noTickMark,
-          ),
-          child: SizedBox(
-            height: 18,
-            child: Slider(
-              value: value.clamp(min, max),
-              min: min,
-              max: max,
-              divisions: ((max - min) / step).round(),
-              onChanged: (dragged) => onDragged(_snapped(dragged)),
-              onChangeEnd: (released) => onReleased(_snapped(released)),
-            ),
-          ),
-        ),
-        AssumptionSweepLine(
+        ?detailsButton,
+        RetirementValueStepper(
+          label: label.toLowerCase(),
           range: range,
-          shownValue: value.clamp(min, max),
-          plannedRetirementAge: plannedRetirementAge,
-          valueLabel: valueLabel,
+          value: value,
+          formatValue: formatValue ?? valueLabel,
+          onAdjusted: onReleased,
         ),
       ],
-    );
-  }
-
-  /// Onto the step, with the float noise of fractional steps removed.
-  double _snapped(double dragged) =>
-      double.parse(((dragged / step).round() * step).toStringAsFixed(2));
+    ),
+    slider: RetirementSlider(
+      range: range,
+      value: value,
+      onDragged: onDragged,
+      onReleased: onReleased,
+    ),
+    below: AssumptionSweepLine(
+      range: range,
+      shownValue: value.clamp(range.min, range.max),
+      plannedRetirementAge: plannedRetirementAge,
+      valueLabel: valueLabel,
+      labeledValues: labeledValues,
+      onLabeledValueSelected: onLabeledValueSelected,
+    ),
+  );
 }

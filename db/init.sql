@@ -124,6 +124,14 @@ CREATE TABLE IF NOT EXISTS retirement_settings (
     settings_json TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS retirement_scenarios (
+    id TEXT PRIMARY KEY,
+    note TEXT NOT NULL,
+    fire_age INTEGER,
+    assumptions_json TEXT NOT NULL,
+    saved_on BIGINT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS account_balance_snapshots (
     id TEXT PRIMARY KEY,
     account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,

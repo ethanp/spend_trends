@@ -130,9 +130,4 @@ class const RetirementAssumptions({
     }
     return merged;
   }
-
-  /// Whether [other] differs from this only in the retirement age: what a
-  /// save of the other assumptions leaves once the age has caught up.
-  bool matchesApartFromRetirementAge(RetirementAssumptions other) =>
-      merged({'retirementAge': other.retirementAge}) == other;
 }

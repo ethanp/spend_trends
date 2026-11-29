@@ -2,11 +2,16 @@ import 'dart:math' as math;
 
 import 'package:spend_trends/domain/retirement/life_event.dart';
 
+import 'residence_lifestyle.dart';
+
 /// A place the retirement plans to live from [moveInYear], tried before it
 /// is a life event: renting, or buying a home on a 30-year fixed mortgage.
 /// A sequence of them replaces the residence you have today, one after the
 /// next, each moving out of the one before.
-sealed class const PlannedResidence({required final int moveInYear}) {
+sealed class const PlannedResidence({
+  required final int moveInYear,
+  final ResidenceLifestyle lifestyle = const ResidenceLifestyle(),
+}) {
   static const defaultMonthlyRent = 2500;
   static const defaultPrice = 600000;
   static const defaultDownPayment = 120000;
@@ -21,6 +26,7 @@ sealed class const PlannedResidence({required final int moveInYear}) {
     'rental' => PlannedRental(
       moveInYear: json['moveInYear'] as int,
       monthlyRent: json['monthlyRent'] as int? ?? defaultMonthlyRent,
+      lifestyle: ResidenceLifestyle.fromJson(json),
     ),
     _ => PlannedHome(
       moveInYear: json['moveInYear'] as int,
@@ -29,10 +35,28 @@ sealed class const PlannedResidence({required final int moveInYear}) {
       mortgageRatePercent:
           (json['mortgageRatePercent'] as num?)?.toDouble() ??
           defaultMortgageRatePercent,
+      lifestyle: ResidenceLifestyle.fromJson(json),
     ),
   };
 
   Map<String, Object?> toJson();
+
+  static String lifeEventId(int position) => 'planned-residence-$position';
+
+  PlannedResidence withLifestyle(ResidenceLifestyle adjusted) => switch (this) {
+    final PlannedRental rental => PlannedRental(
+      moveInYear: moveInYear,
+      monthlyRent: rental.monthlyRent,
+      lifestyle: adjusted,
+    ),
+    final PlannedHome home => PlannedHome(
+      moveInYear: moveInYear,
+      price: home.price,
+      downPayment: home.downPayment,
+      mortgageRatePercent: home.mortgageRatePercent,
+      lifestyle: adjusted,
+    ),
+  };
 
   /// The life event the retirement plan runs on. A home is carried like
   /// [currentHome] (its tax and upkeep rates, HOA, escrow; insurance scaled
@@ -46,6 +70,7 @@ sealed class const PlannedResidence({required final int moveInYear}) {
 
 class const PlannedRental({
   required super.moveInYear,
+  super.lifestyle,
   required final int monthlyRent,
 }) extends PlannedResidence {
   @override
@@ -53,6 +78,7 @@ class const PlannedRental({
     'kind': 'rental',
     'moveInYear': moveInYear,
     'monthlyRent': monthlyRent,
+    ...lifestyle.toJson(),
   };
 
   @override
@@ -60,7 +86,7 @@ class const PlannedRental({
     required int position,
     required HomeOwnership? currentHome,
   }) => Rental(
-    id: 'planned-residence-$position',
+    id: PlannedResidence.lifeEventId(position),
     title: 'Planned rental',
     startedOn: DateTime(moveInYear),
     monthlyRent: monthlyRent,
@@ -69,6 +95,7 @@ class const PlannedRental({
 
 class const PlannedHome({
   required super.moveInYear,
+  super.lifestyle,
   required final int price,
   required final int downPayment,
   required final double mortgageRatePercent,
@@ -80,6 +107,7 @@ class const PlannedHome({
     'price': price,
     'downPayment': downPayment,
     'mortgageRatePercent': mortgageRatePercent,
+    ...lifestyle.toJson(),
   };
 
   @override
@@ -89,7 +117,7 @@ class const PlannedHome({
   }) {
     final int cashDown = math.min(downPayment, price);
     return HomeOwnership(
-      id: 'planned-residence-$position',
+      id: PlannedResidence.lifeEventId(position),
       title: 'Planned home',
       startedOn: DateTime(moveInYear),
       price: price,
