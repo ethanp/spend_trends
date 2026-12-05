@@ -1,4 +1,5 @@
 import 'package:ethan_ui/ethan_ui.dart';
+import 'package:ethan_ui/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,62 +22,56 @@ import 'package:finances/ui/retirement/residence_sequencer.dart';
 /// `flutter test --update-goldens test/ui/retirement/residence_sequencer_screenshot_test.dart`
 class const _ScreenWidth({
   required final String name,
-  required final double width,
-  required final TargetPlatform platform,
-
-  /// The phone's own text size setting, which [Text] applies on top.
-  final double systemTextScale = 1.0,
-  final double devicePixelRatio = 1.0,
+  required final EScreenFixture fixture,
 });
 
-const _screenWidths = [
-  _ScreenWidth(
+final _screenWidths = [
+  const _ScreenWidth(
     name: 'iphone_14_pro_max',
-    width: 430,
-    platform: TargetPlatform.iOS,
-    systemTextScale: 1.235,
-    devicePixelRatio: 3.0,
+    fixture: EScreenFixture.ethansIphone,
   ),
   _ScreenWidth(
     name: 'macos_quarter_monitor',
-    width: 960,
-    platform: TargetPlatform.macOS,
+    fixture: EScreenFixture.macWindow(width: 960, height: _macWindowHeight),
   ),
   // The app's own font runs wider than the test font; extra text size
   // stands in for it, so a fixed-width field that clips live clips here.
   _ScreenWidth(
     name: 'macos_wide_text',
-    width: 960,
-    platform: TargetPlatform.macOS,
-    systemTextScale: 1.4,
+    fixture: EScreenFixture.macWindow(
+      width: 960,
+      height: _macWindowHeight,
+      textScale: 1.4,
+    ),
   ),
 ];
 
+const _macWindowHeight = 1700.0;
+
 void main() {
-  const fixtureHeight = 1700.0;
   setUpAll(ETheme.loadFontsForWidgetTests);
 
   for (final screenWidth in _screenWidths) {
     testWidgets('residence sequencer at ${screenWidth.name}', (tester) async {
-      debugDefaultTargetPlatformOverride = screenWidth.platform;
-      addTearDown(tester.view.reset);
-      tester.view.devicePixelRatio = screenWidth.devicePixelRatio;
-      tester.view.physicalSize =
-          Size(screenWidth.width, fixtureHeight) * screenWidth.devicePixelRatio;
-      tester.platformDispatcher.textScaleFactorTestValue =
-          screenWidth.systemTextScale;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      screenWidth.fixture.apply(tester);
       try {
         await tester.pumpWidget(_sequencerScreen());
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(tester.getBottomLeft(find.byType(ResidenceSequencer)).dy, lessThanOrEqualTo(fixtureHeight - ELayout.spaceLg));
+        // The phone's window scrolls; the Mac window is tall enough to show
+        // the whole sequencer.
+        if (screenWidth.fixture.platform == TargetPlatform.macOS) {
+          expect(
+            tester.getBottomLeft(find.byType(ResidenceSequencer)).dy,
+            lessThanOrEqualTo(
+              screenWidth.fixture.logicalSize.height - ELayout.spaceLg,
+            ),
+          );
+        }
 
-        await expectLater(
-          find.byKey(_goldenKey),
-          matchesGoldenFile(
-            'goldens/residence_sequencer_${screenWidth.name}.png',
-          ),
+        await tester.expectScrolledPagesMatchGoldens(
+          boundary: find.byKey(_goldenKey),
+          goldenPathPrefix: 'goldens/residence_sequencer_${screenWidth.name}',
         );
       } finally {
         debugDefaultTargetPlatformOverride = null;
@@ -154,14 +149,18 @@ Retirement _fixtureRetirement() {
         PlannedRental(
           moveInYear: 2029,
           monthlyRent: 2500,
-          lifestyle: ResidenceLifestyle.fromPreset(ResidenceLifestylePreset.vietnam),
+          lifestyle: ResidenceLifestyle.fromPreset(
+            ResidenceLifestylePreset.vietnam,
+          ),
         ),
         PlannedHome(
           moveInYear: 2032,
           price: 900000,
           downPayment: 180000,
           mortgageRatePercent: 6.5,
-          lifestyle: ResidenceLifestyle.fromPreset(ResidenceLifestylePreset.singapore),
+          lifestyle: ResidenceLifestyle.fromPreset(
+            ResidenceLifestylePreset.singapore,
+          ),
         ),
       ],
     ),

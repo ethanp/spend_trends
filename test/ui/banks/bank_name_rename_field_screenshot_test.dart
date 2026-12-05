@@ -1,11 +1,10 @@
 import 'package:ethan_ui/ethan_ui.dart';
+import 'package:ethan_ui/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finances/ui/banks/bank_name_rename_field.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
-
-const _iphoneStripSize = Size(390, 120);
 
 void main() {
   setUpAll(() async {
@@ -13,9 +12,7 @@ void main() {
   });
 
   testWidgets('renaming a long bank name on iPhone', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.binding.setSurfaceSize(_iphoneStripSize);
+    EScreenFixture.ethansIphone.apply(tester);
     try {
       await tester.pumpWidget(
         MaterialApp(

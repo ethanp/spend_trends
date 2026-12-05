@@ -1,4 +1,5 @@
 import 'package:ethan_ui/ethan_ui.dart';
+import 'package:ethan_ui/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,26 +24,17 @@ import 'package:finances/ui/retirement/retirement_providers.dart';
 /// `flutter test --update-goldens test/ui/retirement/retirement_assumptions_card_screenshot_test.dart`
 class const _Screen({
   required final String name,
-  required final Size size,
-  required final TargetPlatform platform,
-  final double devicePixelRatio = 1.0,
-
-  /// The phone's own text size setting, which [Text] applies on top.
-  final double systemTextScale = 1.0,
+  required final EScreenFixture fixture,
 });
 
-const _screens = [
-  _Screen(
+final _screens = [
+  const _Screen(
     name: 'iphone_14_pro_max',
-    size: Size(430, 4200),
-    platform: TargetPlatform.iOS,
-    devicePixelRatio: 3.0,
-    systemTextScale: 1.235,
+    fixture: EScreenFixture.ethansIphone,
   ),
   _Screen(
     name: 'macos_quarter_monitor',
-    size: Size(960, 3275),
-    platform: TargetPlatform.macOS,
+    fixture: EScreenFixture.macWindow(width: 960, height: 3275),
   ),
 ];
 
@@ -58,22 +50,22 @@ void main() {
 
   for (final screen in _screens) {
     testWidgets('assumptions card at ${screen.name}', (tester) async {
-      debugDefaultTargetPlatformOverride = screen.platform;
-      addTearDown(tester.view.reset);
-      tester.view.devicePixelRatio = screen.devicePixelRatio;
-      tester.view.physicalSize = screen.size * screen.devicePixelRatio;
-      tester.platformDispatcher.textScaleFactorTestValue =
-          screen.systemTextScale;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      screen.fixture.apply(tester);
       try {
         final Retirement retirement = _fixtureRetirement();
         await tester.pumpWidget(_cardScreen(retirement));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(
-          tester.getBottomLeft(find.byType(RetirementAssumptionsCard)).dy,
-          lessThanOrEqualTo(screen.size.height - ELayout.spaceLg),
-        );
+        // The phone's window scrolls; the Mac window is tall enough to show
+        // the whole card.
+        if (screen.fixture.platform == TargetPlatform.macOS) {
+          expect(
+            tester.getBottomLeft(find.byType(RetirementAssumptionsCard)).dy,
+            lessThanOrEqualTo(
+              screen.fixture.logicalSize.height - ELayout.spaceLg,
+            ),
+          );
+        }
         final Finder inflationPlot = find.descendant(
           of: find.byWidgetPredicate(
             (widget) =>
@@ -96,11 +88,10 @@ void main() {
           tester.getTopRight(inflationPlot).dx,
         );
 
-        await expectLater(
-          find.byKey(_goldenKey),
-          matchesGoldenFile(
-            'goldens/retirement_assumptions_card_${screen.name}.png',
-          ),
+        await tester.expectScrolledPagesMatchGoldens(
+          boundary: find.byKey(_goldenKey),
+          goldenPathPrefix:
+              'goldens/retirement_assumptions_card_${screen.name}',
         );
       } finally {
         debugDefaultTargetPlatformOverride = null;

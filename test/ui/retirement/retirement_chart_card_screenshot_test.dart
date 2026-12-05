@@ -1,4 +1,5 @@
 import 'package:ethan_ui/ethan_ui.dart';
+import 'package:ethan_ui/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,24 +21,17 @@ import 'package:finances/ui/retirement/retirement_chart_card.dart';
 /// `flutter test --update-goldens test/ui/retirement/retirement_chart_card_screenshot_test.dart`
 class const _Screen({
   required final String name,
-  required final Size size,
-  required final TargetPlatform platform,
-  final double devicePixelRatio = 1.0,
-  final double systemTextScale = 1.0,
+  required final EScreenFixture fixture,
 });
 
-const _screens = [
-  _Screen(
+final _screens = [
+  const _Screen(
     name: 'iphone_14_pro_max',
-    size: Size(430, 760),
-    platform: TargetPlatform.iOS,
-    devicePixelRatio: 3.0,
-    systemTextScale: 1.235,
+    fixture: EScreenFixture.ethansIphone,
   ),
   _Screen(
     name: 'macos_quarter_monitor',
-    size: Size(960, 640),
-    platform: TargetPlatform.macOS,
+    fixture: EScreenFixture.macWindow(width: 960, height: 640),
   ),
 ];
 
@@ -48,13 +42,7 @@ void main() {
 
   for (final screen in _screens) {
     testWidgets('retirement chart at ${screen.name}', (tester) async {
-      debugDefaultTargetPlatformOverride = screen.platform;
-      addTearDown(tester.view.reset);
-      tester.view.devicePixelRatio = screen.devicePixelRatio;
-      tester.view.physicalSize = screen.size * screen.devicePixelRatio;
-      tester.platformDispatcher.textScaleFactorTestValue =
-          screen.systemTextScale;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      screen.fixture.apply(tester);
       try {
         await tester.pumpWidget(_chartScreen(_fixtureRetirement()));
         await tester.pumpAndSettle();
@@ -71,12 +59,7 @@ void main() {
   }
 
   testWidgets('retirement chart when no retirement age lasts', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    addTearDown(tester.view.reset);
-    tester.view.devicePixelRatio = 3.0;
-    tester.view.physicalSize = const Size(430, 760) * 3.0;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.235;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    EScreenFixture.ethansIphone.apply(tester);
     try {
       final Retirement broke = _brokeFixture();
       expect(broke.canRetire, isFalse);

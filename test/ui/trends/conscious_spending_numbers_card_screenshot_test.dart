@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ethan_ui/ethan_ui.dart';
+import 'package:ethan_ui/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,38 +17,29 @@ import 'package:finances/ui/trends/conscious_spending_numbers_card.dart';
 /// `flutter test --update-goldens test/ui/trends/conscious_spending_numbers_card_screenshot_test.dart`
 class const _ScreenWidth({
   required final String name,
-  required final double width,
-  required final TargetPlatform platform,
+  required final EScreenFixture fixture,
   required final int expectedColumns,
-
-  /// The phone's own text size setting, which [Text] applies on top.
-  final double systemTextScale = 1.0,
 });
 
-const _screenWidths = [
-  _ScreenWidth(
+final _screenWidths = [
+  const _ScreenWidth(
     name: 'iphone_14_pro_max',
-    width: 430,
-    platform: TargetPlatform.iOS,
+    fixture: EScreenFixture.ethansIphone,
     expectedColumns: 1,
-    systemTextScale: 1.235,
   ),
   _ScreenWidth(
     name: 'macos_quarter_monitor',
-    width: 960,
-    platform: TargetPlatform.macOS,
+    fixture: EScreenFixture.macWindow(width: 960, height: 1500),
     expectedColumns: 2,
   ),
   _ScreenWidth(
     name: 'macos_half_monitor',
-    width: 1920,
-    platform: TargetPlatform.macOS,
+    fixture: EScreenFixture.macWindow(width: 1920, height: 1500),
     expectedColumns: 3,
   ),
   _ScreenWidth(
     name: 'macos_full_monitor',
-    width: 3840,
-    platform: TargetPlatform.macOS,
+    fixture: EScreenFixture.macWindow(width: 3840, height: 1500),
     expectedColumns: 6,
   ),
 ];
@@ -57,12 +49,7 @@ void main() {
 
   for (final screenWidth in _screenWidths) {
     testWidgets('three numbers card at ${screenWidth.name}', (tester) async {
-      debugDefaultTargetPlatformOverride = screenWidth.platform;
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.binding.setSurfaceSize(Size(screenWidth.width, 1500));
-      tester.platformDispatcher.textScaleFactorTestValue =
-          screenWidth.systemTextScale;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      screenWidth.fixture.apply(tester);
       try {
         await tester.pumpWidget(_cardScreen(_fixtureNumbers()));
         await tester.pumpAndSettle();
