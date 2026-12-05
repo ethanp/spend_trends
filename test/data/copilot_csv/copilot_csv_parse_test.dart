@@ -1,7 +1,7 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/data/copilot_csv/copilot_csv_parse.dart';
-import 'package:spend_trends/use_cases/csv_import/in_progress_copilot_csv_import.dart';
-import 'package:spend_trends/domain/transactions/merchant_normalize.dart';
+import 'package:finances/data/copilot_csv/copilot_csv_parse.dart';
+import 'package:finances/use_cases/csv_import/in_progress_copilot_csv_import.dart';
+import 'package:finances/domain/transactions/merchant_normalize.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

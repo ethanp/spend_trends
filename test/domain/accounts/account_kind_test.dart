@@ -1,5 +1,5 @@
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

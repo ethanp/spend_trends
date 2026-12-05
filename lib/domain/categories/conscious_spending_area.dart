@@ -1,5 +1,5 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
+import 'package:finances/domain/retirement/retirement.dart';
 
 /// Ramit Sethi's conscious-spending buckets (share of pay: take-home plus
 /// payroll contributions, as Ramit adds 401(k) back), minus savings goals:

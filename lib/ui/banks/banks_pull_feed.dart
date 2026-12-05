@@ -3,15 +3,15 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/banks/banks_pull_bank_bars.dart';
-import 'package:spend_trends/ui/banks/simplefin_auth_required_card.dart';
-import 'package:spend_trends/ui/banks/banks_pull_live_session.dart';
-import 'package:spend_trends/ui/banks/banks_pull_transaction_list.dart';
-import 'package:spend_trends/ui/banks/pull_import_window.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
-import 'package:spend_trends/data/repositories/simplefin_pull_history.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/banks/banks_pull_bank_bars.dart';
+import 'package:finances/ui/banks/simplefin_auth_required_card.dart';
+import 'package:finances/ui/banks/banks_pull_live_session.dart';
+import 'package:finances/ui/banks/banks_pull_transaction_list.dart';
+import 'package:finances/ui/banks/pull_import_window.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/data/repositories/simplefin_pull_history.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
 
 /// In-screen pull history on Banks: date navigation and transaction review.
 class const BanksPullFeed({

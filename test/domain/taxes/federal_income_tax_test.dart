@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/taxes/federal_income_tax.dart';
-import 'package:spend_trends/domain/taxes/filing_status.dart';
-import 'package:spend_trends/domain/taxes/retirement_account_rules.dart';
+import 'package:finances/domain/taxes/federal_income_tax.dart';
+import 'package:finances/domain/taxes/filing_status.dart';
+import 'package:finances/domain/taxes/retirement_account_rules.dart';
 
 void main() {
   const single = FederalIncomeTax(filingStatus: FilingStatus.single);

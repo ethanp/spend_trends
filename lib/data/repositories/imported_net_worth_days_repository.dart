@@ -2,8 +2,8 @@ import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:powersync/powersync.dart';
-import 'package:spend_trends/domain/accounts/imported_net_worth_day.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
+import 'package:finances/domain/accounts/imported_net_worth_day.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
 
 /// Net worth days imported from Empower; loaded on the server, read-only here.
 class ImportedNetWorthDaysRepository(final PowerSyncDatabase _powerSync) {

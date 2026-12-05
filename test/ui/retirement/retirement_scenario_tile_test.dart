@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/domain/retirement/retirement_scenario.dart';
-import 'package:spend_trends/ui/retirement/retirement_scenario_tile.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_scenario.dart';
+import 'package:finances/ui/retirement/retirement_scenario_tile.dart';
 
 void main() {
   final scenario = RetirementScenario(

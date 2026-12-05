@@ -9,7 +9,7 @@ abstract final class RetirementMarketBenchmarks() {
         'A real return measures how much more you can buy after prices change. A '
             'nominal return is the change you see on your account statement. If a portfolio '
             'gains 8% in a year when prices rise 3.4%, its purchasing power grows about '
-            '4.45%. The calculation divides 1.08 by 1.034 and subtracts one. Spend Trends '
+            '4.45%. The calculation divides 1.08 by 1.034 and subtracts one. Finances '
             'takes the real return directly, so inflation has already been accounted for in '
             'this input.',
         'The planner uses 6% as a stock-heavy scenario. At a steady 6% real return, '
@@ -17,7 +17,7 @@ abstract final class RetirementMarketBenchmarks() {
             'before contributions, withdrawals, fees, and taxes. Compounding is what makes '
             'the increase much larger than 20 times the first year’s gain. Each year’s '
             'growth builds on the gains from earlier years.',
-        'Spend Trends applies the same real rate each year in the projection. Actual '
+        'Finances applies the same real rate each year in the projection. Actual '
             'portfolios have years of gains and losses, and their mix of stocks and bonds '
             'affects how they behave. Investor.gov explains how asset allocation changes '
             'the risk you take to pursue a return. Compare the default with the low-return '
@@ -31,7 +31,7 @@ abstract final class RetirementMarketBenchmarks() {
       headline: 'A portfolio can grow and still leave little room to spend',
       paragraphs: [
         'The 2% real return case tests a long stretch when investments grow only '
-            'modestly after inflation. Spend Trends chose the rate to show the impact of '
+            'modestly after inflation. Finances chose the rate to show the impact of '
             'slow compounding. With \$100,000 invested and no contributions, withdrawals, '
             'fees, or taxes, 20 years at 2% real brings the balance to about \$149,000 in '
             'today’s dollars. The same starting balance grows to about \$321,000 at the 6% '
@@ -55,7 +55,7 @@ abstract final class RetirementMarketBenchmarks() {
       headline: 'How much does the plan gain from a strong market?',
       paragraphs: [
         'The 9% case assumes unusually strong growth after inflation. It is an '
-            'optimistic endpoint chosen by Spend Trends. With inflation at 3.4%, a 9% real '
+            'optimistic endpoint chosen by Finances. With inflation at 3.4%, a 9% real '
             'return would require about 12.7% nominal growth for the year. The distinction '
             'matters when you compare this slider with historical market figures, which may '
             'be quoted in nominal dollars.',
@@ -79,7 +79,7 @@ abstract final class RetirementMarketBenchmarks() {
       summary: 'Allows for price growth above the Fed’s goal.',
       headline: 'Why the projection speaks in today’s dollars',
       paragraphs: [
-        'The 3.4% default is Spend Trends’ assumption for how quickly prices rise. It '
+        'The 3.4% default is Finances’ assumption for how quickly prices rise. It '
             'gives the plan a baseline above the Federal Reserve’s 2% longer-run goal. At '
             '3.4% a year, a basket of goods that costs \$100 today would cost about \$195 '
             'in 20 years. You would need the larger dollar amount to buy the same basket.',
@@ -101,7 +101,7 @@ abstract final class RetirementMarketBenchmarks() {
       headline: 'High inflation can help with old debt and raise taxable gains',
       paragraphs: [
         'The 6% case asks what happens if rapid inflation persists. A \$100 basket '
-            'would cost roughly \$321 after 20 years at that rate. Spend Trends keeps '
+            'would cost roughly \$321 after 20 years at that rate. Finances keeps '
             'ordinary budget amounts in today’s dollars, so it measures future income and '
             'costs against the same purchasing power. The real return slider continues to '
             'control growth after inflation.',
@@ -123,7 +123,7 @@ abstract final class RetirementMarketBenchmarks() {
       summary: 'Uses the Fed’s long-run inflation goal.',
       headline: 'What steady 2% inflation means over a retirement',
       paragraphs: [
-        'Spend Trends uses the Federal Reserve’s 2% longer-run inflation goal as its '
+        'Finances uses the Federal Reserve’s 2% longer-run inflation goal as its '
             'low-inflation benchmark. The Fed measures the goal using the personal '
             'consumption expenditures price index. Two percent a year still adds up. A '
             'basket that costs \$100 today would cost about \$149 in 20 years if that rate '

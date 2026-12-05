@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:spend_trends/domain/retirement/life_event.dart';
+import 'package:finances/domain/retirement/life_event.dart';
 
 /// The home held through one retirement run: its value (today's dollars),
 /// the loan's nominal balance and fixed payment, and moving between homes.

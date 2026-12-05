@@ -1,6 +1,6 @@
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';

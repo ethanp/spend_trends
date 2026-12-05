@@ -1,7 +1,7 @@
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/data/empower/empower_recorded_rows.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/data/empower/empower_recorded_rows.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 void main() {
   final payday = CalendarDay.of(2026, 7, 10);

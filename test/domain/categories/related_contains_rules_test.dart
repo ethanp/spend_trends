@@ -1,5 +1,5 @@
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/overlapping_merchant_contains_rules.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/overlapping_merchant_contains_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -17,15 +17,15 @@ uploaded through PostgREST.
 | Compose service | `spend-trends-bank-pull` in `infra/docker-compose.yml`, `jobs` profile |
 | Local SQLite | Docker volume `spend_trends_bank_pull_data` |
 | Schedule | `systemd/spend-trends-bank-pull.timer` (user unit, `Persistent=true`) |
-| Secrets | `spend_trends/.env` (`SIMPLEFIN_ACCESS_URL`, `POWERSYNC_JWT_SECRET`) and `ethan_sync/home_server.env`, mounted read-only at run time |
+| Secrets | `finances/.env` (`SIMPLEFIN_ACCESS_URL`, `POWERSYNC_JWT_SECRET`) and `ethan_sync/home_server.env`, mounted read-only at run time |
 
 ## Deploy
 
 After `infra/deploy.sh`, from the workspace:
 
 ```bash
-Flutter/spend_trends/scheduled_bank_pull/deploy.sh        # ship code, env, timer
-Flutter/spend_trends/scheduled_bank_pull/deploy.sh --run  # and pull now
+Flutter/finances/scheduled_bank_pull/deploy.sh        # ship code, env, timer
+Flutter/finances/scheduled_bank_pull/deploy.sh --run  # and pull now
 ```
 
 Re-run it after changing the pull code; the next run rebuilds the image.

@@ -1,4 +1,4 @@
-name: spend_trends
+name: finances
 description: Personal spend trends with SimpleFIN bank sync
 publish_to: "none"
 version: 1.0.0+1

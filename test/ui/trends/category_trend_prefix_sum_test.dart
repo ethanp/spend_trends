@@ -1,8 +1,8 @@
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/trends/annual_pace_smoother.dart';
-import 'package:spend_trends/ui/trends/build_trends_charts.dart';
-import 'package:spend_trends/domain/trends/hann_annual_pace_kernel.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/trends/annual_pace_smoother.dart';
+import 'package:finances/ui/trends/build_trends_charts.dart';
+import 'package:finances/domain/trends/hann_annual_pace_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

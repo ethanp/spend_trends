@@ -9,16 +9,16 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
 
-import 'package:spend_trends/agent_api/agent_api_audit_routes.dart';
-import 'package:spend_trends/agent_api/agent_api_empower_routes.dart';
-import 'package:spend_trends/agent_api/agent_api_empower_tax_basis_routes.dart';
-import 'package:spend_trends/agent_api/agent_api_life_plan_routes.dart';
-import 'package:spend_trends/agent_api/agent_api_bank_routes.dart';
-import 'package:spend_trends/agent_api/agent_api_import_routes.dart';
-import 'package:spend_trends/agent_api/agent_api_json.dart';
-import 'package:spend_trends/agent_api/agent_api_retirement_routes.dart';
-import 'package:spend_trends/agent_api/agent_api_read_routes.dart';
-import 'package:spend_trends/agent_api/agent_api_write_routes.dart';
+import 'package:finances/agent_api/agent_api_audit_routes.dart';
+import 'package:finances/agent_api/agent_api_empower_routes.dart';
+import 'package:finances/agent_api/agent_api_empower_tax_basis_routes.dart';
+import 'package:finances/agent_api/agent_api_life_plan_routes.dart';
+import 'package:finances/agent_api/agent_api_bank_routes.dart';
+import 'package:finances/agent_api/agent_api_import_routes.dart';
+import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:finances/agent_api/agent_api_retirement_routes.dart';
+import 'package:finances/agent_api/agent_api_read_routes.dart';
+import 'package:finances/agent_api/agent_api_write_routes.dart';
 
 const _logger = ELogger('AgentApi');
 

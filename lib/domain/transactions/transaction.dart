@@ -1,5 +1,5 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account.dart';
 
 class BankTransaction({
   required final String id,

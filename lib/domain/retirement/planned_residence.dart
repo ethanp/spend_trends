@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:spend_trends/domain/retirement/life_event.dart';
+import 'package:finances/domain/retirement/life_event.dart';
 
 import 'residence_lifestyle.dart';
 

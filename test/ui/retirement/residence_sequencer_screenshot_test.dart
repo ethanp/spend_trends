@@ -3,17 +3,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
-import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/domain/retirement/life_plan.dart';
-import 'package:spend_trends/domain/retirement/planned_residence.dart';
-import 'package:spend_trends/domain/retirement/residence_lifestyle.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/ui/retirement/retirement_providers.dart';
-import 'package:spend_trends/ui/retirement/residence_sequencer.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/domain/retirement/assumption_sweep.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/domain/retirement/life_plan.dart';
+import 'package:finances/domain/retirement/planned_residence.dart';
+import 'package:finances/domain/retirement/residence_lifestyle.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_starting_point.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/ui/retirement/retirement_providers.dart';
+import 'package:finances/ui/retirement/residence_sequencer.dart';
 
 /// The sequencer at an iPhone 14 Pro Max and at a quarter of a 3840 pt
 /// monitor (also with wider text), with a rental then a home so every field shows. Goldens double

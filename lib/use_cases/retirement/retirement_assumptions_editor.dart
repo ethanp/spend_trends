@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/data/repositories/retirement_settings_repository.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/data/repositories/retirement_settings_repository.dart';
 
 /// Saves assumption changes (JSON-shaped keys, see
 /// [RetirementAssumptions.merged]) to the synced row, which

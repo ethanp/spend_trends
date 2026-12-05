@@ -1,20 +1,20 @@
 import 'dart:math' as math;
 
-import 'package:spend_trends/ui/theme/owned_asset_kind_color.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart'
+import 'package:finances/ui/theme/owned_asset_kind_color.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/accounts/account_kind.dart'
     show AccountKind;
-import 'package:spend_trends/domain/accounts/imported_net_worth_day.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/domain/trends/category_trend_point.dart';
-import 'package:spend_trends/ui/trends/category_trend_series.dart';
-import 'package:spend_trends/domain/trends/centered_moving_average.dart';
-import 'package:spend_trends/domain/trends/net_worth_component_history.dart';
-import 'package:spend_trends/ui/trends/trend_chart_catalog.dart';
-import 'package:spend_trends/ui/theme/account_kind_color.dart';
+import 'package:finances/domain/accounts/imported_net_worth_day.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/domain/trends/category_trend_point.dart';
+import 'package:finances/ui/trends/category_trend_series.dart';
+import 'package:finances/domain/trends/centered_moving_average.dart';
+import 'package:finances/domain/trends/net_worth_component_history.dart';
+import 'package:finances/ui/trends/trend_chart_catalog.dart';
+import 'package:finances/ui/theme/account_kind_color.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 

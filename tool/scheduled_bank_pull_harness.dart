@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/scheduled/scheduled_bank_pull.dart';
+import 'package:finances/scheduled/scheduled_bank_pull.dart';
 
 /// Scheduled bank pull on the home server: Flutter test binding without a
 /// window, like the workbench daemon. Not under test/ so `flutter test` does

@@ -1,7 +1,7 @@
-import 'package:spend_trends/use_cases/csv_import/remove_copilot_duplicates.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/copilot_csv/copilot_import_types.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
+import 'package:finances/use_cases/csv_import/remove_copilot_duplicates.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/copilot_csv/copilot_import_types.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 const _logger = ELogger('InProgressCopilotCsvImport');

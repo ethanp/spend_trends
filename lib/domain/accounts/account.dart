@@ -1,9 +1,9 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
-import 'package:spend_trends/domain/accounts/tax_basis.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/domain/accounts/tax_basis.dart';
 
-export 'package:spend_trends/domain/accounts/tax_basis.dart';
+export 'package:finances/domain/accounts/tax_basis.dart';
 
 class const Account({
   required final String id,

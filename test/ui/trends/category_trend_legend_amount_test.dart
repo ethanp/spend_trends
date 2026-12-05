@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/trends/trend_spend_rate.dart';
-import 'package:spend_trends/domain/trends/category_trend_point.dart';
-import 'package:spend_trends/ui/trends/category_trend_series.dart';
-import 'package:spend_trends/ui/trends/category_trend_series_legend.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/trends/trend_spend_rate.dart';
+import 'package:finances/domain/trends/category_trend_point.dart';
+import 'package:finances/ui/trends/category_trend_series.dart';
+import 'package:finances/ui/trends/category_trend_series_legend.dart';
 
 void main() {
   final checking = CategoryTrendSeries(

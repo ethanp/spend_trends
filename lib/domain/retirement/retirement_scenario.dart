@@ -1,5 +1,5 @@
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
 
 /// A labelled snapshot of the retirement assumptions, with the FIRE age they
 /// gave when it was saved (null when no age lasted).

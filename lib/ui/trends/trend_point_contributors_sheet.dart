@@ -2,12 +2,12 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/trends/trend_spend_rate.dart';
-import 'package:spend_trends/ui/activity/recategorize_sheet.dart';
-import 'package:spend_trends/ui/trends/trend_point_contributors.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
-import 'package:spend_trends/ui/widgets/app_sheet_panel.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/trends/trend_spend_rate.dart';
+import 'package:finances/ui/activity/recategorize_sheet.dart';
+import 'package:finances/ui/trends/trend_point_contributors.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 import 'contributors/contributor_table.dart';
 import 'trends_providers.dart';

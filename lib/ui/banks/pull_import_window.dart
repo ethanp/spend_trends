@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
 
 /// Time window for transactions first imported during one SimpleFIN pull.
 class const PullImportWindow({

@@ -2,20 +2,20 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/domain/trends/trend_spend_rate.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/ui/trends/category_trend_chart.dart';
-import 'package:spend_trends/ui/trends/category_trend_series.dart';
-import 'package:spend_trends/ui/trends/net_worth_trend.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/domain/trends/trend_spend_rate.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/ui/trends/category_trend_chart.dart';
+import 'package:finances/ui/trends/category_trend_series.dart';
+import 'package:finances/ui/trends/net_worth_trend.dart';
 
 import 'bank_account_options.dart';
 
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/account_balance_snapshots_repository.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/account_balance_snapshots_repository.dart';
 
 import 'manual_account_balances.dart';
 

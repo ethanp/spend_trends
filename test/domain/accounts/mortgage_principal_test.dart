@@ -1,12 +1,12 @@
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/domain/accounts/mortgage_principal.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/domain/accounts/mortgage_principal.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 void main() {
   Account loan(String id) => Account(

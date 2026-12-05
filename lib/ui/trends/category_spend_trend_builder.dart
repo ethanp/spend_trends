@@ -1,12 +1,12 @@
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/trends/category_trend_series.dart';
-import 'package:spend_trends/ui/trends/annual_pace_smoother.dart';
-import 'package:spend_trends/ui/trends/trend_chart_catalog.dart';
-import 'package:spend_trends/ui/theme/category_color.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/trends/category_trend_series.dart';
+import 'package:finances/ui/trends/annual_pace_smoother.dart';
+import 'package:finances/ui/trends/trend_chart_catalog.dart';
+import 'package:finances/ui/theme/category_color.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 

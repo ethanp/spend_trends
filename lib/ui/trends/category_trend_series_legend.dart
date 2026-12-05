@@ -1,12 +1,12 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/trends/trend_spend_rate.dart';
-import 'package:spend_trends/ui/trends/category_trend_series.dart';
-import 'package:spend_trends/ui/trends/net_worth_legend_table.dart';
-import 'package:spend_trends/ui/trends/trend_legend_swatch.dart';
-import 'package:spend_trends/ui/trends/trend_spend_rate_toggle.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/trends/trend_spend_rate.dart';
+import 'package:finances/ui/trends/category_trend_series.dart';
+import 'package:finances/ui/trends/net_worth_legend_table.dart';
+import 'package:finances/ui/trends/trend_legend_swatch.dart';
+import 'package:finances/ui/trends/trend_spend_rate_toggle.dart';
 
 /// Legend under a trends chart: meta chips, plus ranked chips or net worth table.
 /// Pace legends lead with the yr/mo/day toggle their amounts are shown in.

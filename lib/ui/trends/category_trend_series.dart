@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/trends/category_trend_point.dart';
-import 'package:spend_trends/ui/trends/trend_chart_catalog.dart';
+import 'package:finances/domain/trends/category_trend_point.dart';
+import 'package:finances/ui/trends/trend_chart_catalog.dart';
 
 class const CategoryTrendSeries({
   /// Category id, or `'__all__'` for total spend.

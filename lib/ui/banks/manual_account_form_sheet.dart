@@ -2,14 +2,14 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/use_cases/accounts/manual_accounts.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/ui/widgets/app_date_field.dart';
-import 'package:spend_trends/ui/widgets/app_date_picker.dart';
-import 'package:spend_trends/ui/widgets/app_primary_button.dart';
-import 'package:spend_trends/ui/widgets/app_sheet_panel.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/use_cases/accounts/manual_accounts.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/ui/widgets/app_date_field.dart';
+import 'package:finances/ui/widgets/app_date_picker.dart';
+import 'package:finances/ui/widgets/app_primary_button.dart';
+import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 /// Adds a manual account, or records a new balance on [account].
 class const ManualAccountFormSheet({final Account? account})

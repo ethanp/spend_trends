@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/ui/trends/category_trend_series.dart';
+import 'package:finances/ui/trends/category_trend_series.dart';
 
 class const TrendsChartBundle({
   required final List<CategoryTrendSeries> categorySpend,

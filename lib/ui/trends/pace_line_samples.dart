@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import 'package:ethan_utils/ethan_utils.dart';
 
-import 'package:spend_trends/ui/trends/category_trend_plot.dart';
-import 'package:spend_trends/domain/trends/category_trend_point.dart';
-import 'package:spend_trends/ui/trends/category_trend_series.dart';
+import 'package:finances/ui/trends/category_trend_plot.dart';
+import 'package:finances/domain/trends/category_trend_point.dart';
+import 'package:finances/ui/trends/category_trend_series.dart';
 
 /// One series sampled at plot pixels so paint is O(width), not O(days × width).
 class PaceLineSamples._({

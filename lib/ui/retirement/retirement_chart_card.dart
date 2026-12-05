@@ -5,21 +5,21 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/ui/theme/owned_asset_kind_color.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/accounts/owned_asset_kind.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/domain/retirement/savings_balances.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/account_balance_snapshots_repository.dart';
-import 'package:spend_trends/data/repositories/owned_assets_repository.dart';
-import 'package:spend_trends/ui/retirement/savings_history.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
+import 'package:finances/ui/theme/owned_asset_kind_color.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/accounts/owned_asset_kind.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/domain/retirement/savings_balances.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/account_balance_snapshots_repository.dart';
+import 'package:finances/data/repositories/owned_assets_repository.dart';
+import 'package:finances/ui/retirement/savings_history.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
 
 final _savingsHistoryProvider = FutureProvider<SavingsHistory>((ref) async {
   final Map<String, Account> accounts = await ref.watch(

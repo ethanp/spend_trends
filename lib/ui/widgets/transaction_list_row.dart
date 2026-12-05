@@ -1,7 +1,7 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
 
 /// Metal transaction row: category color bar | [leading cells…] | title |
 /// amount | [trailing]. A selected row is tinted with the finance accent.

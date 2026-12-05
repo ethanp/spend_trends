@@ -1,12 +1,12 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/ui/banks/bank_pull_history_sheet.dart';
-import 'package:spend_trends/ui/banks/banks_controller.dart';
-import 'package:spend_trends/ui/banks/banks_pull_live_session.dart';
-import 'package:spend_trends/ui/settings/csv_import_sheet.dart';
-import 'package:spend_trends/ui/settings/settings_action_row.dart';
-import 'package:spend_trends/data/simplefin/simplefin_access_store.dart';
+import 'package:finances/ui/banks/bank_pull_history_sheet.dart';
+import 'package:finances/ui/banks/banks_controller.dart';
+import 'package:finances/ui/banks/banks_pull_live_session.dart';
+import 'package:finances/ui/settings/csv_import_sheet.dart';
+import 'package:finances/ui/settings/settings_action_row.dart';
+import 'package:finances/data/simplefin/simplefin_access_store.dart';
 
 import 'connection_status.dart';
 

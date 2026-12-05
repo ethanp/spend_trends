@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/trends/build_trends_charts.dart';
-import 'package:spend_trends/ui/trends/trend_chart_catalog.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/trends/build_trends_charts.dart';
+import 'package:finances/ui/trends/trend_chart_catalog.dart';
 
 void main() {
   final start = DateTime(2024, 1, 1);

@@ -6,7 +6,7 @@ abstract final class RetirementLongevityBenchmarks() {
       summary: 'Builds in a cushion for a long retirement.',
       headline: 'Plan for years beyond average life expectancy',
       paragraphs: [
-        'Age 95 is the default year through which Spend Trends checks your retirement '
+        'Age 95 is the default year through which Finances checks your retirement '
             'finances. It is a planning horizon chosen to leave room for a long life. Life '
             'expectancy describes the average number of years remaining for a group. '
             'Planning also means thinking about the chance of living well past that '
@@ -14,7 +14,7 @@ abstract final class RetirementLongevityBenchmarks() {
             'suggests.',
         'If your final working year is the year you turn 65, the projection tests 30 '
             'retirement years, from 66 through 95. If you stop working at 55, the same '
-            'endpoint asks your savings and future income to support 40 years. Spend Trends '
+            'endpoint asks your savings and future income to support 40 years. Finances '
             'checks the intervening years for a shortfall, so running out at 89 matters '
             'even if the plan has other income later.',
         'For two people planning together, think about how long at least one of you may '
@@ -30,7 +30,7 @@ abstract final class RetirementLongevityBenchmarks() {
       headline: 'Why a shorter life can look easier to fund',
       paragraphs: [
         'Age 80 is the shorter-life scenario. It is the worst outcome for longevity, '
-            'even though a shorter retirement is generally easier to fund. Spend Trends '
+            'even though a shorter retirement is generally easier to fund. Finances '
             'models expenses through age 80 in this case. It checks whether your savings '
             'and income can cover those years, so the result may show an earlier retirement '
             'date than an age-95 plan.',
@@ -52,7 +52,7 @@ abstract final class RetirementLongevityBenchmarks() {
       summary: 'Models a long life with more years to fund.',
       headline: 'A longer life is the upside and a bigger funding test',
       paragraphs: [
-        'Age 105 is the long-life scenario. Spend Trends chose it to test how the plan '
+        'Age 105 is the long-life scenario. Finances chose it to test how the plan '
             'handles an unusually long retirement. More years of life can be a welcome '
             'outcome and still require more from savings. Spending, taxes, and recurring '
             'retirement income continue in the projection through the selected age.',

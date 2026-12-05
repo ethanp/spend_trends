@@ -1,6 +1,6 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/domain/transactions/merchant_normalize.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/domain/transactions/merchant_normalize.dart';
 import 'package:uuid/uuid.dart';
 
 /// One row of Empower's `getUserTransactions` response.

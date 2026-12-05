@@ -1,12 +1,12 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/category_spend_pace.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/ui/categories/category_list_sections.dart';
-import 'package:spend_trends/ui/categories/category_spend_windows_row.dart';
-import 'package:spend_trends/ui/theme/category_color.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/category_spend_pace.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/ui/categories/category_list_sections.dart';
+import 'package:finances/ui/categories/category_spend_windows_row.dart';
+import 'package:finances/ui/theme/category_color.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
 
 abstract final class _TileLayout() {
   static const dotSize = 10.0;

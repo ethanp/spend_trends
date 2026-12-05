@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/accounts/owned_asset_kind.dart';
-import 'package:spend_trends/domain/retirement/savings_balances.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/trends/net_worth_trend.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/accounts/owned_asset_kind.dart';
+import 'package:finances/domain/retirement/savings_balances.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/trends/net_worth_trend.dart';
 
 /// Actual savings on one day, in the dollars of that day unless converted.
 class const SavingsOnDay({

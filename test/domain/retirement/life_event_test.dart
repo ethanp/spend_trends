@@ -1,4 +1,4 @@
-import 'package:spend_trends/domain/retirement/life_event.dart';
+import 'package:finances/domain/retirement/life_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

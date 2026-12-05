@@ -4,18 +4,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
-import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/domain/retirement/life_plan.dart';
-import 'package:spend_trends/domain/retirement/planned_residence.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/ui/retirement/assumption_benchmark_cards.dart';
-import 'package:spend_trends/ui/retirement/assumption_sweep_line.dart';
-import 'package:spend_trends/ui/retirement/retirement_assumptions_card.dart';
-import 'package:spend_trends/ui/retirement/retirement_providers.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/domain/retirement/assumption_sweep.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/domain/retirement/life_plan.dart';
+import 'package:finances/domain/retirement/planned_residence.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_starting_point.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/ui/retirement/assumption_benchmark_cards.dart';
+import 'package:finances/ui/retirement/assumption_sweep_line.dart';
+import 'package:finances/ui/retirement/retirement_assumptions_card.dart';
+import 'package:finances/ui/retirement/retirement_providers.dart';
 
 /// The Assumptions card at iPhone and Mac widths in the app's own fonts.
 /// The test surfaces are tall enough to show the whole scrollable card.

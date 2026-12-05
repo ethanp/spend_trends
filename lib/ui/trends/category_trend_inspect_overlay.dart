@@ -1,6 +1,6 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/ui/trends/category_trend_plot.dart';
+import 'package:finances/ui/trends/category_trend_plot.dart';
 
 /// Inspected calendar day on a Trends chart (hairline + legend as-of).
 class const CategoryTrendInspect({required final DateTime date}) {

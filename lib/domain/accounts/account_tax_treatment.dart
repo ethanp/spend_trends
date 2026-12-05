@@ -1,6 +1,6 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
 
 /// How an account's money is taxed when it is spent, for retirement
 /// retirement. Inferred from the account unless set on Banks.

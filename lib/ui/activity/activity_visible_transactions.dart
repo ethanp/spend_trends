@@ -1,9 +1,9 @@
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/transactions/canceling_merchant_pairs.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/rule_match_index.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/activity/activity_search.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/transactions/canceling_merchant_pairs.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/rule_match_index.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/activity/activity_search.dart';
 
 /// Result of the Activity list filter pipeline.
 class const ActivityVisibleTransactions({

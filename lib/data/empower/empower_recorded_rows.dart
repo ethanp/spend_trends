@@ -1,4 +1,4 @@
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 /// Rows an Empower import recorded on an account that the live bank feed
 /// has not, so the feed's copy of one of them is skipped instead of counted

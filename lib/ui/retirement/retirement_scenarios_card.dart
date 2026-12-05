@@ -1,10 +1,10 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/data/repositories/retirement_scenarios_repository.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/domain/retirement/retirement_scenario.dart';
-import 'package:spend_trends/use_cases/retirement/retirement_assumptions_editor.dart';
+import 'package:finances/data/repositories/retirement_scenarios_repository.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/domain/retirement/retirement_scenario.dart';
+import 'package:finances/use_cases/retirement/retirement_assumptions_editor.dart';
 import 'package:uuid/uuid.dart';
 
 import 'retirement_providers.dart';

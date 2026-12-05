@@ -1,11 +1,11 @@
-import 'package:spend_trends/domain/transactions/month_summary.dart';
-import 'package:spend_trends/domain/categories/rule_change_plan.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/transactions/month_summary.dart';
+import 'package:finances/domain/categories/rule_change_plan.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:powersync/powersync.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
 
 const _log = ELogger('TransactionsRepository');
 

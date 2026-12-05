@@ -1,8 +1,8 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/data/simplefin/simplefin_client.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
+import 'package:finances/data/simplefin/simplefin_client.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 final acknowledgedSimpleFinAuthBanksProvider =

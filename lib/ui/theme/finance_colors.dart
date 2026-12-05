@@ -1,7 +1,7 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
 
 /// Finance product accents on top of ethan_ui chrome tokens.
 abstract final class FinanceColors() {

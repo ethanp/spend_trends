@@ -1,6 +1,6 @@
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 /// Category display name with case/whitespace-insensitive identity.
 class const CategoryName(final String value) {

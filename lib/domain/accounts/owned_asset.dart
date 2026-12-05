@@ -1,5 +1,5 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/accounts/owned_asset_kind.dart';
+import 'package:finances/domain/accounts/owned_asset_kind.dart';
 
 class const OwnedAsset({
   required final String id,

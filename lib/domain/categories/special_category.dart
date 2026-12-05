@@ -1,5 +1,5 @@
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
 
 /// Built-in categories with stable ids.
 ///

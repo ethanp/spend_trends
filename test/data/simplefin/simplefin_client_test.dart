@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:spend_trends/data/simplefin/simplefin_client.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
-import 'package:spend_trends/domain/transactions/merchant_normalize.dart';
+import 'package:finances/data/simplefin/simplefin_client.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/domain/transactions/merchant_normalize.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 

@@ -3,27 +3,27 @@ import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/use_cases/retirement/retirement_assumptions_editor.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/retirement/planned_retirement_age.dart';
-import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
-import 'package:spend_trends/domain/retirement/life_plan.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/domain/retirement/retirement_scenario.dart';
-import 'package:spend_trends/domain/retirement/roth_conversion_comparison.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
-import 'package:spend_trends/data/repositories/life_events_repository.dart';
-import 'package:spend_trends/data/repositories/owned_assets_repository.dart';
-import 'package:spend_trends/data/repositories/retirement_scenarios_repository.dart';
-import 'package:spend_trends/data/repositories/retirement_settings_repository.dart';
+import 'package:finances/use_cases/retirement/retirement_assumptions_editor.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/retirement/planned_retirement_age.dart';
+import 'package:finances/domain/retirement/assumption_sweep.dart';
+import 'package:finances/domain/retirement/life_plan.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_starting_point.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/domain/retirement/retirement_scenario.dart';
+import 'package:finances/domain/retirement/roth_conversion_comparison.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/data/repositories/life_events_repository.dart';
+import 'package:finances/data/repositories/owned_assets_repository.dart';
+import 'package:finances/data/repositories/retirement_scenarios_repository.dart';
+import 'package:finances/data/repositories/retirement_settings_repository.dart';
 
 /// The saved assumptions, following their synced row: a save here or on
 /// another device re-runs the retirement once, and nothing else reloads.

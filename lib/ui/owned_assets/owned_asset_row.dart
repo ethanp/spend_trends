@@ -2,8 +2,8 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/ui/theme/owned_asset_kind_color.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
+import 'package:finances/ui/theme/owned_asset_kind_color.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
 
 /// Name, kind, and current value for one owned asset in the Banks list.
 class const OwnedAssetRow({

@@ -1,11 +1,11 @@
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/accounts/owned_asset_kind.dart';
-import 'package:spend_trends/ui/retirement/savings_history.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/accounts/owned_asset_kind.dart';
+import 'package:finances/ui/retirement/savings_history.dart';
 
 void main() {
   Account manualAccount(String id, String name, AccountKind kind, int cents) =>

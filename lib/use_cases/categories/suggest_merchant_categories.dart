@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import 'package:spend_trends/domain/transactions/canceling_merchant_pairs.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/llm/category_suggest_prompt.dart';
-import 'package:spend_trends/data/llm/llm_errors.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
+import 'package:finances/domain/transactions/canceling_merchant_pairs.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/llm/category_suggest_prompt.dart';
+import 'package:finances/data/llm/llm_errors.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:http/http.dart' as http;
 import 'package:ethan_sync/ethan_sync.dart';

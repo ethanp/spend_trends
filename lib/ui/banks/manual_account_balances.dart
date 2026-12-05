@@ -3,11 +3,11 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/use_cases/accounts/manual_accounts.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/ui/widgets/app_primary_button.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/use_cases/accounts/manual_accounts.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/ui/widgets/app_primary_button.dart';
 
 import 'manual_account_form_sheet.dart';
 

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/accounts/owned_asset_kind.dart';
+import 'package:finances/domain/accounts/owned_asset_kind.dart';
 
 extension OwnedAssetKindColor on OwnedAssetKind {
   Color get lineColor => switch (this) {

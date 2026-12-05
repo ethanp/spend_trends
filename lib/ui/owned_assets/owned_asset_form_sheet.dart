@@ -3,14 +3,14 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/accounts/owned_asset_kind.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/data/repositories/owned_assets_repository.dart';
-import 'package:spend_trends/ui/widgets/app_date_field.dart';
-import 'package:spend_trends/ui/widgets/app_date_picker.dart';
-import 'package:spend_trends/ui/widgets/app_primary_button.dart';
-import 'package:spend_trends/ui/widgets/app_sheet_panel.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/accounts/owned_asset_kind.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/data/repositories/owned_assets_repository.dart';
+import 'package:finances/ui/widgets/app_date_field.dart';
+import 'package:finances/ui/widgets/app_date_picker.dart';
+import 'package:finances/ui/widgets/app_primary_button.dart';
+import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 class const OwnedAssetFormSheet({
   final OwnedAssetWithValuations? ownedAsset,

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
-import 'package:spend_trends/domain/retirement/life_plan.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/domain/retirement/retirement_scenario.dart';
-import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/domain/retirement/life_plan.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_scenario.dart';
+import 'package:finances/domain/retirement/retirement_starting_point.dart';
 
 void main() {
   Retirement retirementFor(RetirementAssumptions assumptions) => Retirement(

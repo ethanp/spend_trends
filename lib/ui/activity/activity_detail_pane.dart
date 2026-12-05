@@ -1,10 +1,10 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/activity/activity_filter_bar.dart';
-import 'package:spend_trends/ui/activity/recategorize_form.dart';
-import 'package:spend_trends/ui/widgets/app_primary_button.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/activity/activity_filter_bar.dart';
+import 'package:finances/ui/activity/recategorize_form.dart';
+import 'package:finances/ui/widgets/app_primary_button.dart';
 
 /// Activity right pane: visible sum, uncategorized overview, or categorizer.
 class const ActivityDetailPane({

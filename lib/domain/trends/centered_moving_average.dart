@@ -1,4 +1,4 @@
-import 'package:spend_trends/domain/trends/category_trend_point.dart';
+import 'package:finances/domain/trends/category_trend_point.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 /// Simple centered moving-average smoother (level series like net worth).

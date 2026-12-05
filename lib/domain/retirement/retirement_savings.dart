@@ -1,8 +1,8 @@
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
-import 'package:spend_trends/domain/retirement/roth_savings.dart';
-import 'package:spend_trends/domain/retirement/taxable_savings.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_starting_point.dart';
+import 'package:finances/domain/retirement/roth_savings.dart';
+import 'package:finances/domain/retirement/taxable_savings.dart';
 
 /// Savings by tax type through one retirement run, today's dollars. Each
 /// account knows what it holds and what a move out of it means for tax;

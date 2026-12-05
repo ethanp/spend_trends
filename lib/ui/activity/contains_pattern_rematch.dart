@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 import 'package:flutter/foundation.dart';
 
 /// Debounced live rematch of a contains-pattern against existing transactions.

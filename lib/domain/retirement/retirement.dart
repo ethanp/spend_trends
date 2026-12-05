@@ -1,21 +1,21 @@
 import 'dart:math' as math;
 
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/retirement/life_plan.dart';
-import 'package:spend_trends/domain/retirement/planned_residence.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/domain/retirement/retirement_starting_point.dart';
-import 'package:spend_trends/domain/retirement/retirement_home.dart';
-import 'package:spend_trends/domain/retirement/retirement_savings.dart';
-import 'package:spend_trends/domain/retirement/savings_balances.dart';
-import 'package:spend_trends/domain/retirement/year_drawdown.dart';
-import 'package:spend_trends/domain/taxes/federal_income_tax.dart';
-import 'package:spend_trends/domain/taxes/marketplace_coverage.dart';
-import 'package:spend_trends/domain/taxes/retirement_account_rules.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/retirement/life_plan.dart';
+import 'package:finances/domain/retirement/planned_residence.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_starting_point.dart';
+import 'package:finances/domain/retirement/retirement_home.dart';
+import 'package:finances/domain/retirement/retirement_savings.dart';
+import 'package:finances/domain/retirement/savings_balances.dart';
+import 'package:finances/domain/retirement/year_drawdown.dart';
+import 'package:finances/domain/taxes/federal_income_tax.dart';
+import 'package:finances/domain/taxes/marketplace_coverage.dart';
+import 'package:finances/domain/taxes/retirement_account_rules.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 /// One simulated year, valued at the end of the year you turn [age], in
 /// today's dollars.

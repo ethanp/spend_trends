@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Stdio MCP server over the Spend Trends loopback agent API (the macOS app
+// Stdio MCP server over the Finances loopback agent API (the macOS app
 // must be open). Same contract as scripts/agent_api: the port comes from the
 // file the app writes in Application Support, not .env's AGENT_API_PORT, and
 // requests wait out a hot restart.
@@ -60,7 +60,7 @@ async function liveBaseUrl() {
     await sleep(1000);
   }
   throw new Error(
-    `Spend Trends agent API not reachable after ${restartWaitSeconds}s ` +
+    `Finances agent API not reachable after ${restartWaitSeconds}s ` +
       `(is the macOS app open?): ${lastError?.message ?? lastError}`,
   );
 }
@@ -257,9 +257,9 @@ async function handleRpc(rpc) {
       return {
         protocolVersion: rpc.params?.protocolVersion ?? '2025-06-18',
         capabilities: { tools: {} },
-        serverInfo: { name: 'spend-trends', version: '1.0.0' },
+        serverInfo: { name: 'finances', version: '1.0.0' },
         instructions:
-          'Typed access to the running Spend Trends macOS app (finances: FIRE age, retirement, categories, rules). Call get_context before categorizing.',
+          'Typed access to the running Finances macOS app (finances: FIRE age, retirement, categories, rules). Call get_context before categorizing.',
       };
     case 'ping':
       return {};

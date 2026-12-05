@@ -3,25 +3,25 @@ import 'dart:isolate';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/accounts/imported_net_worth_day.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/domain/trends/trend_spend_rate.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/account_balance_snapshots_repository.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
-import 'package:spend_trends/data/repositories/life_events_repository.dart';
-import 'package:spend_trends/data/repositories/owned_assets_repository.dart';
-import 'package:spend_trends/data/repositories/imported_net_worth_days_repository.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/accounts/imported_net_worth_day.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/domain/trends/trend_spend_rate.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/account_balance_snapshots_repository.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/data/repositories/life_events_repository.dart';
+import 'package:finances/data/repositories/owned_assets_repository.dart';
+import 'package:finances/data/repositories/imported_net_worth_days_repository.dart';
 
 import 'build_trends_charts.dart';
 
-import 'package:spend_trends/domain/categories/conscious_spending_numbers.dart';
+import 'package:finances/domain/categories/conscious_spending_numbers.dart';
 
 import 'trends_chart_bundle.dart';
 

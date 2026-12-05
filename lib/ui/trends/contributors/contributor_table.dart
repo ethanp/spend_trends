@@ -2,11 +2,11 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/trends/trend_spend_rate.dart';
-import 'package:spend_trends/ui/trends/trend_point_contributors.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
-import 'package:spend_trends/ui/widgets/app_spreadsheet.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/trends/trend_spend_rate.dart';
+import 'package:finances/ui/trends/trend_point_contributors.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
+import 'package:finances/ui/widgets/app_spreadsheet.dart';
 
 class const ContributorColumnWidths({
   required final double rank,

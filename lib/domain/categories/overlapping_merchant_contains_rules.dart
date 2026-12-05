@@ -1,4 +1,4 @@
-import 'package:spend_trends/domain/categories/category.dart';
+import 'package:finances/domain/categories/category.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 /// How an existing rule’s pattern relates to the candidate contains pattern.

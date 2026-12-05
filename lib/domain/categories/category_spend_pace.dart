@@ -1,13 +1,13 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/accounts/mortgage_principal.dart';
-import 'package:spend_trends/domain/categories/cash_flow_breakdown.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/domain/trends/hann_annual_pace_kernel.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/accounts/mortgage_principal.dart';
+import 'package:finances/domain/categories/cash_flow_breakdown.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/domain/trends/hann_annual_pace_kernel.dart';
 
 /// Trailing windows a category's spend is averaged over, longest first.
 enum CategorySpendWindow({

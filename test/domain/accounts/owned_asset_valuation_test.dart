@@ -1,7 +1,7 @@
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/accounts/owned_asset_kind.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/accounts/owned_asset_kind.dart';
 
 void main() {
   const home = OwnedAsset(id: 'home', name: 'Home', kind: OwnedAssetKind.home);

@@ -1,4 +1,4 @@
-import 'package:spend_trends/domain/retirement/life_event.dart';
+import 'package:finances/domain/retirement/life_event.dart';
 
 /// The life events the retirement reads: which job and home apply on a day
 /// (the latest-started one wins), and every child.

@@ -2,13 +2,13 @@ import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/app_identity.dart';
-import 'package:spend_trends/ui/retirement/fire_outlook_card.dart';
-import 'package:spend_trends/ui/banks/banks_advanced_section.dart';
-import 'package:spend_trends/ui/settings/copilot_import_tile.dart';
-import 'package:spend_trends/ui/settings/remove_duplicate_transactions_tile.dart';
-import 'package:spend_trends/ui/settings/settings_action_row.dart';
-import 'package:spend_trends/ui/settings/sync_status_tile.dart';
+import 'package:finances/app_identity.dart';
+import 'package:finances/ui/retirement/fire_outlook_card.dart';
+import 'package:finances/ui/banks/banks_advanced_section.dart';
+import 'package:finances/ui/settings/copilot_import_tile.dart';
+import 'package:finances/ui/settings/remove_duplicate_transactions_tile.dart';
+import 'package:finances/ui/settings/settings_action_row.dart';
+import 'package:finances/ui/settings/sync_status_tile.dart';
 
 class const SettingsScreen() extends ConsumerWidget {
   @override

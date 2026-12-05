@@ -1,6 +1,6 @@
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 /// Case-insensitive substring match; space-separated terms are ANDed.

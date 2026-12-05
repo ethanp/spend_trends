@@ -1,19 +1,19 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/transactions/canceling_merchant_pairs.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/rule_match_index.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/activity/activity_column_widths.dart';
-import 'package:spend_trends/ui/activity/activity_day_list.dart';
-import 'package:spend_trends/ui/activity/activity_transaction_tile.dart';
-import 'package:spend_trends/ui/activity/manage_rule_sheet.dart';
-import 'package:spend_trends/ui/activity/recategorize_sheet.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/transactions/canceling_merchant_pairs.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/rule_match_index.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/activity/activity_column_widths.dart';
+import 'package:finances/ui/activity/activity_day_list.dart';
+import 'package:finances/ui/activity/activity_transaction_tile.dart';
+import 'package:finances/ui/activity/manage_rule_sheet.dart';
+import 'package:finances/ui/activity/recategorize_sheet.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
 
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
 
 /// Interactive transaction list for one pull import window.
 class const BanksPullTransactionList({

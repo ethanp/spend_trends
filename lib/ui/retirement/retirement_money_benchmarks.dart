@@ -9,7 +9,7 @@ abstract final class RetirementMoneyBenchmarks() {
       headline: 'Start with what you actually spend',
       paragraphs: [
         'A retirement budget is easier to judge when it starts with a year of real '
-            'spending. Spend Trends totals the last 365 days of categorized lifestyle '
+            'spending. Finances totals the last 365 days of categorized lifestyle '
             'transactions and leaves out the Housing category, which the projection handles '
             'separately. This also leaves out spending from categories you excluded from '
             'lifestyle spending. The amount comes from your own transactions.',
@@ -63,7 +63,7 @@ abstract final class RetirementMoneyBenchmarks() {
             'groceries, transportation, clothing, and entertainment. Spreading irregular '
             'expenses across the year gives you a more realistic test than using your '
             'quietest month.',
-        'Spend Trends applies this smaller budget every year. Housing still has its own '
+        'Finances applies this smaller budget every year. Housing still has its own '
             'line, and the projection adds modeled costs such as Marketplace coverage '
             'separately. Compare the result with the case based on your own transactions. '
             'If the earlier retirement date depends on the lean number, the difference '
@@ -81,7 +81,7 @@ abstract final class RetirementMoneyBenchmarks() {
       headline: 'Budget for health coverage between work and Medicare',
       paragraphs: [
         'If you leave work before 65 and lose employer coverage, a Marketplace plan may '
-            'cover the gap. Spend Trends starts with \$500 a month as a placeholder for one '
+            'cover the gap. Finances starts with \$500 a month as a placeholder for one '
             'adult at your current age. The model assumes the benchmark Silver plan, the '
             'second-lowest-priced Silver plan available for the relevant household. The '
             'benchmark price is also used to calculate the federal premium tax credit.',
@@ -161,7 +161,7 @@ abstract final class RetirementMoneyBenchmarks() {
             'low-earning years.',
         'The default equals \$30,732 a year before tax. If a retired household needs '
             '\$50,000 for the year and has no other income, it would need another \$19,268 '
-            'from savings before taxes and other adjustments. Spend Trends counts the '
+            'from savings before taxes and other adjustments. Finances counts the '
             'benefit when you are both retired and at least 62. Those conditions matter if '
             'you plan to leave work earlier.',
         'An SSA estimate tied to your own earnings record is the strongest reference '
@@ -178,7 +178,7 @@ abstract final class RetirementMoneyBenchmarks() {
       paragraphs: [
         'Setting the benefit to zero is a way to measure how much work Social Security '
             'does in the plan. It removes the income for every modeled year. The \$0 input '
-            'is a stress test chosen by Spend Trends. Your own benefit estimate depends on '
+            'is a stress test chosen by Finances. Your own benefit estimate depends on '
             'your earnings record and whether you qualify.',
         'Take a retired household that needs \$60,000 a year and otherwise expects '
             '\$2,000 a month from Social Security. Before taxes and other adjustments, that '
@@ -201,7 +201,7 @@ abstract final class RetirementMoneyBenchmarks() {
         'The SSA lists \$2,969 per month as its 2026 example for a worker claiming at '
             '62 with earnings at the Social Security taxable maximum each year from age 22. '
             'The taxable maximum is the cap on earnings counted for Social Security in a '
-            'given year. Spend Trends rounds the published amount down to \$2,950 to fit '
+            'given year. Finances rounds the published amount down to \$2,950 to fit '
             'the slider’s \$50 increments.',
         'At \$2,950 a month, the projection counts \$35,400 a year in gross benefits '
             'once you are retired and at least 62. That is \$4,668 a year more than the '

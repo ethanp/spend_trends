@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/ui/trends/category_trend_series.dart';
-import 'package:spend_trends/ui/trends/trend_overlay_lane.dart';
-import 'package:spend_trends/ui/trends/trend_value_scale.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/ui/trends/category_trend_series.dart';
+import 'package:finances/ui/trends/trend_overlay_lane.dart';
+import 'package:finances/ui/trends/trend_value_scale.dart';
 
 /// Laid-out Trends chart: date axis, value scale, and drawable series.
 class CategoryTrendPlot._({

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account.dart';
 
 void main() {
   final now = DateTime(2026, 10, 24);

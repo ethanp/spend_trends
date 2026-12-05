@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/category_spend_pace.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/category_spend_pace.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 void main() {
   final now = DateTime(2026, 11, 1, 12);

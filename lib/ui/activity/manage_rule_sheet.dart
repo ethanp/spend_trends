@@ -3,18 +3,18 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/rule_change_plan.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
-import 'package:spend_trends/use_cases/categories/categorizer.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
-import 'package:spend_trends/ui/widgets/app_sheet_panel.dart';
-import 'package:spend_trends/ui/widgets/category_picker.dart';
-import 'package:spend_trends/ui/widgets/exclude_from_lifestyle_costs_switch.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/rule_change_plan.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/use_cases/categories/categorizer.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
+import 'package:finances/ui/widgets/app_sheet_panel.dart';
+import 'package:finances/ui/widgets/category_picker.dart';
+import 'package:finances/ui/widgets/exclude_from_lifestyle_costs_switch.dart';
 
 /// Lists transactions where [rule] is primary; retarget the rule, exclude
 /// what it categorizes from lifestyle costs, or remove it.

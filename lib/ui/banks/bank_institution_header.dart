@@ -2,10 +2,10 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/ui/banks/bank_name_rename_field.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/ui/banks/bank_name_rename_field.dart';
 
 class const BankInstitutionHeader({
   required final Account sampleAccount,

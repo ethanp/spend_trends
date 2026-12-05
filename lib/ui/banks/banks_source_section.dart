@@ -2,16 +2,16 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/ui/banks/bank_accounts_list.dart';
-import 'package:spend_trends/ui/owned_assets/owned_assets_section.dart';
-import 'package:spend_trends/ui/banks/banks_controller.dart';
-import 'package:spend_trends/ui/banks/banks_pull_live_session.dart';
-import 'package:spend_trends/ui/banks/manual_account_form_sheet.dart';
-import 'package:spend_trends/data/simplefin/simplefin_access_store.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_pull_windows.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
-import 'package:spend_trends/ui/widgets/app_primary_button.dart';
-import 'package:spend_trends/ui/widgets/help_tooltip.dart';
+import 'package:finances/ui/banks/bank_accounts_list.dart';
+import 'package:finances/ui/owned_assets/owned_assets_section.dart';
+import 'package:finances/ui/banks/banks_controller.dart';
+import 'package:finances/ui/banks/banks_pull_live_session.dart';
+import 'package:finances/ui/banks/manual_account_form_sheet.dart';
+import 'package:finances/data/simplefin/simplefin_access_store.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_pull_windows.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
+import 'package:finances/ui/widgets/app_primary_button.dart';
+import 'package:finances/ui/widgets/help_tooltip.dart';
 
 import 'connection_status.dart';
 

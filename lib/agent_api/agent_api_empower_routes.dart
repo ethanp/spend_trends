@@ -6,15 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
-import 'package:spend_trends/agent_api/agent_api_json.dart';
-import 'package:spend_trends/agent_api/categorization_snapshot.dart';
-import 'package:spend_trends/agent_api/rule_change_request.dart';
-import 'package:spend_trends/use_cases/categories/categorizer.dart';
-import 'package:spend_trends/data/empower/empower_imports_folder.dart';
-import 'package:spend_trends/data/empower/empower_transactions_import.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
+import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:finances/agent_api/categorization_snapshot.dart';
+import 'package:finances/agent_api/rule_change_request.dart';
+import 'package:finances/use_cases/categories/categorizer.dart';
+import 'package:finances/data/empower/empower_imports_folder.dart';
+import 'package:finances/data/empower/empower_transactions_import.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
 
 /// Empower history import. The app keeps every pulled export and the
 /// Empower → app account mapping in its own Application Support folder

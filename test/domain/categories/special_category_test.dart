@@ -1,5 +1,5 @@
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/special_category.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

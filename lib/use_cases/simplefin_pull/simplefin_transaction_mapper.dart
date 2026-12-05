@@ -1,9 +1,9 @@
-import 'package:spend_trends/data/empower/empower_recorded_rows.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_pull_progress.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/domain/transactions/merchant_normalize.dart';
+import 'package:finances/data/empower/empower_recorded_rows.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_pull_progress.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/domain/transactions/merchant_normalize.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:uuid/uuid.dart';
 

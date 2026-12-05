@@ -1,15 +1,15 @@
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/accounts/imported_net_worth_day.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/trends/cash_flow_trend_builder.dart';
-import 'package:spend_trends/ui/trends/category_trend_series.dart';
-import 'package:spend_trends/ui/trends/category_spend_trend_builder.dart';
-import 'package:spend_trends/ui/trends/net_worth_trend.dart';
-import 'package:spend_trends/ui/trends/trends_chart_bundle.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/accounts/imported_net_worth_day.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/trends/cash_flow_trend_builder.dart';
+import 'package:finances/ui/trends/category_trend_series.dart';
+import 'package:finances/ui/trends/category_spend_trend_builder.dart';
+import 'package:finances/ui/trends/net_worth_trend.dart';
+import 'package:finances/ui/trends/trends_chart_bundle.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 /// Builds Trends chart series from transactions, categories, and accounts.

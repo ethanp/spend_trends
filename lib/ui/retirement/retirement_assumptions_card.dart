@@ -3,11 +3,11 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/domain/taxes/filing_status.dart';
-import 'package:spend_trends/use_cases/retirement/retirement_assumptions_editor.dart';
-import 'package:spend_trends/ui/widgets/app_date_picker.dart';
+import 'package:finances/domain/retirement/assumption_sweep.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/domain/taxes/filing_status.dart';
+import 'package:finances/use_cases/retirement/retirement_assumptions_editor.dart';
+import 'package:finances/ui/widgets/app_date_picker.dart';
 
 import 'assumption_slider.dart';
 import 'residence_sequencer.dart';

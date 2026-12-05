@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/domain/transactions/merchant_normalize.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/domain/transactions/merchant_normalize.dart';
 import 'package:csv/csv.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:intl/intl.dart';

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/data/empower/empower_tax_basis_import.dart';
-import 'package:spend_trends/data/empower/empower_transactions_import.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/data/empower/empower_tax_basis_import.dart';
+import 'package:finances/data/empower/empower_transactions_import.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
 
 void main() {
   Account investment(AccountTaxTreatment treatment) => Account(

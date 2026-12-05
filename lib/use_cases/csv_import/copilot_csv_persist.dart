@@ -1,13 +1,13 @@
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/copilot_csv/copilot_csv_parse.dart';
-import 'package:spend_trends/use_cases/csv_import/in_progress_copilot_csv_import.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/copilot_csv/copilot_csv_parse.dart';
+import 'package:finances/use_cases/csv_import/in_progress_copilot_csv_import.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:spend_trends/data/copilot_csv/copilot_csv_notes.dart';
+import 'package:finances/data/copilot_csv/copilot_csv_notes.dart';
 
 /// Flush pending inserts/notes/external-ids and ensure Copilot accounts exist.
 class CopilotCsvPersist({

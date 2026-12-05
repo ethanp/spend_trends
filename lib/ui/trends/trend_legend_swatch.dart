@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/ui/trends/category_trend_series.dart';
+import 'package:finances/ui/trends/category_trend_series.dart';
 
 /// Color chip for a trend series (solid, dotted, or long-dash guide).
 class const TrendLegendSwatch({

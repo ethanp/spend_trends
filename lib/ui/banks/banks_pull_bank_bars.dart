@@ -1,7 +1,7 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_pull_progress.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_pull_progress.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
 
 /// One progress bar per bank while a pull is downloading.
 class const BanksPullBankBars({

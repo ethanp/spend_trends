@@ -1,10 +1,10 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/ui/retirement/assumption_sweep_line.dart';
-import 'package:spend_trends/ui/retirement/retirement_providers.dart';
+import 'package:finances/domain/retirement/assumption_sweep.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/ui/retirement/assumption_sweep_line.dart';
+import 'package:finances/ui/retirement/retirement_providers.dart';
 
 import 'assumption_benchmark_cards.dart';
 import 'retirement_slider.dart';

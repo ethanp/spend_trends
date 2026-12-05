@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/domain/taxes/federal_income_tax.dart';
-import 'package:spend_trends/domain/taxes/filing_status.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/domain/taxes/federal_income_tax.dart';
+import 'package:finances/domain/taxes/filing_status.dart';
 
 /// Each Roth conversion choice run on the same start, life plan, and
 /// assumptions, so only the drawdown differs.

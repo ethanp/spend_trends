@@ -1,8 +1,8 @@
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
-import 'package:spend_trends/data/repositories/account_balance_snapshots_repository.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/data/repositories/account_balance_snapshots_repository.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:uuid/uuid.dart';
 

@@ -1,5 +1,5 @@
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 /// Brokerage / bank ledger noise: equal and opposite amounts in the same account.
 ///

@@ -1,7 +1,7 @@
 #!/bin/bash
-# Apply a spend_trends migration via the shared infra migrate script.
+# Apply a finances migration via the shared infra migrate script.
 #
-# Usage (from Flutter/spend_trends):
+# Usage (from Flutter/finances):
 #   ./scripts/migrate.sh migrations/015_account_kind.sql
 #   ./scripts/migrate.sh --full migrations/015_account_kind.sql
 
@@ -38,5 +38,5 @@ if [ ! -f "$MIGRATION_FILE" ]; then
   exit 1
 fi
 
-# Postgres database/role are "spend_trends".
-exec "$INFRA_ROOT/migrate.sh" "${MODE_ARGS[@]}" --app spend_trends "$MIGRATION_FILE"
+# Postgres database/role are "finances".
+exec "$INFRA_ROOT/migrate.sh" "${MODE_ARGS[@]}" --app finances "$MIGRATION_FILE"

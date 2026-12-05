@@ -1,6 +1,6 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/retirement/residence_lifestyle.dart';
+import 'package:finances/domain/retirement/residence_lifestyle.dart';
 import 'package:url_launcher/link.dart';
 
 /// Opens how the location presets are estimated, for the preset the

@@ -1,6 +1,6 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/retirement/retirement_scenario.dart';
+import 'package:finances/domain/retirement/retirement_scenario.dart';
 
 /// One saved scenario: its FIRE age in bold beside its note. Activating the
 /// tile recalls the scenario; the trailing button deletes it.

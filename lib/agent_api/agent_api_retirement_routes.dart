@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
-import 'package:spend_trends/agent_api/agent_api_json.dart';
-import 'package:spend_trends/agent_api/live_retirement.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
-import 'package:spend_trends/domain/retirement/roth_conversion_comparison.dart';
-import 'package:spend_trends/use_cases/retirement/retirement_assumptions_editor.dart';
+import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:finances/agent_api/live_retirement.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/domain/retirement/roth_conversion_comparison.dart';
+import 'package:finances/use_cases/retirement/retirement_assumptions_editor.dart';
 
 /// The Retirement tab: the retirement plan and its assumptions.
 class const AgentApiRetirementRoutes({

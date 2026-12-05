@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:ethan_utils/ethan_utils.dart';
 
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:powersync/powersync.dart';
 import 'package:uuid/uuid.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
 
 /// Kind of SimpleFIN account fetch for one pull run.
 enum SimpleFinPullKind({required final String displayLabel}) {

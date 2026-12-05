@@ -3,21 +3,21 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/use_cases/categories/categorizer.dart';
-import 'package:spend_trends/domain/categories/rule_change_plan.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/activity/contains_pattern_rematch.dart';
-import 'package:spend_trends/domain/categories/default_contains_pattern.dart';
-import 'package:spend_trends/ui/activity/existing_rule_overlaps.dart';
-import 'package:spend_trends/domain/categories/overlapping_merchant_contains_rules.dart';
-import 'package:spend_trends/ui/activity/rule_impact_match_row.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/ui/widgets/category_picker.dart';
-import 'package:spend_trends/ui/widgets/exclude_from_lifestyle_costs_switch.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/use_cases/categories/categorizer.dart';
+import 'package:finances/domain/categories/rule_change_plan.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/activity/contains_pattern_rematch.dart';
+import 'package:finances/domain/categories/default_contains_pattern.dart';
+import 'package:finances/ui/activity/existing_rule_overlaps.dart';
+import 'package:finances/domain/categories/overlapping_merchant_contains_rules.dart';
+import 'package:finances/ui/activity/rule_impact_match_row.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/ui/widgets/category_picker.dart';
+import 'package:finances/ui/widgets/exclude_from_lifestyle_costs_switch.dart';
 
 /// Inline / sheet body for categorizing a transaction. Picking a category
 /// always creates (or retargets) a rule; categories come only from rules.

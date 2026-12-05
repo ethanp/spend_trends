@@ -1,7 +1,7 @@
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/category_spend_pace.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/category_spend_pace.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/domain/categories/special_category.dart';
 
 /// One block on the Categories list: a spending area, Not spending, or
 /// No spending area.

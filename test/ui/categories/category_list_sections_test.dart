@@ -1,7 +1,7 @@
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/ui/categories/category_list_sections.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/ui/categories/category_list_sections.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

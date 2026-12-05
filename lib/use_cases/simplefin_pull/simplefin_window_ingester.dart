@@ -1,11 +1,11 @@
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_account_mapper.dart';
-import 'package:spend_trends/data/simplefin/simplefin_bank_target.dart';
-import 'package:spend_trends/data/simplefin/simplefin_client.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_pull_outcome_accumulator.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_pull_progress.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_pull_windows.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_transaction_mapper.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_account_mapper.dart';
+import 'package:finances/data/simplefin/simplefin_bank_target.dart';
+import 'package:finances/data/simplefin/simplefin_client.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_pull_outcome_accumulator.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_pull_progress.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_pull_windows.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_transaction_mapper.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 const _logger = ELogger('SimpleFinWindowIngester');

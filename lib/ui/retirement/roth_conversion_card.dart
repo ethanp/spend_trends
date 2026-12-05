@@ -2,10 +2,10 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/domain/retirement/roth_conversion_comparison.dart';
-import 'package:spend_trends/ui/retirement/retirement_providers.dart';
-import 'package:spend_trends/use_cases/retirement/retirement_assumptions_editor.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/domain/retirement/roth_conversion_comparison.dart';
+import 'package:finances/ui/retirement/retirement_providers.dart';
+import 'package:finances/use_cases/retirement/retirement_assumptions_editor.dart';
 
 /// Each Roth conversion choice on the same plan: lifetime tax, what heirs
 /// keep at the end age, and the earliest retirement age. Choosing a row

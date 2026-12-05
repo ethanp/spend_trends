@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:powersync/powersync.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/domain/retirement/retirement_scenario.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_scenario.dart';
 
 /// The synced saved retirement scenarios.
 class RetirementScenariosRepository(final PowerSyncDatabase _powerSync) {

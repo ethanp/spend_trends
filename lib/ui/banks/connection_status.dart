@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/simplefin_pull_history.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/simplefin_pull_history.dart';
 
-import 'package:spend_trends/data/simplefin/simplefin_access_store.dart';
+import 'package:finances/data/simplefin/simplefin_access_store.dart';
 
 /// SimpleFIN bank-link status (not PowerSync).
 class const ConnectionStatus({

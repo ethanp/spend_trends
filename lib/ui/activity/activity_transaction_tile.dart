@@ -2,15 +2,15 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/activity/activity_column_widths.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
-import 'package:spend_trends/ui/theme/category_color.dart';
-import 'package:spend_trends/ui/widgets/excluded_from_lifestyle_costs_word.dart';
-import 'package:spend_trends/ui/widgets/transaction_list_row.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/activity/activity_column_widths.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
+import 'package:finances/ui/theme/category_color.dart';
+import 'package:finances/ui/widgets/excluded_from_lifestyle_costs_word.dart';
+import 'package:finances/ui/widgets/transaction_list_row.dart';
 
 /// One Activity row: [category | account | title | amount].
 class const ActivityTransactionTile({

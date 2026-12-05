@@ -2,23 +2,23 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
-import 'package:spend_trends/agent_api/agent_api_json.dart';
-import 'package:spend_trends/agent_api/categorization_snapshot.dart';
-import 'package:spend_trends/agent_api/live_retirement.dart';
-import 'package:spend_trends/agent_api/rule_change_request.dart';
-import 'package:spend_trends/agent_api/transaction_query.dart';
-import 'package:spend_trends/use_cases/categories/categorizer.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_numbers.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/repositories/account_balance_snapshots_repository.dart';
-import 'package:spend_trends/data/repositories/life_events_repository.dart';
+import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:finances/agent_api/categorization_snapshot.dart';
+import 'package:finances/agent_api/live_retirement.dart';
+import 'package:finances/agent_api/rule_change_request.dart';
+import 'package:finances/agent_api/transaction_query.dart';
+import 'package:finances/use_cases/categories/categorizer.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/domain/categories/conscious_spending_numbers.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/repositories/account_balance_snapshots_repository.dart';
+import 'package:finances/data/repositories/life_events_repository.dart';
 
 /// Read-only audit routes: overview, categories, accounts, rules,
 /// transactions, per-merchant rollups, and rule dry runs.
 class const AgentApiReadRoutes({required final ProviderContainer container}) {
   static const _categorizationGuide = '''
-Spend Trends tracks categorized bank activity for one person who budgets with
+Finances tracks categorized bank activity for one person who budgets with
 Ramit Sethi's Conscious Spending Plan toward a FIRE timeline.
 
 Category roles:

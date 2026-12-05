@@ -1,4 +1,4 @@
-import 'package:spend_trends/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 /// Fixed account classes for Trends / net-worth legend grouping.

@@ -1,18 +1,18 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/accounts/imported_net_worth_day.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/accounts/owned_asset_kind.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/trends/build_trends_charts.dart';
-import 'package:spend_trends/domain/trends/centered_moving_average.dart';
-import 'package:spend_trends/domain/trends/net_worth_component_history.dart';
-import 'package:spend_trends/ui/trends/net_worth_trend.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/accounts/imported_net_worth_day.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/accounts/owned_asset_kind.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/trends/build_trends_charts.dart';
+import 'package:finances/domain/trends/centered_moving_average.dart';
+import 'package:finances/domain/trends/net_worth_component_history.dart';
+import 'package:finances/ui/trends/net_worth_trend.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/ui/trends/trend_chart_catalog.dart';
+import 'package:finances/ui/trends/trend_chart_catalog.dart';
 
 void main() {
   test('daily net worth walks balances back through later transactions', () {

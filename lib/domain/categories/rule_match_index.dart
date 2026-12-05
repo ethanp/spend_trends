@@ -1,6 +1,6 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 /// Pre-normalized rules for repeated matching without re-trimming patterns.
 ///

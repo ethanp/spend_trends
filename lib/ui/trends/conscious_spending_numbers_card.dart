@@ -3,12 +3,12 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/ui/retirement/retirement_providers.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_numbers.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
-import 'package:spend_trends/ui/trends/where_pay_went_tile.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/ui/retirement/retirement_providers.dart';
+import 'package:finances/domain/categories/conscious_spending_numbers.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
+import 'package:finances/ui/trends/where_pay_went_tile.dart';
 
 /// The three numbers over 2y · 1y · 6mo against their guidelines, dollars
 /// always as a month over a year. Investments' guideline is what retiring at

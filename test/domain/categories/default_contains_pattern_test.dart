@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/categories/default_contains_pattern.dart';
+import 'package:finances/domain/categories/default_contains_pattern.dart';
 
 void main() {
   test('uses the full merchant lowercased', () {

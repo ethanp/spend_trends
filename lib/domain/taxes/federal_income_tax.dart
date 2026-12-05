@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:spend_trends/domain/taxes/filing_status.dart';
-import 'package:spend_trends/domain/taxes/marketplace_coverage.dart';
+import 'package:finances/domain/taxes/filing_status.dart';
+import 'package:finances/domain/taxes/marketplace_coverage.dart';
 
 /// One year's income as the federal return sees it, in today's dollars.
 class const YearIncome({

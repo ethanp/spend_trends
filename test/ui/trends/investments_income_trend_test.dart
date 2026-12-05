@@ -1,10 +1,10 @@
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/categories/special_category.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/trends/build_trends_charts.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/domain/categories/special_category.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/trends/build_trends_charts.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/ui/trends/trend_chart_catalog.dart';
+import 'package:finances/ui/trends/trend_chart_catalog.dart';
 
 void main() {
   test('Investments fills the investments area, not income or spend', () {

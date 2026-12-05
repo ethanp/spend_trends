@@ -2,12 +2,12 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/rule_match_index.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/activity/activity_column_widths.dart';
-import 'package:spend_trends/ui/activity/activity_transaction_tile.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/rule_match_index.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/activity/activity_column_widths.dart';
+import 'package:finances/ui/activity/activity_transaction_tile.dart';
 
 /// Day-grouped Activity transaction list (sliver).
 class const ActivityDayListSliver({

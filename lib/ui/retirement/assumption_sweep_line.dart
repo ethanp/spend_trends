@@ -4,8 +4,8 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
-import 'package:spend_trends/ui/retirement/retirement_providers.dart';
+import 'package:finances/domain/retirement/assumption_sweep.dart';
+import 'package:finances/ui/retirement/retirement_providers.dart';
 
 /// The planned retirement age across a slider's range, under the slider:
 /// the effect on the FIRE date of every value it could take, with a dot at

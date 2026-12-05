@@ -1,8 +1,8 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
-import 'package:spend_trends/ui/theme/category_color.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
+import 'package:finances/ui/theme/category_color.dart';
 
 /// Series ids, colors, and shared Trends chart constants.
 class TrendChartCatalog._() {

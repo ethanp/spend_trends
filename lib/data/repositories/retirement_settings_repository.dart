@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:powersync/powersync.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
 
 /// The single synced row of retirement assumptions.
 class RetirementSettingsRepository(final PowerSyncDatabase _powerSync) {

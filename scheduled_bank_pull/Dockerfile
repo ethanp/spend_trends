@@ -1,5 +1,5 @@
 # Built from the server's ~/Flutter (context ../Flutter in infra compose), which
-# deploy.sh fills with spend_trends and its path packages.
+# deploy.sh fills with finances and its path packages.
 FROM debian:trixie-slim
 
 # PowerSync loads its core as a SQLite extension and needs SQLite 3.44+
@@ -22,9 +22,9 @@ WORKDIR /app
 COPY ethan_utils ethan_utils
 COPY ethan_ui ethan_ui
 COPY ethan_sync ethan_sync
-COPY spend_trends spend_trends
+COPY finances finances
 
-WORKDIR /app/spend_trends
+WORKDIR /app/finances
 RUN flutter pub get
 
 # The PowerSync core ships inside powersync_flutter_libs; flutter test loads it

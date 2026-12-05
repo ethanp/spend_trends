@@ -2,21 +2,21 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
-import 'package:spend_trends/agent_api/agent_api_json.dart';
-import 'package:spend_trends/agent_api/categorization_snapshot.dart';
-import 'package:spend_trends/agent_api/rule_change_request.dart';
-import 'package:spend_trends/agent_api/transaction_query.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/categories/cash_flow_breakdown.dart';
-import 'package:spend_trends/use_cases/categories/categorizer.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/use_cases/csv_import/remove_copilot_duplicates.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/data/repositories/account_balance_snapshots_repository.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
+import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:finances/agent_api/categorization_snapshot.dart';
+import 'package:finances/agent_api/rule_change_request.dart';
+import 'package:finances/agent_api/transaction_query.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/categories/cash_flow_breakdown.dart';
+import 'package:finances/use_cases/categories/categorizer.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/use_cases/csv_import/remove_copilot_duplicates.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/data/repositories/account_balance_snapshots_repository.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
 
 /// Auditing where money went without scripting over raw rows: totals by any
 /// grouping, a window's cash flow decomposed, notes on many rows at once,

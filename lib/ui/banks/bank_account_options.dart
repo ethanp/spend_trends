@@ -1,13 +1,13 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/ui/widgets/app_sheet_panel.dart';
-import 'package:spend_trends/ui/widgets/help_tooltip.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/ui/widgets/app_sheet_panel.dart';
+import 'package:finances/ui/widgets/help_tooltip.dart';
 
 /// Kind and prior-account editors for the Banks account detail pane.
 class const BankAccountOptions({required final Account account})

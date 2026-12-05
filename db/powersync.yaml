@@ -1,22 +1,22 @@
-# PowerSync Open Edition Configuration for spend_trends
+# PowerSync Open Edition Configuration for finances
 
 replication:
   connections:
     - type: postgresql
       hostname: postgres
       port: 5432
-      database: spend_trends
-      username: spend_trends
+      database: finances
+      username: finances
       password: !env PS_PG_PASSWORD
       sslmode: disable
-      id: spend_trends
+      id: finances
 
 storage:
   type: postgresql
   hostname: postgres
   port: 5432
-  database: spend_trends
-  username: spend_trends
+  database: finances
+  username: finances
   password: !env PS_PG_PASSWORD
   sslmode: disable
 
@@ -24,7 +24,7 @@ client_auth:
   jwks:
     keys:
       - kty: oct
-        kid: spend-trends-dev-key
+        kid: finances-dev-key
         k: !env PS_JWT_KEY
         alg: HS256
   audience:

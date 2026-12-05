@@ -1,5 +1,5 @@
 [Unit]
-Description=Daily Spend Trends bank pull
+Description=Daily Finances bank pull
 
 [Timer]
 OnCalendar=*-*-* 06:00

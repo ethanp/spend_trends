@@ -2,14 +2,14 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/ui/owned_assets/owned_asset_detail_pane.dart';
-import 'package:spend_trends/ui/owned_assets/owned_asset_form_sheet.dart';
-import 'package:spend_trends/ui/owned_assets/owned_asset_row.dart';
-import 'package:spend_trends/ui/widgets/app_primary_button.dart';
-import 'package:spend_trends/ui/widgets/help_tooltip.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/ui/owned_assets/owned_asset_detail_pane.dart';
+import 'package:finances/ui/owned_assets/owned_asset_form_sheet.dart';
+import 'package:finances/ui/owned_assets/owned_asset_row.dart';
+import 'package:finances/ui/widgets/app_primary_button.dart';
+import 'package:finances/ui/widgets/help_tooltip.dart';
 
-import 'package:spend_trends/data/repositories/owned_assets_repository.dart';
+import 'package:finances/data/repositories/owned_assets_repository.dart';
 
 /// Banks section: manually tracked home / vehicle / other asset values.
 class const OwnedAssetsSection({

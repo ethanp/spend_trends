@@ -1,6 +1,6 @@
-import 'package:spend_trends/domain/retirement/planned_retirement_age.dart';
-import 'package:spend_trends/domain/retirement/retirement_assumptions.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
+import 'package:finances/domain/retirement/planned_retirement_age.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement.dart';
 
 /// A stretch of a slider's range, up to [upTo], moved in steps of [step].
 class const SteppedBand({

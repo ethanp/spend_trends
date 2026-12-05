@@ -2,8 +2,8 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
 
 /// One transaction a proposed rule would take, with the category it has now.
 class const RuleImpactMatchRow({

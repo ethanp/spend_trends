@@ -1,9 +1,9 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/ui/theme/draw/date_range_band.dart';
-import 'package:spend_trends/ui/theme/life_event_lane_color.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/ui/theme/draw/date_range_band.dart';
+import 'package:finances/ui/theme/life_event_lane_color.dart';
 
 /// One overlay lane above the Trends plot: its life events' date ranges,
 /// titled in the Y-axis gutter. Labels that collide on X stack into extra

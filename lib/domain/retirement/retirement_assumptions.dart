@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/domain/retirement/planned_residence.dart';
-import 'package:spend_trends/domain/taxes/filing_status.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/domain/retirement/planned_residence.dart';
+import 'package:finances/domain/taxes/filing_status.dart';
 
 /// What the retirement assumes about the future. Everything is in
 /// today's dollars (real), so returns are real returns.

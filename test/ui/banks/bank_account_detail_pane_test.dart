@@ -2,12 +2,12 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/owned_asset.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/banks/banks_net_worth_pane.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/owned_asset.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/banks/banks_net_worth_pane.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
 
 void main() {
   testWidgets('selected bank account shows its reconstructed balance history', (

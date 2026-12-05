@@ -2,15 +2,15 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/rule_change_plan.dart';
-import 'package:spend_trends/domain/categories/overlapping_merchant_contains_rules.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
-import 'package:spend_trends/use_cases/categories/categorizer.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
-import 'package:spend_trends/ui/categories/category_list_sections.dart';
-import 'package:spend_trends/ui/widgets/excluded_from_lifestyle_costs_word.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/rule_change_plan.dart';
+import 'package:finances/domain/categories/overlapping_merchant_contains_rules.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/use_cases/categories/categorizer.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
+import 'package:finances/ui/categories/category_list_sections.dart';
+import 'package:finances/ui/widgets/excluded_from_lifestyle_costs_word.dart';
 
 /// Existing contains-rules that overlap a candidate pattern.
 ///

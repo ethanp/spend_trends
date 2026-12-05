@@ -1,6 +1,6 @@
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/rule_match_index.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/rule_match_index.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 /// A rule to add or change. It updates the rule with the same match type,
 /// pattern, and account when one exists, so re-adding a pattern retargets it.

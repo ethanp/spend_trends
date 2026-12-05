@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
+import 'package:finances/domain/retirement/assumption_sweep.dart';
 
 void main() {
   final homePrice = AssumptionSweepRange.homePrice(position: 0);

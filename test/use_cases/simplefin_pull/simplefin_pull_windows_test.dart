@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_pull_windows.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_pull_windows.dart';
 
 void main() {
   final now = DateTime.utc(2026, 11, 14, 4);

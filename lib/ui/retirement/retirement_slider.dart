@@ -1,6 +1,6 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
+import 'package:finances/domain/retirement/assumption_sweep.dart';
 
 import 'assumption_sweep_line.dart';
 

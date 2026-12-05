@@ -1,5 +1,5 @@
 #!/bin/bash
-# Agent entry for the Spend Trends categorization API (macOS app must be open).
+# Agent entry for the Finances categorization API (macOS app must be open).
 #
 # Usage:
 #   scripts/agent_api GET /context

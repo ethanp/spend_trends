@@ -1,6 +1,6 @@
-import 'package:spend_trends/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
 
 /// One bank to fetch from SimpleFIN, with the account ids that belong to it.
 class const SimpleFinBankTarget({

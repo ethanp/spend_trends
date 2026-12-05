@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/domain/categories/rule_match_index.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_pull_progress.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
+import 'package:finances/domain/categories/rule_match_index.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_pull_progress.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
 
-import 'package:spend_trends/data/repositories/simplefin_pull_history.dart';
+import 'package:finances/data/repositories/simplefin_pull_history.dart';
 
 class BanksPullAccountProgress({
   required final String externalId,

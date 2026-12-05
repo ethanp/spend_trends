@@ -1,5 +1,5 @@
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
-import 'package:spend_trends/domain/categories/rule_change_plan.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/domain/categories/rule_change_plan.dart';
 
 /// One newly inserted transaction for pull progress UI.
 class const SimpleFinPulledTransaction({

@@ -1,10 +1,10 @@
-import 'package:spend_trends/app_identity.dart';
-import 'package:spend_trends/data/sync/powersync_schema.dart';
+import 'package:finances/app_identity.dart';
+import 'package:finances/data/sync/powersync_schema.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _log = ELogger('SpendTrendsSync');
+const _log = ELogger('FinancesSync');
 
 /// FK graph for upload ordering (table → tables it references).
 const _fkDependencies = <String, Set<String>>{
@@ -28,7 +28,7 @@ const _conflictColumns = <String, String>{
 /// The app passes [preferences] (cached path under Application Support); the scheduled
 /// bank pull on the home server passes its own [databasePath] and
 /// [ConnectionSettings.oneShotRun].
-SyncConfig buildSpendTrendsSyncConfig({
+SyncConfig buildFinancesSyncConfig({
   SharedPreferences? preferences,
   Future<String> Function()? databasePath,
   ConnectionSettings connection = const ConnectionSettings.alwaysOn(),
@@ -38,9 +38,10 @@ SyncConfig buildSpendTrendsSyncConfig({
     databasePath: databasePath,
     connection: connection,
     appName: AppIdentity.syncAppName,
+    localDatabaseStem: AppIdentity.localDatabaseStem,
     powersyncPort: 8083,
     postgrestPort: 3006,
-    schema: spendTrendsSchema,
+    schema: financesSchema,
     upload: UploadSettings(
       strategy: TieredBatchUploadStrategy(dependencies: _fkDependencies),
       conflictColumns: _conflictColumns,

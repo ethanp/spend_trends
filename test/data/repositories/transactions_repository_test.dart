@@ -1,4 +1,4 @@
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Documents the upsert contract used by [TransactionsRepository]: when the

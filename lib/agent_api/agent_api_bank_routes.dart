@@ -2,18 +2,18 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
-import 'package:spend_trends/agent_api/agent_api_json.dart';
-import 'package:spend_trends/agent_api/categorization_snapshot.dart';
-import 'package:spend_trends/agent_api/rule_change_request.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
-import 'package:spend_trends/use_cases/accounts/manual_accounts.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/pull_simplefin_transactions.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/account_balance_snapshots_repository.dart';
-import 'package:spend_trends/domain/accounts/account_balance_snapshot.dart';
+import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:finances/agent_api/categorization_snapshot.dart';
+import 'package:finances/agent_api/rule_change_request.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/use_cases/accounts/manual_accounts.dart';
+import 'package:finances/use_cases/simplefin_pull/pull_simplefin_transactions.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/account_balance_snapshots_repository.dart';
+import 'package:finances/domain/accounts/account_balance_snapshot.dart';
 
 /// Bank pulls and account fixes, the same calls the Banks tab makes.
 class const AgentApiBankRoutes({required final ProviderContainer container}) {

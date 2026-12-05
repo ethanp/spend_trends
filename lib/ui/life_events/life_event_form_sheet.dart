@@ -2,14 +2,14 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/retirement/life_event.dart';
-import 'package:spend_trends/ui/life_events/life_event_details_form.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/data/repositories/life_events_repository.dart';
-import 'package:spend_trends/ui/widgets/app_date_field.dart';
-import 'package:spend_trends/ui/widgets/app_date_picker.dart';
-import 'package:spend_trends/ui/widgets/app_primary_button.dart';
-import 'package:spend_trends/ui/widgets/app_sheet_panel.dart';
+import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/ui/life_events/life_event_details_form.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/data/repositories/life_events_repository.dart';
+import 'package:finances/ui/widgets/app_date_field.dart';
+import 'package:finances/ui/widgets/app_date_picker.dart';
+import 'package:finances/ui/widgets/app_primary_button.dart';
+import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 enum _LifeEventDateMode() {
   day,

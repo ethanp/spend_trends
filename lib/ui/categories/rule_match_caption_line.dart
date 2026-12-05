@@ -1,7 +1,7 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/ui/widgets/excluded_from_lifestyle_costs_word.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/ui/widgets/excluded_from_lifestyle_costs_word.dart';
 
 /// One rule in a category's rule list: what it matches, and “excluded” when
 /// it leaves its rows out of lifestyle costs.

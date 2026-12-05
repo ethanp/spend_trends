@@ -5,15 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
-import 'package:spend_trends/agent_api/agent_api_empower_routes.dart';
-import 'package:spend_trends/agent_api/agent_api_json.dart';
-import 'package:spend_trends/agent_api/categorization_snapshot.dart';
-import 'package:spend_trends/data/empower/empower_imports_folder.dart';
-import 'package:spend_trends/data/empower/empower_tax_basis_import.dart';
-import 'package:spend_trends/data/empower/empower_transactions_import.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
+import 'package:finances/agent_api/agent_api_empower_routes.dart';
+import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:finances/agent_api/categorization_snapshot.dart';
+import 'package:finances/data/empower/empower_imports_folder.dart';
+import 'package:finances/data/empower/empower_tax_basis_import.dart';
+import 'package:finances/data/empower/empower_transactions_import.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/domain/accounts/account.dart';
 
 /// Tax basis from Empower holdings: what each investment account cost, so
 /// the retirement plan taxes only real gains and knows what a Roth gives back

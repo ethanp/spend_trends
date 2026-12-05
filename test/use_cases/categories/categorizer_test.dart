@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/rule_change_plan.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/use_cases/categories/categorizer.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/rule_change_plan.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/use_cases/categories/categorizer.dart';
 
 class _FixedRulesRepository(final List<CategorizationRule> rules)
     implements CategoriesRepository {

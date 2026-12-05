@@ -1,7 +1,7 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/data/empower/empower_transactions_import.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/domain/accounts/account_tax_treatment.dart';
+import 'package:finances/data/empower/empower_transactions_import.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
 
 /// One row of Empower's `invest/getHoldings` response.
 class const EmpowerHolding({

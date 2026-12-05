@@ -5,11 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_area.dart';
-import 'package:spend_trends/domain/categories/conscious_spending_numbers.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
-import 'package:spend_trends/ui/retirement/retirement_providers.dart';
-import 'package:spend_trends/ui/trends/conscious_spending_numbers_card.dart';
+import 'package:finances/domain/categories/conscious_spending_area.dart';
+import 'package:finances/domain/categories/conscious_spending_numbers.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/ui/retirement/retirement_providers.dart';
+import 'package:finances/ui/trends/conscious_spending_numbers_card.dart';
 
 /// The card at an iPhone 14 Pro Max and at a quarter, half, and all of a
 /// 3840 pt monitor. Goldens double as the screenshots to judge the layout by:

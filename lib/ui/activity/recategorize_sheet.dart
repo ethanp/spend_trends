@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/activity/recategorize_form.dart';
-import 'package:spend_trends/ui/widgets/app_sheet_panel.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/activity/recategorize_form.dart';
+import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 /// Modal wrapper around [RecategorizeForm] for narrow / non-split layouts.
 class const RecategorizeSheet({required final BankTransaction transaction})

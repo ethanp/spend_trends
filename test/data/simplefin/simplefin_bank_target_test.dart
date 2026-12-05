@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/data/simplefin/simplefin_bank_target.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_pull_progress.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/data/simplefin/simplefin_bank_target.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_pull_progress.dart';
 
 void main() {
   test('local accounts group into one target per bank', () {

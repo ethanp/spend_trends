@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:spend_trends/domain/retirement/retirement_savings.dart';
-import 'package:spend_trends/domain/retirement/roth_savings.dart';
-import 'package:spend_trends/domain/taxes/federal_income_tax.dart';
-import 'package:spend_trends/domain/taxes/marketplace_coverage.dart';
-import 'package:spend_trends/domain/taxes/retirement_account_rules.dart';
+import 'package:finances/domain/retirement/retirement_savings.dart';
+import 'package:finances/domain/retirement/roth_savings.dart';
+import 'package:finances/domain/taxes/federal_income_tax.dart';
+import 'package:finances/domain/taxes/marketplace_coverage.dart';
+import 'package:finances/domain/taxes/retirement_account_rules.dart';
 
 /// Where a simulated year stands: whose age, which tax year, and whether
 /// 59½ has passed by mid-year.

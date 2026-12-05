@@ -1,7 +1,7 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/ui/widgets/app_sheet_panel.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 class const CategoryEditorRetireSection({
   required final VoidCallback? onMergeStarted,

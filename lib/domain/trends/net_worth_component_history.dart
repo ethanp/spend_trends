@@ -1,4 +1,4 @@
-import 'package:spend_trends/domain/trends/centered_moving_average.dart';
+import 'package:finances/domain/trends/centered_moving_average.dart';
 
 /// One account or asset's daily balances, plus the first day it is known.
 ///

@@ -1,5 +1,5 @@
 [Unit]
-Description=Pull Spend Trends bank transactions from SimpleFIN
+Description=Pull Finances bank transactions from SimpleFIN
 After=docker.service network-online.target
 
 [Service]

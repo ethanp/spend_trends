@@ -2,14 +2,14 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spend_trends/data/sync/spend_data_changed.dart';
-import 'package:spend_trends/data/simplefin/simplefin_access_store.dart';
-import 'package:spend_trends/data/simplefin/simplefin_client.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_pull_progress.dart';
+import 'package:finances/data/sync/spend_data_changed.dart';
+import 'package:finances/data/simplefin/simplefin_access_store.dart';
+import 'package:finances/data/simplefin/simplefin_client.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_pull_progress.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:spend_trends/use_cases/simplefin_pull/pull_simplefin_transactions.dart';
+import 'package:finances/use_cases/simplefin_pull/pull_simplefin_transactions.dart';
 
 class const BanksActionState({
   final bool busy = false,

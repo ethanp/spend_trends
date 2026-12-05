@@ -2,7 +2,7 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/retirement/retirement.dart';
+import 'package:finances/domain/retirement/retirement.dart';
 
 import 'retirement_providers.dart';
 

@@ -1,6 +1,6 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/ui/theme/finance_colors.dart';
+import 'package:finances/ui/theme/finance_colors.dart';
 
 /// Per-section accent used for action row icons and progress.
 class const SettingsSectionStyle({required final Color accent}) {

@@ -1,6 +1,6 @@
-import 'package:spend_trends/use_cases/simplefin_pull/simplefin_account_mapper.dart';
-import 'package:spend_trends/data/simplefin/simplefin_models.dart';
-import 'package:spend_trends/data/repositories/simplefin_pull_history.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_account_mapper.dart';
+import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/data/repositories/simplefin_pull_history.dart';
 
 /// Accumulates per-account pull outcomes for history journaling.
 class SimpleFinPullOutcomeAccumulator() {

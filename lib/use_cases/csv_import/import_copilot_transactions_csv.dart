@@ -1,18 +1,18 @@
-import 'package:spend_trends/use_cases/csv_import/remove_copilot_duplicates.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/data/copilot_csv/copilot_csv_file.dart';
-import 'package:spend_trends/use_cases/csv_import/copilot_csv_link.dart';
-import 'package:spend_trends/data/copilot_csv/copilot_csv_parse.dart';
-import 'package:spend_trends/use_cases/csv_import/copilot_csv_persist.dart';
-import 'package:spend_trends/use_cases/csv_import/in_progress_copilot_csv_import.dart';
-import 'package:spend_trends/data/copilot_csv/copilot_import_types.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/domain/transactions/merchant_normalize.dart';
+import 'package:finances/use_cases/csv_import/remove_copilot_duplicates.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/data/copilot_csv/copilot_csv_file.dart';
+import 'package:finances/use_cases/csv_import/copilot_csv_link.dart';
+import 'package:finances/data/copilot_csv/copilot_csv_parse.dart';
+import 'package:finances/use_cases/csv_import/copilot_csv_persist.dart';
+import 'package:finances/use_cases/csv_import/in_progress_copilot_csv_import.dart';
+import 'package:finances/data/copilot_csv/copilot_import_types.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/domain/transactions/merchant_normalize.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:uuid/uuid.dart';
 
-export 'package:spend_trends/data/copilot_csv/copilot_import_types.dart';
+export 'package:finances/data/copilot_csv/copilot_import_types.dart';
 
 const _logger = ELogger('ImportCopilotTransactionsCsv');
 

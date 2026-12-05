@@ -1,5 +1,5 @@
-import 'package:spend_trends/domain/transactions/canceling_merchant_pairs.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/domain/transactions/canceling_merchant_pairs.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

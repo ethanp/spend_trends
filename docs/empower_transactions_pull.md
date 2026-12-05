@@ -50,7 +50,7 @@ in `~/Downloads`.
 ## 4. Import through the app
 
 ```bash
-cd Flutter/spend_trends
+cd Flutter/finances
 scripts/agent_api GET /imports/empower            # saved exports + mapping
 scripts/agent_api POST /imports/empower '{
   "file": "~/Downloads/empower_transactions_<yyyy-mm-dd>.json",

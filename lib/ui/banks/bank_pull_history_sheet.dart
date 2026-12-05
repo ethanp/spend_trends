@@ -2,8 +2,8 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:spend_trends/data/repositories/simplefin_pull_history.dart';
-import 'package:spend_trends/ui/widgets/app_sheet_panel.dart';
+import 'package:finances/data/repositories/simplefin_pull_history.dart';
+import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 /// Browse recent SimpleFIN pulls and per-account outage outcomes.
 class const BankPullHistorySheet() extends ConsumerStatefulWidget {

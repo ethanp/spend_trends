@@ -1,20 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spend_trends/use_cases/categories/categorizer.dart';
-import 'package:spend_trends/domain/categories/category.dart';
-import 'package:spend_trends/domain/categories/rule_change_plan.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
-import 'package:spend_trends/ui/activity/activity_column_widths.dart';
-import 'package:spend_trends/ui/activity/activity_transaction_tile.dart';
-import 'package:spend_trends/ui/activity/manage_rule_sheet.dart';
-import 'package:spend_trends/ui/activity/recategorize_form.dart';
-import 'package:spend_trends/ui/activity/rule_impact_confirm_sheet.dart';
-import 'package:spend_trends/data/repositories/accounts_repository.dart';
-import 'package:spend_trends/data/repositories/categories_repository.dart';
-import 'package:spend_trends/data/repositories/transactions_repository.dart';
-import 'package:spend_trends/ui/widgets/category_picker.dart';
-import 'package:spend_trends/ui/widgets/exclude_from_lifestyle_costs_switch.dart';
+import 'package:finances/use_cases/categories/categorizer.dart';
+import 'package:finances/domain/categories/category.dart';
+import 'package:finances/domain/categories/rule_change_plan.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/ui/activity/activity_column_widths.dart';
+import 'package:finances/ui/activity/activity_transaction_tile.dart';
+import 'package:finances/ui/activity/manage_rule_sheet.dart';
+import 'package:finances/ui/activity/recategorize_form.dart';
+import 'package:finances/ui/activity/rule_impact_confirm_sheet.dart';
+import 'package:finances/data/repositories/accounts_repository.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/ui/widgets/category_picker.dart';
+import 'package:finances/ui/widgets/exclude_from_lifestyle_costs_switch.dart';
 
 class _RecordingCategorizer() implements Categorizer {
   final List<RuleDraft> appliedDrafts = [];

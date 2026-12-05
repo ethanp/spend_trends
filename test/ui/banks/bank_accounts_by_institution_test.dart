@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:spend_trends/domain/accounts/account.dart';
-import 'package:spend_trends/ui/banks/bank_accounts_by_institution.dart';
+import 'package:finances/domain/accounts/account.dart';
+import 'package:finances/ui/banks/bank_accounts_by_institution.dart';
 
 void main() {
   test('sorts each institution by absolute balance, largest first', () {

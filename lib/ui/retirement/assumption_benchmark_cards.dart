@@ -1,7 +1,7 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spend_trends/domain/retirement/assumption_sweep.dart';
+import 'package:finances/domain/retirement/assumption_sweep.dart';
 import 'package:url_launcher/link.dart';
 
 class const AssumptionBenchmarks({

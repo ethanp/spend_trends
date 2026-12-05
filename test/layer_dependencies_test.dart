@@ -68,7 +68,7 @@ class const LayerRule({
         final String uri = _asPackageUri(file, match.group(1)!);
         final bool crossesLayer = forbiddenLayers.any(
           (forbiddenLayer) =>
-              uri.startsWith('package:spend_trends/$forbiddenLayer/'),
+              uri.startsWith('package:finances/$forbiddenLayer/'),
         );
         if (crossesLayer || forbiddenPackages.any(uri.startsWith)) {
           found.add('${file.path} → $uri');
@@ -84,7 +84,7 @@ class const LayerRule({
         .resolve(uri)
         .path
         .replaceFirst('lib/', '');
-    return 'package:spend_trends/$libRelative';
+    return 'package:finances/$libRelative';
   }
 }
 

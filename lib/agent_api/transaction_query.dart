@@ -1,6 +1,6 @@
-import 'package:spend_trends/agent_api/categorization_snapshot.dart';
-import 'package:spend_trends/domain/accounts/account_kind.dart';
-import 'package:spend_trends/domain/transactions/transaction.dart';
+import 'package:finances/agent_api/categorization_snapshot.dart';
+import 'package:finances/domain/accounts/account_kind.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 /// Filter shared by `/transactions`, `/transactions/totals`, `/merchants`,
 /// and the `query` of `POST /transactions/notes`.
