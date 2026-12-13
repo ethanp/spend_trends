@@ -13,7 +13,6 @@ import 'package:finances/ui/banks/banks_source_section.dart';
 import 'package:finances/ui/owned_assets/owned_asset_detail_pane.dart';
 import 'package:finances/data/repositories/transactions_repository.dart';
 import 'package:finances/data/repositories/owned_assets_repository.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 
 import 'connection_status.dart';
 
@@ -130,7 +129,6 @@ class _BanksScreenState() extends ConsumerState<BanksScreen> {
         transaction: selectedPullTransaction,
         onCategorized: () {
           setState(() => _selectedPullTransaction = null);
-          ref.read(spendDataChangedProvider.notifier).notify();
         },
       );
     }

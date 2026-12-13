@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/use_cases/csv_import/remove_copilot_duplicates.dart';
 import 'package:finances/ui/settings/settings_action_row.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 
 /// Removes duplicate transactions from Copilot re-imports and linked SimpleFIN.
 class const RemoveDuplicateTransactionsTile() extends ConsumerStatefulWidget {
@@ -37,7 +36,6 @@ class _RemoveDuplicateTransactionsTileState()
     try {
       final remover = await ref.read(removeCopilotDuplicatesProvider.future);
       final removalResult = await remover.run();
-      ref.read(spendDataChangedProvider.notifier).notify();
       setState(() => _message = _resultMessage(removalResult));
     } catch (error) {
       setState(() => _message = '$error');

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/use_cases/csv_import/remove_copilot_duplicates.dart';
 import 'package:finances/use_cases/categories/categorizer.dart';
 import 'package:finances/ui/settings/settings_action_row.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/use_cases/csv_import/import_copilot_transactions_csv.dart';
 import 'package:finances/data/repositories/accounts_repository.dart';
 import 'package:finances/data/repositories/transactions_repository.dart';
@@ -64,9 +63,6 @@ class _CopilotImportTileState() extends ConsumerState<CopilotImportTile> {
               'Cancelled after ${importResult.transactionCount} new'
               '${importResult.alreadyPresentCount > 0 ? ', ${importResult.alreadyPresentCount} already present' : ''}.';
         });
-        if (importResult.transactionCount > 0) {
-          ref.read(spendDataChangedProvider.notifier).notify();
-        }
         return;
       }
 
@@ -83,7 +79,6 @@ class _CopilotImportTileState() extends ConsumerState<CopilotImportTile> {
       }
       final categorizer = await ref.read(categorizerProvider.future);
       await categorizer.recategorizeAll();
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (!mounted) return;
       setState(() {
         _message = _resultMessage(

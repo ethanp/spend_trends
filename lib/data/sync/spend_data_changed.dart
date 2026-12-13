@@ -9,9 +9,10 @@ const _log = ELogger('SpendDataChanged');
 
 /// App-wide spend-data invalidation bus.
 ///
-/// Incremented by activity, banks, categories, life_events,
-/// owned_assets, and settings after writes, and by any local or synced
-/// change to a spend-data table.
+/// Incremented by any local or synced change to a spend-data table, so a
+/// handler that writes through a repository must not call [SpendDataChanged.notify].
+/// Call it only when something outside those tables changed, such as the
+/// SimpleFIN access store.
 final spendDataChangedProvider = NotifierProvider<SpendDataChanged, int>(
   SpendDataChanged.new,
 );

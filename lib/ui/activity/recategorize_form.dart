@@ -15,7 +15,6 @@ import 'package:finances/domain/categories/overlapping_merchant_contains_rules.d
 import 'package:finances/ui/activity/rule_impact_match_row.dart';
 import 'package:finances/data/repositories/accounts_repository.dart';
 import 'package:finances/data/repositories/categories_repository.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/ui/widgets/category_picker.dart';
 import 'package:finances/ui/widgets/exclude_from_lifestyle_costs_switch.dart';
 
@@ -387,7 +386,6 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
         ),
       ],
     );
-    ref.read(spendDataChangedProvider.notifier).notify();
   }
 
   Future<void> _saveNoteOnly() async {
@@ -397,7 +395,6 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
     });
     try {
       await _persistNoteIfNeeded();
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (mounted) widget.onCompleted(null);
     } catch (error) {
       setState(() => _error = '$error');

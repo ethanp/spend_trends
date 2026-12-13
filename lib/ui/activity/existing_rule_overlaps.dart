@@ -7,7 +7,6 @@ import 'package:finances/domain/categories/rule_change_plan.dart';
 import 'package:finances/domain/categories/overlapping_merchant_contains_rules.dart';
 import 'package:finances/data/repositories/categories_repository.dart';
 import 'package:finances/use_cases/categories/categorizer.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
 import 'package:finances/ui/categories/category_list_sections.dart';
 import 'package:finances/ui/widgets/excluded_from_lifestyle_costs_word.dart';
@@ -182,7 +181,6 @@ class _OverlappingRuleChipState() extends ConsumerState<_OverlappingRuleChip> {
       await categorizer.applyRuleChanges(
         deletedRuleIds: {widget.entry.rule.id},
       );
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (mounted) setState(() => _busy = false);
     } catch (error) {
       if (!mounted) return;
@@ -201,7 +199,6 @@ class _OverlappingRuleChipState() extends ConsumerState<_OverlappingRuleChip> {
           RuleDraft.retargeting(widget.entry.rule, categoryId: category.id),
         ],
       );
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (mounted) setState(() => _busy = false);
     } catch (error) {
       if (!mounted) return;

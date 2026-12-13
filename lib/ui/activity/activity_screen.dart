@@ -27,20 +27,33 @@ class const ActivityScreen() extends ConsumerStatefulWidget {
   @override
   ConsumerState<ActivityScreen> createState() => _ActivityScreenState();
 
+  /// Reloads the activity data, pulling from SimpleFIN when connected.
+  ///
+  /// Reads every provider it needs before the first await: the caller's [ref]
+  /// is dead if the screen unmounts during the pull.
   static Future<void> refresh(BuildContext context, WidgetRef ref) async {
-    final connected = await ref.read(simpleFinAccessStoreProvider).isConnected;
+    final SpendDataChanged spendDataChanged = ref.read(
+      spendDataChangedProvider.notifier,
+    );
+    final BanksPullLiveSession banksPullLiveSession = ref.read(
+      banksPullLiveSessionProvider.notifier,
+    );
+    final BanksController banksController = ref.read(
+      banksControllerProvider.notifier,
+    );
+    final bool connected = await ref
+        .read(simpleFinAccessStoreProvider)
+        .isConnected;
     if (!connected) {
-      ref.read(spendDataChangedProvider.notifier).notify();
+      // The SimpleFIN access store is not a database table, so only an
+      // explicit notify reloads what depends on it.
+      spendDataChanged.notify();
       return;
     }
     if (!context.mounted) return;
-    await ref
-        .read(banksPullLiveSessionProvider.notifier)
-        .runPull(
-          (onProgress) => ref
-              .read(banksControllerProvider.notifier)
-              .syncLatest(onProgress: onProgress),
-        );
+    await banksPullLiveSession.runPull(
+      (onProgress) => banksController.syncLatest(onProgress: onProgress),
+    );
   }
 }
 

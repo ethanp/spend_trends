@@ -3,7 +3,6 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/domain/accounts/account.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/data/repositories/accounts_repository.dart';
 import 'package:finances/ui/banks/bank_name_rename_field.dart';
 
@@ -42,6 +41,5 @@ class const BankInstitutionHeader({
           ? null
           : typedName,
     );
-    ref.read(spendDataChangedProvider.notifier).notify();
   }
 }

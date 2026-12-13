@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:finances/domain/accounts/owned_asset.dart';
 import 'package:finances/ui/owned_assets/owned_asset_form_sheet.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/data/repositories/owned_assets_repository.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
 import 'package:finances/ui/widgets/app_sheet_panel.dart';
@@ -188,7 +187,6 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
     try {
       final repository = await ref.read(ownedAssetsRepositoryProvider.future);
       await repository.deleteValuation(valuation.id);
-      ref.read(spendDataChangedProvider.notifier).notify();
     } catch (error) {
       if (!context.mounted) return;
       context.textSnackBar('$error');
@@ -221,7 +219,6 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
     if (confirmed != true || !context.mounted) return;
     final repository = await ref.read(ownedAssetsRepositoryProvider.future);
     await repository.deleteAsset(ownedAsset.asset.id);
-    ref.read(spendDataChangedProvider.notifier).notify();
     if (context.mounted && Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
     }

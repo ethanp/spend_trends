@@ -5,7 +5,6 @@ import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/categories/conscious_spending_area.dart';
 import 'package:finances/domain/categories/category_spend_pace.dart';
 import 'package:finances/domain/categories/special_category.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/data/repositories/categories_repository.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
 import 'package:finances/ui/widgets/app_sheet_panel.dart';
@@ -251,7 +250,6 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
     try {
       final repository = await ref.read(categoriesRepositoryProvider.future);
       await _persistCategory(repository, name);
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       setState(() => _error = '$error');
@@ -335,7 +333,6 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
         fromCategoryId: category.id,
         intoCategoryId: target.id,
       );
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       setState(() => _error = '$error');

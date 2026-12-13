@@ -70,5 +70,32 @@ void main() {
         isTrue,
       );
     });
+
+    test('amount matches without thousands separator or cents', () {
+      final check = BankTransaction(
+        id: '2',
+        accountId: 'a1',
+        externalId: 'e2',
+        postedAtMillis: DateTime(2024, 1, 2).millisecondsSinceEpoch,
+        amountCents: -213625,
+        rawDescription: 'CHECK 1042',
+        normalizedMerchant: 'CHECK',
+        pending: false,
+      );
+      for (final query in [
+        '2136',
+        '2136.25',
+        r'$2136',
+        '2,136',
+        r'$2,136.25',
+      ]) {
+        expect(
+          activityMatchesSearch(transaction: check, query: query),
+          isTrue,
+          reason: query,
+        );
+      }
+      expect(activityMatchesSearch(transaction: check, query: '2137'), isFalse);
+    });
   });
 }

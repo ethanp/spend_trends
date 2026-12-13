@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/accounts/account_kind.dart';
 import 'package:finances/domain/accounts/account_tax_treatment.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/data/repositories/accounts_repository.dart';
 import 'package:finances/ui/widgets/app_sheet_panel.dart';
 import 'package:finances/ui/widgets/help_tooltip.dart';
@@ -162,7 +161,6 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
     try {
       final repository = await ref.read(accountsRepositoryProvider.future);
       await repository.updateKind(accountId: widget.account.id, kind: selected);
-      ref.read(spendDataChangedProvider.notifier).notify();
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -218,7 +216,6 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
         accountId: widget.account.id,
         taxTreatment: selected.treatment,
       );
-      ref.read(spendDataChangedProvider.notifier).notify();
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -322,7 +319,6 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
         accountId: widget.account.id,
         belongsToAccountId: nextParentId,
       );
-      ref.read(spendDataChangedProvider.notifier).notify();
     } finally {
       if (mounted) setState(() => _saving = false);
     }

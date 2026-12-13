@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:finances/domain/accounts/owned_asset.dart';
 import 'package:finances/domain/accounts/owned_asset_kind.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/data/repositories/owned_assets_repository.dart';
 import 'package:finances/ui/widgets/app_date_field.dart';
 import 'package:finances/ui/widgets/app_date_picker.dart';
@@ -294,7 +293,6 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
           valueCents: valueCents,
         );
       }
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       setState(() => _error = '$error');

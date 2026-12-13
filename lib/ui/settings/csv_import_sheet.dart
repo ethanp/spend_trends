@@ -4,7 +4,6 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/data/repositories/accounts_repository.dart';
 import 'package:finances/data/repositories/transactions_repository.dart';
 import 'package:finances/use_cases/csv_import/csv_importer.dart';
@@ -98,7 +97,6 @@ class _CsvImportSheetState() extends ConsumerState<CsvImportSheet> {
         return;
       }
       final importResult = await _importCsvFile(path);
-      ref.read(spendDataChangedProvider.notifier).notify();
       setState(() {
         _message =
             'Imported ${importResult.importedCount} into ${importResult.accountName}.';

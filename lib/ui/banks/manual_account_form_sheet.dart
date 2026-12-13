@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/accounts/account_kind.dart';
 import 'package:finances/use_cases/accounts/manual_accounts.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/ui/widgets/app_date_field.dart';
 import 'package:finances/ui/widgets/app_date_picker.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
@@ -184,7 +183,6 @@ class _ManualAccountFormSheetState()
         balanceCents: balanceCents,
         recordedDay: _recordedOn.calendarDay,
       );
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       setState(() => _error = '$error');

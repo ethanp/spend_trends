@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/use_cases/categories/categorizer.dart';
 import 'package:finances/domain/categories/rule_change_plan.dart';
 import 'package:finances/ui/activity/rule_impact_confirm_sheet.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/data/llm/llm_errors.dart';
 import 'package:finances/use_cases/categories/suggest_merchant_categories.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
@@ -244,7 +243,6 @@ class _SuggestCategoriesSheetState()
     await categorizer.applyRuleChanges(
       drafts: confirmedGroups.mapL((group) => group.ruleDraft),
     );
-    ref.read(spendDataChangedProvider.notifier).notify();
     return true;
   }
 

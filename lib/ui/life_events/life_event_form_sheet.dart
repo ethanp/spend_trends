@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/domain/retirement/life_event.dart';
 import 'package:finances/ui/life_events/life_event_details_form.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/data/repositories/life_events_repository.dart';
 import 'package:finances/ui/widgets/app_date_field.dart';
 import 'package:finances/ui/widgets/app_date_picker.dart';
@@ -297,7 +296,6 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
           ),
         ),
       );
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (mounted) Navigator.of(context).pop();
     } on FormatException catch (error) {
       setState(() => _error = error.message);
@@ -336,7 +334,6 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
     try {
       final repository = await ref.read(lifeEventsRepositoryProvider.future);
       await repository.delete(widget.lifeEvent!.id);
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       setState(() => _error = '$error');

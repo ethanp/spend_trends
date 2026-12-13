@@ -10,7 +10,6 @@ import 'package:finances/data/repositories/accounts_repository.dart';
 import 'package:finances/data/repositories/categories_repository.dart';
 import 'package:finances/use_cases/categories/categorizer.dart';
 import 'package:finances/data/repositories/transactions_repository.dart';
-import 'package:finances/data/sync/spend_data_changed.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
 import 'package:finances/ui/widgets/app_sheet_panel.dart';
 import 'package:finances/ui/widgets/category_picker.dart';
@@ -306,7 +305,6 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
       await categorizer.applyRuleChanges(
         drafts: [RuleDraft.retargeting(_rule, categoryId: selected.id)],
       );
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (!mounted) return;
       setState(() {
         _rule = _rule.copyWith(categoryId: selected.id);
@@ -334,7 +332,6 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
           ),
         ],
       );
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (!mounted) return;
       setState(() {
         _rule = _rule.copyWith(excludesFromLifestyleCosts: excludes);
@@ -388,7 +385,6 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
     try {
       final categorizer = await ref.read(categorizerProvider.future);
       await categorizer.applyRuleChanges(deletedRuleIds: {_rule.id});
-      ref.read(spendDataChangedProvider.notifier).notify();
       if (!mounted) return;
       Navigator.of(context).pop();
     } catch (error) {
