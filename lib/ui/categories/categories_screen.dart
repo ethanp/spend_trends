@@ -9,24 +9,18 @@ import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/categories/category_spend_pace.dart';
 import 'package:finances/ui/categories/categories_spending_pane.dart';
 import 'package:finances/ui/categories/category_browse_list.dart';
+import 'package:finances/ui/categories/category_detail_screen.dart';
 import 'package:finances/ui/categories/category_editor_sheet.dart';
 import 'package:finances/ui/categories/category_list_sections.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
 
 import 'categories_providers.dart';
 
-class const CategoriesScreen() extends ConsumerStatefulWidget {
-  @override
-  ConsumerState<CategoriesScreen> createState() => _CategoriesScreenState();
-}
-
-class _CategoriesScreenState() extends ConsumerState<CategoriesScreen> {
+class const CategoriesScreen() extends ConsumerWidget {
   static const _rightPaneWidth = 640.0;
 
-  String? _selectedCategoryId;
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final categoriesAsync = ref.watch(categoriesListProvider);
     final pacesAsync = ref.watch(categorySpendPacesProvider);
 
@@ -49,12 +43,19 @@ class _CategoriesScreenState() extends ConsumerState<CategoriesScreen> {
       ),
       body: SafeArea(
         bottom: false,
-        child: _body(categoriesAsync: categoriesAsync, pacesAsync: pacesAsync),
+        child: _body(
+          context,
+          ref,
+          categoriesAsync: categoriesAsync,
+          pacesAsync: pacesAsync,
+        ),
       ),
     );
   }
 
-  Widget _body({
+  Widget _body(
+    BuildContext context,
+    WidgetRef ref, {
     required AsyncValue<List<SpendCategory>> categoriesAsync,
     required AsyncValue<CategorySpendPaces> pacesAsync,
   }) {
@@ -71,7 +72,7 @@ class _CategoriesScreenState() extends ConsumerState<CategoriesScreen> {
     }
 
     final categories = categoriesAsync.requireValue;
-    if (categories.isEmpty) return _emptyState(context);
+    if (categories.isEmpty) return _emptyState(context, ref);
 
     final CategorySpendPaces spendPaces =
         pacesAsync.asData?.value ?? CategorySpendPaces.none;
@@ -82,9 +83,6 @@ class _CategoriesScreenState() extends ConsumerState<CategoriesScreen> {
       categories: categories,
       pacesByCategoryId: pacesByCategoryId,
     ).sections;
-    final categoriesById = {
-      for (final category in categories) category.id: category,
-    };
 
     return ESplitPanes(
       kind: ESplitPanesKind.browse,
@@ -93,36 +91,18 @@ class _CategoriesScreenState() extends ConsumerState<CategoriesScreen> {
       left: CategoryBrowseList(
         sections: sections,
         pacesByCategoryId: pacesByCategoryId,
-        selectedCategoryId: _selectedCategoryId,
-        onCategorySelected: _selectCategory,
-        onCategoryOpened: (category) =>
-            CategoryEditorSheet.show(context, ref: ref, category: category),
+        onCategorySelected: (category) =>
+            CategoryDetailScreen.show(context, categoryId: category.id),
       ),
       right: CategoriesSpendingPane(
-        selectedCategoryId: _selectedCategoryId,
-        categoriesById: categoriesById,
         pacesByCategoryId: pacesByCategoryId,
         excludedFromLifestyleMonthlyCents: spendPaces
             .excludedFromLifestyleMonthlyCents(CategorySpendWindow.oneYear),
-        onCategoryOpened: (category) =>
-            CategoryEditorSheet.show(context, ref: ref, category: category),
       ),
     );
   }
 
-  void _selectCategory(SpendCategory category) {
-    if (!ESplitPanes.showsBothPanes(context)) {
-      CategoryEditorSheet.show(context, ref: ref, category: category);
-      return;
-    }
-    if (_selectedCategoryId == category.id) {
-      CategoryEditorSheet.show(context, ref: ref, category: category);
-      return;
-    }
-    setState(() => _selectedCategoryId = category.id);
-  }
-
-  Widget _emptyState(BuildContext context) {
+  Widget _emptyState(BuildContext context, WidgetRef ref) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(ELayout.spaceXl),

@@ -20,6 +20,7 @@ class const ActivityDayListSliver({
   required final void Function(BankTransaction transaction)
   onTransactionSelected,
   required final void Function(CategorizationRule rule) onRuleSelected,
+  final bool showsCategory = true,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -54,6 +55,7 @@ class const ActivityDayListSliver({
               category: category,
               selected: selectedTransactionId == transaction.id,
               columnWidths: columnWidths,
+              showsCategory: showsCategory,
               onActivated: () => onTransactionSelected(transaction),
               onRuleSelected: categorizingRule == null
                   ? null

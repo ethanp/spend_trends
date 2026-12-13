@@ -6,7 +6,6 @@ import 'package:finances/domain/categories/special_category.dart';
 import 'package:finances/ui/categories/category_list_sections.dart';
 import 'package:finances/ui/categories/category_spend_windows_row.dart';
 import 'package:finances/ui/theme/category_color.dart';
-import 'package:finances/ui/theme/finance_colors.dart';
 
 abstract final class _TileLayout() {
   static const dotSize = 10.0;
@@ -21,9 +20,7 @@ abstract final class _TileLayout() {
 class const CategoryBrowseList({
   required final List<CategoryListSection> sections,
   required final Map<String, CategorySpendPace> pacesByCategoryId,
-  required final String? selectedCategoryId,
   required final void Function(SpendCategory category) onCategorySelected,
-  required final void Function(SpendCategory category) onCategoryOpened,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -40,9 +37,7 @@ class const CategoryBrowseList({
           CategoryBrowseSection(
             section: sections[index],
             pacesByCategoryId: pacesByCategoryId,
-            selectedCategoryId: selectedCategoryId,
             onCategorySelected: onCategorySelected,
-            onCategoryOpened: onCategoryOpened,
           ),
         ],
       ],
@@ -53,9 +48,7 @@ class const CategoryBrowseList({
 class const CategoryBrowseSection({
   required final CategoryListSection section,
   required final Map<String, CategorySpendPace> pacesByCategoryId,
-  required final String? selectedCategoryId,
   required final void Function(SpendCategory category) onCategorySelected,
-  required final void Function(SpendCategory category) onCategoryOpened,
 }) extends StatelessWidget {
   bool get _hidesSpendTotal =>
       section.categories.isNotEmpty &&
@@ -72,10 +65,8 @@ class const CategoryBrowseSection({
           CategoryBrowseTile(
             category: section.categories[index],
             spendPace: pacesByCategoryId[section.categories[index].id],
-            selected: selectedCategoryId == section.categories[index].id,
             onCategorySelected: () =>
                 onCategorySelected(section.categories[index]),
-            onCategoryOpened: () => onCategoryOpened(section.categories[index]),
           ),
         ],
       ],
@@ -118,39 +109,30 @@ class const CategoryBrowseSection({
 class const CategoryBrowseTile({
   required final SpendCategory category,
   required final CategorySpendPace? spendPace,
-  required final bool selected,
   required final VoidCallback onCategorySelected,
-  required final VoidCallback onCategoryOpened,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onCategorySelected,
-      child: ColoredBox(
-        color: selected
-            ? FinanceColors.accentPrimary.withValues(alpha: 0.14)
-            : Colors.transparent,
-        child: Padding(
-          padding: const EdgeInsets.all(ELayout.spaceMd),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _identityLine(),
-              if (!category.isFlow) ...[
-                ELayout.vSpace.sm,
-                Padding(
-                  padding: const EdgeInsets.only(
-                    left: _TileLayout.contentInset,
-                  ),
-                  child: CategorySpendWindowsRow(
-                    monthlyCents: (window) =>
-                        spendPace?.monthlyCents(window) ?? 0,
-                  ),
+      child: Padding(
+        padding: const EdgeInsets.all(ELayout.spaceMd),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _identityLine(),
+            if (!category.isFlow) ...[
+              ELayout.vSpace.sm,
+              Padding(
+                padding: const EdgeInsets.only(left: _TileLayout.contentInset),
+                child: CategorySpendWindowsRow(
+                  monthlyCents: (window) =>
+                      spendPace?.monthlyCents(window) ?? 0,
                 ),
-              ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -176,16 +158,12 @@ class const CategoryBrowseTile({
             style: EText.section.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onCategoryOpened,
-          child: const Padding(
-            padding: EdgeInsets.all(ELayout.spaceXs),
-            child: Icon(
-              Icons.chevron_right,
-              size: _TileLayout.chevronSize,
-              color: EColors.textMuted,
-            ),
+        const Padding(
+          padding: EdgeInsets.all(ELayout.spaceXs),
+          child: Icon(
+            Icons.chevron_right,
+            size: _TileLayout.chevronSize,
+            color: EColors.textMuted,
           ),
         ),
       ],

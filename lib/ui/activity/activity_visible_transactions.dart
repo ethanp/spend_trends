@@ -13,7 +13,7 @@ class const ActivityVisibleTransactions({
 });
 
 /// Filters Activity transactions: Copilot links, search, canceling pairs,
-/// and optional uncategorized-only.
+/// optional uncategorized-only, and an optional single category.
 class const ActivityVisibleTransactionsQuery({
   required final List<BankTransaction> transactions,
   required final Map<String, Account> accounts,
@@ -21,6 +21,9 @@ class const ActivityVisibleTransactionsQuery({
   required final List<CategorizationRule> rules,
   required final String searchQuery,
   required final bool uncategorizedOnly,
+
+  /// When set, only transactions categorized into this category remain.
+  final String? categoryId,
 }) {
   ActivityVisibleTransactions run() {
     final hasSearch = searchQuery.trim().isNotEmpty;
@@ -43,12 +46,12 @@ class const ActivityVisibleTransactionsQuery({
             accountsById: accounts,
           );
 
-    final visible = uncategorizedOnly
-        ? [
-            for (final transaction in searchMatches)
-              if (transaction.isUncategorized) transaction,
-          ]
-        : searchMatches;
+    final visible = [
+      for (final transaction in searchMatches)
+        if ((!uncategorizedOnly || transaction.isUncategorized) &&
+            (categoryId == null || transaction.categoryId == categoryId))
+          transaction,
+    ];
 
     return ActivityVisibleTransactions(
       searchMatchCount: searchMatches.length,

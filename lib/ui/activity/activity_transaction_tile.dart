@@ -23,10 +23,21 @@ class const ActivityTransactionTile({
   final bool selected = false,
   final Widget? extraTrailing,
   final String? categoryCaption,
+
+  /// False on a list where every row shares one category, so the column
+  /// would only repeat its name.
+  final bool showsCategory = true,
 }) extends StatelessWidget {
   static const copiedHeaderCells = [
     'Date',
     'Category',
+    'Account',
+    'Merchant',
+    'Amount',
+  ];
+
+  static const copiedHeaderCellsWithoutCategory = [
+    'Date',
     'Account',
     'Merchant',
     'Amount',
@@ -48,7 +59,7 @@ class const ActivityTransactionTile({
     return ECopyableRow(
       cells: [
         DateFormat.yMMMd().format(transaction.postedDay.localMidnight),
-        categoryLabel,
+        if (showsCategory) categoryLabel,
         accountLabel,
         merchantName,
         formatCents(transaction.amountCents),
@@ -61,18 +72,19 @@ class const ActivityTransactionTile({
         selected: selected,
         onActivated: onActivated,
         leadingCells: [
-          SizedBox(
-            width: columnWidths.category,
-            child: Text(
-              categoryLabel,
-              style: EText.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: categoryColor,
+          if (showsCategory)
+            SizedBox(
+              width: columnWidths.category,
+              child: Text(
+                categoryLabel,
+                style: EText.caption.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: categoryColor,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
           SizedBox(
             width: columnWidths.account,
             child: Text(

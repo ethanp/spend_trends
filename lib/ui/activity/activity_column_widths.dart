@@ -96,6 +96,15 @@ class const ActivityColumnWidths({
     );
   }
 
+  /// The same columns with the category column dropped, for a list where
+  /// every row has the same category.
+  ActivityColumnWidths withoutCategory() => ActivityColumnWidths(
+    category: 0,
+    account: account,
+    title: title,
+    amount: amount,
+  );
+
   /// Column sizes for a concrete list pane width. Prefers natural widths;
   /// shrinks title first, then category/account together, when space is short.
   ActivityColumnWidths allocate(double listPaneWidth) {
