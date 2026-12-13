@@ -30,7 +30,7 @@ const _screenshotSize = Size(390, 1600);
 
 void main() {
   setUpAll(() async {
-    await ETheme.loadFontsForWidgetTests();
+    await ETheme.loadAssetsForWidgetTests();
     dotenv.loadFromString(envString: '', isOptional: true);
   });
 

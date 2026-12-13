@@ -42,7 +42,7 @@ const _goldenKey = ValueKey('assumptions-card-golden');
 
 void main() {
   setUpAll(() async {
-    await ETheme.loadFontsForWidgetTests();
+    await ETheme.loadAssetsForWidgetTests();
     final loader = FontLoader('Source Serif 4')
       ..addFont(rootBundle.load('assets/fonts/SourceSerif4-Variable.ttf'));
     await loader.load();

@@ -144,31 +144,29 @@ class const _LifeEventListTile({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onActivated,
-      child: ECard(
-        kind: ESurfaceKind.row,
-        padding: const EdgeInsets.all(ELayout.spaceMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              lifeEvent.title,
-              style: EText.section.copyWith(fontWeight: FontWeight.w600),
-            ),
+    return ECard(
+      onActivated: onActivated,
+      kind: ESurfaceKind.row,
+      padding: const EdgeInsets.all(ELayout.spaceMd),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            lifeEvent.title,
+            style: EText.section.copyWith(fontWeight: FontWeight.w600),
+          ),
+          ELayout.vSpace.xs,
+          Text(
+            lifeEvent.kind.lane.holdsOneKind
+                ? lifeEvent.dateCaption
+                : '${lifeEvent.kind.label} · ${lifeEvent.dateCaption}',
+            style: EText.caption,
+          ),
+          if (lifeEvent.note != null) ...[
             ELayout.vSpace.xs,
-            Text(
-              lifeEvent.kind.lane.holdsOneKind
-                  ? lifeEvent.dateCaption
-                  : '${lifeEvent.kind.label} · ${lifeEvent.dateCaption}',
-              style: EText.caption,
-            ),
-            if (lifeEvent.note != null) ...[
-              ELayout.vSpace.xs,
-              Text(lifeEvent.note!, style: EText.caption),
-            ],
+            Text(lifeEvent.note!, style: EText.caption),
           ],
-        ),
+        ],
       ),
     );
   }

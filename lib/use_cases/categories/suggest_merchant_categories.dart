@@ -205,10 +205,11 @@ class SuggestMerchantCategories({
             'X-Client-ID': clientId,
           },
           body: jsonEncode({
-            'model': 'gpt-4o-mini',
+            'model': 'gpt-6-luna',
+            'reasoning_effort': 'none',
             'messages': messages,
             'response_format': {'type': 'json_object'},
-            'max_tokens': 1500,
+            'max_completion_tokens': 1500,
           }),
         )
         .timeout(const Duration(seconds: 60));

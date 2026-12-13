@@ -45,7 +45,7 @@ final _screenWidths = [
 ];
 
 void main() {
-  setUpAll(ETheme.loadFontsForWidgetTests);
+  setUpAll(ETheme.loadAssetsForWidgetTests);
 
   for (final screenWidth in _screenWidths) {
     testWidgets('three numbers card at ${screenWidth.name}', (tester) async {

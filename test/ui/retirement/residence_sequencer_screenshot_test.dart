@@ -49,7 +49,7 @@ final _screenWidths = [
 const _macWindowHeight = 1700.0;
 
 void main() {
-  setUpAll(ETheme.loadFontsForWidgetTests);
+  setUpAll(ETheme.loadAssetsForWidgetTests);
 
   for (final screenWidth in _screenWidths) {
     testWidgets('residence sequencer at ${screenWidth.name}', (tester) async {

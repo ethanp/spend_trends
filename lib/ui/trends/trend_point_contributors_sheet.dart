@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:finances/domain/categories/category.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/domain/trends/trend_spend_rate.dart';
 import 'package:finances/ui/activity/recategorize_sheet.dart';
 import 'package:finances/ui/trends/trend_point_contributors.dart';
@@ -50,9 +52,6 @@ class const TrendPointContributorsSheet({
 
 class _TrendPointContributorsSheetState()
     extends ConsumerState<TrendPointContributorsSheet> {
-  /// Local category picks so rows update before the chart snapshot refreshes.
-  final Map<String, String> _categoryOverrides = {};
-
   @override
   Widget build(BuildContext context) {
     return AppSheetPanel(
@@ -124,13 +123,16 @@ class _TrendPointContributorsSheetState()
     final categoryById = {
       for (final category in categories) category.id: category,
     };
+    final List<BankTransaction> savedTransactions =
+        ref.watch(transactionsListProvider).value ?? const [];
     final TrendSpendRate spendRate = ref.watch(trendSpendRateProvider);
     final columnWidths = ContributorColumnWidths.measure(
       context,
       contributors: widget.contributors,
       spendRate: spendRate,
       categoryNameFor: (contributor) =>
-          _categoryFor(contributor, categoryById)?.name ?? 'Uncategorized',
+          _categoryFor(contributor, categoryById, savedTransactions)?.name ??
+          'Uncategorized',
     );
 
     return Expanded(
@@ -165,7 +167,11 @@ class _TrendPointContributorsSheetState()
                     spendRate: spendRate,
                     columnWidths: columnWidths,
                     showDivider: index < widget.contributors.length - 1,
-                    category: _categoryFor(contributor, categoryById),
+                    category: _categoryFor(
+                      contributor,
+                      categoryById,
+                      savedTransactions,
+                    ),
                     onCategorySelected: () => _changeCategory(contributor),
                   );
                 },
@@ -180,21 +186,36 @@ class _TrendPointContributorsSheetState()
   SpendCategory? _categoryFor(
     TrendPointContributor contributor,
     Map<String, SpendCategory> categoryById,
+    List<BankTransaction> savedTransactions,
   ) {
-    final categoryId =
-        _categoryOverrides[contributor.transaction.id] ??
-        contributor.transaction.categoryId;
+    final categoryId = _savedTransaction(
+      contributor,
+      savedTransactions,
+    ).categoryId;
     if (categoryId == null) return null;
     return categoryById[categoryId];
   }
 
+  /// The contributor's transaction as last saved. [contributor] holds it as it
+  /// was when the sheet opened, before any note or category edit made here.
+  BankTransaction _savedTransaction(
+    TrendPointContributor contributor,
+    List<BankTransaction> savedTransactions,
+  ) {
+    return savedTransactions.firstWhere(
+      (transaction) => transaction.id == contributor.transaction.id,
+      orElse: () => contributor.transaction,
+    );
+  }
+
   Future<void> _changeCategory(TrendPointContributor contributor) async {
-    final categoryId = await RecategorizeSheet.show(
+    await RecategorizeSheet.show(
       context,
       ref: ref,
-      transaction: contributor.transaction,
+      transaction: _savedTransaction(
+        contributor,
+        ref.read(transactionsListProvider).value ?? const [],
+      ),
     );
-    if (!mounted || categoryId == null) return;
-    setState(() => _categoryOverrides[contributor.transaction.id] = categoryId);
   }
 }

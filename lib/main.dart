@@ -10,7 +10,7 @@ import 'package:finances/ui/life_events/life_events_screen.dart';
 import 'package:finances/ui/retirement/retirement_screen.dart';
 import 'package:finances/ui/settings/settings_screen.dart';
 import 'package:finances/ui/trends/trends_screen.dart';
-import 'package:finances/data/sync/sync_config.dart';
+import 'package:finances/data/sync/powersync_schema.dart';
 
 const _mainTabs = <EMainTab>[
   EMainTab(icon: Icons.bar_chart, label: 'Trends', screen: TrendsScreen()),

@@ -8,7 +8,7 @@ import 'package:finances/ui/theme/finance_colors.dart';
 
 void main() {
   setUpAll(() async {
-    await ETheme.loadFontsForWidgetTests();
+    await ETheme.loadAssetsForWidgetTests();
   });
 
   testWidgets('renaming a long bank name on iPhone', (tester) async {

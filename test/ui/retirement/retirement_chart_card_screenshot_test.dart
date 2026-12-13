@@ -38,7 +38,7 @@ final _screens = [
 const _goldenKey = ValueKey('retirement-chart-golden');
 
 void main() {
-  setUpAll(ETheme.loadFontsForWidgetTests);
+  setUpAll(ETheme.loadAssetsForWidgetTests);
 
   for (final screen in _screens) {
     testWidgets('retirement chart at ${screen.name}', (tester) async {

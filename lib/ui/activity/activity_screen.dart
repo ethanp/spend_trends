@@ -248,7 +248,7 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final columnWidths = naturalColumnWidths.allocate(constraints.maxWidth);
-        return RefreshIndicator(
+        return EPullToRefresh(
           onRefresh: () => ActivityScreen.refresh(context, ref),
           child: ECopyableRowsSelectionArea(
             headerCells: ActivityTransactionTile.copiedHeaderCells,

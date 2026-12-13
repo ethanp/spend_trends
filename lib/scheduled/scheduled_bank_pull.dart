@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:powersync/powersync.dart';
-import 'package:finances/data/sync/sync_config.dart';
+import 'package:finances/data/sync/powersync_schema.dart';
 import 'package:finances/use_cases/simplefin_pull/pull_simplefin_transactions.dart';
 
 /// The Banks tab's "Pull bank transactions", run unattended on the home
