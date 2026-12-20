@@ -1,5 +1,5 @@
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:ethan_sync/ethan_sync.dart';
 import 'package:finances/agent_api/categorization_snapshot.dart';
 import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/categories/rule_change_plan.dart';

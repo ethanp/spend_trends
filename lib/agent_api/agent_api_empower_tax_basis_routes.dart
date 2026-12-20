@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 import 'package:finances/agent_api/agent_api_empower_routes.dart';
-import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:ethan_sync/ethan_sync.dart';
 import 'package:finances/agent_api/categorization_snapshot.dart';
 import 'package:finances/data/empower/empower_imports_folder.dart';
 import 'package:finances/data/empower/empower_tax_basis_import.dart';

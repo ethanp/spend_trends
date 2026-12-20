@@ -2,7 +2,7 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
-import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:ethan_sync/ethan_sync.dart';
 import 'package:finances/agent_api/categorization_snapshot.dart';
 import 'package:finances/agent_api/live_retirement.dart';
 import 'package:finances/agent_api/rule_change_request.dart';

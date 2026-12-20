@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
-import 'package:finances/agent_api/agent_api_json.dart';
+import 'package:ethan_sync/ethan_sync.dart';
 import 'package:finances/agent_api/live_retirement.dart';
 import 'package:finances/domain/accounts/account_tax_treatment.dart';
 import 'package:finances/domain/retirement/roth_conversion_comparison.dart';

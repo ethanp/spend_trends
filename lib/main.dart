@@ -1,7 +1,7 @@
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:finances/agent_api/agent_api_server.dart';
+import 'package:finances/agent_api/finances_agent_api_routes.dart';
 import 'package:finances/app_identity.dart';
 import 'package:finances/ui/activity/activity_screen.dart';
 import 'package:finances/ui/banks/banks_screen.dart';
@@ -32,6 +32,9 @@ void main() {
     syncConfig: (preferences) =>
         buildFinancesSyncConfig(preferences: preferences),
     home: const EMainTabScreen(tabs: _mainTabs),
-    beforeRunApp: AgentApiServer.startFromEnv,
+    beforeRunApp: (container) => AgentApiServer.startFromEnv(
+      defaultPort: FinancesAgentApiRoutes.defaultPort,
+      mountRoutes: FinancesAgentApiRoutes(container: container).mount,
+    ),
   ).launch();
 }

@@ -1,86 +1,13 @@
 #!/usr/bin/env node
-// Stdio MCP server over the Finances loopback agent API (the macOS app
-// must be open). Same contract as scripts/agent_api: the port comes from the
-// file the app writes in Application Support, not .env's AGENT_API_PORT, and
-// requests wait out a hot restart.
-//
-// No npm dependencies: MCP over stdio is newline-delimited JSON-RPC 2.0.
-import { readFileSync } from 'node:fs';
+// Stdio MCP server over the Finances loopback agent API (the macOS app must be
+// open). Same contract as scripts/agent_api: the port comes from the file the
+// app writes in Application Support, not .env's AGENT_API_PORT, and requests
+// wait out a hot restart. The server itself is ethan_sync's shared proxy; this
+// file declares the Finances tools.
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createInterface } from 'node:readline';
-
-const appRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const portFilePath = join(
-  homedir(),
-  'Library/Application Support/com.ethan.spend_trends/agent_api_port',
-);
-const defaultPort = 8791;
-const restartWaitSeconds = 30;
-const requestTimeoutMs = 120_000;
-
-function readAppEnv() {
-  const appEnv = {};
-  for (const line of readFileSync(join(appRoot, '.env'), 'utf8').split('\n')) {
-    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (match) appEnv[match[1]] = match[2].trim();
-  }
-  return appEnv;
-}
-
-// Re-read on every attempt: after a hot restart the app may serve on a new
-// free port and rewrite the file.
-function agentApiPort() {
-  try {
-    const portText = readFileSync(portFilePath, 'utf8').trim();
-    if (portText) return Number(portText);
-  } catch {}
-  return Number(readAppEnv().AGENT_API_PORT ?? defaultPort);
-}
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/// Resolves the base URL of a run that answers /health, polling for up to
-/// [restartWaitSeconds] (a hot restart leaves the port dead for a few seconds,
-/// and the previous run's socket can hang rather than refuse).
-async function liveBaseUrl() {
-  let lastError;
-  for (let attempt = 0; attempt < restartWaitSeconds; attempt++) {
-    const baseUrl = `http://127.0.0.1:${agentApiPort()}`;
-    try {
-      const health = await fetch(`${baseUrl}/health`, {
-        signal: AbortSignal.timeout(2000),
-      });
-      if (health.ok) return baseUrl;
-      lastError = new Error(`/health returned ${health.status}`);
-    } catch (error) {
-      lastError = error;
-    }
-    await sleep(1000);
-  }
-  throw new Error(
-    `Finances agent API not reachable after ${restartWaitSeconds}s ` +
-      `(is the macOS app open?): ${lastError?.message ?? lastError}`,
-  );
-}
-
-async function callAgentApi(method, pathAndQuery, body) {
-  const token = readAppEnv().AGENT_API_TOKEN;
-  if (!token) throw new Error(`AGENT_API_TOKEN missing from ${appRoot}/.env`);
-  const baseUrl = await liveBaseUrl();
-  const response = await fetch(`${baseUrl}${pathAndQuery}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: body === undefined || body === null ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(requestTimeoutMs),
-  });
-  const responseText = await response.text();
-  return { status: response.status, ok: response.ok, responseText };
-}
+import { runAgentApiMcpServer } from '../../ethan_sync/scripts/agent_api_mcp.mjs';
 
 function withQuery(path, queryParameters) {
   const search = new URLSearchParams();
@@ -229,76 +156,13 @@ const tools = [
   },
 ];
 
-const toolsByName = new Map(tools.map((tool) => [tool.name, tool]));
-
-async function callTool(toolName, toolArguments) {
-  const tool = toolsByName.get(toolName);
-  if (!tool) throw new Error(`Unknown tool ${toolName}`);
-  const [method, pathAndQuery, body] = tool.toRequest(toolArguments ?? {});
-  try {
-    const agentResponse = await callAgentApi(method, pathAndQuery, body);
-    const statusLine = agentResponse.ok ? '' : `HTTP ${agentResponse.status}\n`;
-    return {
-      content: [{ type: 'text', text: statusLine + agentResponse.responseText }],
-      isError: !agentResponse.ok,
-    };
-  } catch (error) {
-    return { content: [{ type: 'text', text: String(error?.message ?? error) }], isError: true };
-  }
-}
-
-function send(message) {
-  process.stdout.write(JSON.stringify(message) + '\n');
-}
-
-async function handleRpc(rpc) {
-  switch (rpc.method) {
-    case 'initialize':
-      return {
-        protocolVersion: rpc.params?.protocolVersion ?? '2025-06-18',
-        capabilities: { tools: {} },
-        serverInfo: { name: 'finances', version: '1.0.0' },
-        instructions:
-          'Typed access to the running Finances macOS app (finances: FIRE age, retirement, categories, rules). Call get_context before categorizing.',
-      };
-    case 'ping':
-      return {};
-    case 'tools/list':
-      return {
-        tools: tools.map(({ name, description, inputSchema }) => ({
-          name,
-          description,
-          inputSchema,
-        })),
-      };
-    case 'tools/call':
-      return callTool(rpc.params?.name, rpc.params?.arguments);
-    default: {
-      const unknownMethod = new Error(`Method not found: ${rpc.method}`);
-      unknownMethod.code = -32601;
-      throw unknownMethod;
-    }
-  }
-}
-
-createInterface({ input: process.stdin }).on('line', async (line) => {
-  if (!line.trim()) return;
-  let rpc;
-  try {
-    rpc = JSON.parse(line);
-  } catch {
-    send({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
-    return;
-  }
-  // Notifications (no id) need no reply.
-  if (rpc.id === undefined || rpc.id === null) return;
-  try {
-    send({ jsonrpc: '2.0', id: rpc.id, result: await handleRpc(rpc) });
-  } catch (error) {
-    send({
-      jsonrpc: '2.0',
-      id: rpc.id,
-      error: { code: error.code ?? -32603, message: String(error?.message ?? error) },
-    });
-  }
+runAgentApiMcpServer({
+  serverName: 'finances',
+  version: '1.0.0',
+  instructions:
+    'Typed access to the running Finances macOS app (finances: FIRE age, retirement, categories, rules). Call get_context before categorizing.',
+  appRoot: join(dirname(fileURLToPath(import.meta.url)), '..'),
+  portFilePath: join(homedir(), 'Library/Application Support/com.ethan.spend_trends/agent_api_port'),
+  defaultPort: 8791,
+  tools,
 });
