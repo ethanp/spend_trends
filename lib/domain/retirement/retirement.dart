@@ -200,14 +200,25 @@ class Retirement({
   }
 
   /// What retiring at [RetirementAssumptions.retirementAge] asks of today's
-  /// budget; null without a birth date.
+  /// budget. Null without a birth date or if no budget can last.
   late final RetirementSavingsTarget? savingsTarget = () {
     if (currentAge == null || years.isEmpty) return null;
-    final takeHomeAnnual = _takeHomeAnnualOn(start.today);
+    final int? maxAnnual = maximumSolventDollars(
+      retirementAge: assumptions.retirementAge,
+      assumptionsForDollars: (annual) =>
+          assumptions.merged({'spendingOverrideAnnualDollars': annual}),
+    );
+    if (maxAnnual == null) return null;
     return RetirementSavingsTarget(
       retirementAge: assumptions.retirementAge,
-      maxNonHousingSpendingAnnual: _maxSpendingRetiringOnPlan(takeHomeAnnual),
-      takeHomeAnnual: takeHomeAnnual,
+      maxNonHousingSpendingAnnual: Retirement(
+        start: start,
+        lifePlan: lifePlan,
+        assumptions: assumptions.merged({
+          'spendingOverrideAnnualDollars': maxAnnual,
+        }),
+      ).lifestyleIn(years.first.year),
+      takeHomeAnnual: _takeHomeAnnualOn(start.today),
       housingAnnual: years.first.housing,
       mortgagePrincipalAnnual: years.first.mortgagePrincipal,
       payrollContributionsAnnual: start.payrollContributionsAnnual,
@@ -231,30 +242,52 @@ class Retirement({
       ),
   };
 
+  /// Non-housing lifestyle only, before children, insurance and taxes.
+  double lifestyleIn(int year) {
+    final LifeEvent? residence = lifePlanWithPlannedResidences.residenceOn(
+      DateTime(year, 7, 1),
+    );
+    final double base =
+        _plannedLifestyleSpending[residence?.id] ??
+        baseNonHousingSpendingAnnual;
+    if (assumptions.spendingChanges.isEmpty) return base;
+    final int changeCents = assumptions.spendingChanges.fold(
+      0,
+      (total, change) => total + change.centsIn(year),
+    );
+    return base + changeCents / 100;
+  }
+
   /// The job event's take-home on [day], or the last 365 days' without one.
   double _takeHomeAnnualOn(DateTime day) =>
       lifePlan.jobOn(day)?.takeHomeAnnual.toDouble() ?? start.takeHomeAnnual;
 
-  /// Highest yearly non-housing spending (kept for life) that still retires
-  /// at the planned age without running out, to the nearest \$100.
-  double _maxSpendingRetiringOnPlan(double takeHomeAnnual) {
-    bool staysSolvent(double spendingAnnual) => Retirement(
+  /// Largest whole-dollar budget whose savings last through the end age.
+  /// The caller supplies an increasing expense (annual or monthly). Null if
+  /// even zero fails, or if there are no years left to model.
+  int? maximumSolventDollars({
+    required int retirementAge,
+    required RetirementAssumptions Function(int) assumptionsForDollars,
+  }) {
+    if (years.isEmpty || retirementAge >= assumptions.endAge) return null;
+    bool staysSolvent(int dollars) => Retirement(
       start: start,
       lifePlan: lifePlan,
-      assumptions: assumptions.merged({
-        'spendingOverrideAnnualDollars': spendingAnnual.round(),
-      }),
-    ).years.every((year) => year.liquid >= 0);
+      assumptions: assumptionsForDollars(dollars),
+    )._lastsRetiringAt(retirementAge);
 
-    if (!staysSolvent(0)) return 0;
-    var solvent = 0.0;
-    var insolvent = math.max(takeHomeAnnual, 100000.0);
+    if (!staysSolvent(0)) return null;
+    var solvent = 0;
+    var insolvent = 10000;
     while (staysSolvent(insolvent)) {
+      if (insolvent >= 1 << 48) {
+        throw StateError('No upper bound found for spending.');
+      }
       solvent = insolvent;
       insolvent *= 2;
     }
-    while (insolvent - solvent > 100) {
-      final middle = (solvent + insolvent) / 2;
+    while (insolvent - solvent > 1) {
+      final int middle = (solvent + insolvent) ~/ 2;
       if (staysSolvent(middle)) {
         solvent = middle;
       } else {
@@ -406,8 +439,7 @@ class _YearByYear({
       _savings.traditional += retirement.start.payrollContributionsAnnual;
     }
     final double spending =
-        (retirement._plannedLifestyleSpending[residence?.id] ??
-            retirement.baseNonHousingSpendingAnnual) +
+        retirement.lifestyleIn(year) +
         retirement.lifePlanWithPlannedResidences.childCostsIn(year) +
         (marketplaceCoverage?.benchmarkPremiumAnnual ?? 0) +
         (age >= Retirement._medicareFromAge ? _medicareAnnual : 0);

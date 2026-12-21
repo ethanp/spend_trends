@@ -32,7 +32,7 @@ void main() {
     expect(sections.map((section) => section.title), [
       'Fixed Costs',
       'Investments',
-      'Guilt-free',
+      'Discretionary',
       'Not spending',
       'No spending area',
     ]);
@@ -43,7 +43,7 @@ void main() {
         .toList();
     expect(namesIn('Fixed Costs'), ['Housing']);
     expect(namesIn('Investments'), ['Investments']);
-    expect(namesIn('Guilt-free'), ['Dining']);
+    expect(namesIn('Discretionary'), ['Dining']);
     expect(namesIn('Not spending'), ['Income', 'Transfer']);
     expect(namesIn('No spending area'), ['New']);
   });

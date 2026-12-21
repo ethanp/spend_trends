@@ -53,6 +53,10 @@ class BankTransaction({
   bool get isEmpowerImport => externalId.startsWith('empower:');
 
   bool get isOutflow => amountCents < 0;
+
+  /// The merchant name to show, falling back to the bank's own text.
+  String get merchantLabel =>
+      normalizedMerchant.isEmpty ? rawDescription : normalizedMerchant;
   bool get isInflow => amountCents > 0;
   bool get isZeroAmount => amountCents == 0;
 

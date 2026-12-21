@@ -137,7 +137,7 @@ void main() {
     test('bridge HTML error page shows its title and retry advice', () async {
       final client = SimpleFinClient(
         httpClient: _BridgeOutageClient(),
-        serverErrorRetryDelays: const [],
+        transientFailureRetryDelays: const [],
       );
       await expectLater(
         client.fetchAccounts(
@@ -169,7 +169,7 @@ void main() {
         final outageClient = _BridgeOutageClient(failuresBeforeSuccess: 2);
         final client = SimpleFinClient(
           httpClient: outageClient,
-          serverErrorRetryDelays: threeImmediateRetries,
+          transientFailureRetryDelays: threeImmediateRetries,
         );
 
         final accountSet = await client.fetchAccounts(accessUrl: accessUrl);
@@ -183,7 +183,7 @@ void main() {
       final outageClient = _BridgeOutageClient();
       final client = SimpleFinClient(
         httpClient: outageClient,
-        serverErrorRetryDelays: threeImmediateRetries,
+        transientFailureRetryDelays: threeImmediateRetries,
       );
 
       await expectLater(
@@ -199,6 +199,47 @@ void main() {
       expect(outageClient.requestCount, 4);
     });
   });
+  group('dropped connection retries', () {
+    final accessUrl = Uri.parse(
+      'https://demo:demo@bridge.simplefin.org/simplefin',
+    );
+    const twoImmediateRetries = [Duration.zero, Duration.zero];
+
+    test('a fresh request after a dropped connection succeeds', () async {
+      final droppingClient = _DroppingConnectionClient(dropsBeforeSuccess: 1);
+      final client = SimpleFinClient(
+        httpClient: droppingClient,
+        transientFailureRetryDelays: twoImmediateRetries,
+      );
+
+      final accountSet = await client.fetchAccounts(accessUrl: accessUrl);
+
+      expect(accountSet.accounts, isEmpty);
+      expect(droppingClient.requestCount, 2);
+    });
+
+    test('a connection that stays down fails without showing the URL', () async {
+      final droppingClient = _DroppingConnectionClient(dropsBeforeSuccess: 9);
+      final client = SimpleFinClient(
+        httpClient: droppingClient,
+        transientFailureRetryDelays: twoImmediateRetries,
+      );
+
+      await expectLater(
+        client.fetchAccounts(accessUrl: accessUrl),
+        throwsA(
+          isA<SimpleFinFetchException>().having(
+            (exception) => exception.message,
+            'message',
+            'Lost the connection to SimpleFIN (Bad file descriptor). Check '
+                'the network and pull again.',
+          ),
+        ),
+      );
+      expect(droppingClient.requestCount, 3);
+    });
+  });
+
   group('bridge self-redirects while preparing accounts', () {
     final accessUrl = Uri.parse(
       'https://demo:demo@bridge.simplefin.org/simplefin',
@@ -305,6 +346,21 @@ class _FakeClaimClient() extends http.BaseClient {
     expect(request.method, 'GET');
     expect(request.headers['Authorization'], isNotNull);
     expect(request.url.userInfo, isEmpty);
+    final body = utf8.encode('{"errlist":[],"accounts":[]}');
+    return http.StreamedResponse(Stream<List<int>>.fromIterable([body]), 200);
+  }
+}
+
+class _DroppingConnectionClient({required final int dropsBeforeSuccess})
+    extends http.BaseClient {
+  int requestCount = 0;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requestCount++;
+    if (requestCount <= dropsBeforeSuccess) {
+      throw http.ClientException('Bad file descriptor', request.url);
+    }
     final body = utf8.encode('{"errlist":[],"accounts":[]}');
     return http.StreamedResponse(Stream<List<int>>.fromIterable([body]), 200);
   }

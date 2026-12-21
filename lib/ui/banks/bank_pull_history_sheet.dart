@@ -63,7 +63,7 @@ class _BankPullHistorySheetState() extends ConsumerState<BankPullHistorySheet> {
               ? Padding(
                   padding: const EdgeInsets.all(ELayout.spaceLg),
                   child: Text(
-                    'No bank pulls yet. Pull from the Banks tab.',
+                    'No bank pulls yet. Pull from Banks.',
                     style: EText.body.medium,
                   ),
                 )
@@ -91,7 +91,7 @@ class _BankPullHistorySheetState() extends ConsumerState<BankPullHistorySheet> {
         Padding(
           padding: const EdgeInsets.all(ELayout.spaceLg),
           child: Text(
-            'Start a pull from the Banks tab to see live progress there.',
+            'Start a pull from Banks to see live progress there.',
             style: EText.caption,
           ),
         ),

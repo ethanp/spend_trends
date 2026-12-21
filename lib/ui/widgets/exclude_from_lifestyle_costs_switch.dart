@@ -24,7 +24,7 @@ class const ExcludeFromLifestyleCostsSwitch({
               ELayout.vSpace.xs,
               Text(
                 'Keeps the category but leaves its rows out of Fixed costs, '
-                'Guilt-free, and the FIRE baseline.',
+                'Discretionary, and the FIRE baseline.',
                 style: EText.caption,
               ),
             ],

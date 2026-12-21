@@ -42,7 +42,6 @@ class TrendChartCatalog._() {
   static const fireSavingsIncomeShare = 0.25;
 
   static const allSpendLineColor = Color(0xFF8B1E2D);
-  static const uncategorizedLineColor = Color(0xFF9AA0A6);
   static const incomeLineColor = Color(0xFF3FB37F);
   static const spendingLineColor = FinanceColors.housing;
   static const transferLineColor = Color(0xFF7B8CDE);

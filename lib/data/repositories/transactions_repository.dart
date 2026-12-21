@@ -4,7 +4,7 @@ import 'package:finances/domain/transactions/transaction.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:powersync/powersync.dart';
+import 'package:powersync/sqlite_async.dart';
 import 'package:finances/data/sync/spend_data_changed.dart';
 
 const _log = ELogger('TransactionsRepository');
@@ -20,14 +20,14 @@ class const _MonthFlowTotals({
   required final Map<String, int> spentByAccount,
 });
 
-class TransactionsRepository(final PowerSyncDatabase _powerSync) {
+class TransactionsRepository(final SqliteConnection _localDatabase) {
   Future<List<BankTransaction>> listAll({int? limit}) async {
     final sql = StringBuffer(
       'SELECT * FROM transactions ORDER BY posted_at DESC, id DESC',
     );
     if (limit != null) sql.write(' LIMIT $limit');
     final stopwatch = Stopwatch()..start();
-    final transactionRows = await _powerSync.getAll(sql.toString());
+    final transactionRows = await _localDatabase.getAll(sql.toString());
     final int queryMs = stopwatch.elapsedMilliseconds;
     final transactions = transactionRows.map(_fromRow).toList();
     _log.log(
@@ -50,7 +50,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
     DateTime start,
     DateTime end,
   ) async {
-    final transactionRows = await _powerSync.getAll(
+    final transactionRows = await _localDatabase.getAll(
       '''
       SELECT * FROM transactions
       WHERE imported_at >= ? AND imported_at <= ?
@@ -69,7 +69,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
     DateTime start,
     DateTime end,
   ) async {
-    final transactionRows = await _powerSync.getAll(
+    final transactionRows = await _localDatabase.getAll(
       '''
       SELECT * FROM transactions
       WHERE posted_at >= ? AND posted_at < ?
@@ -87,7 +87,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<List<BankTransaction>> listForAccount(String accountId) async {
-    final transactionRows = await _powerSync.getAll(
+    final transactionRows = await _localDatabase.getAll(
       'SELECT * FROM transactions WHERE account_id = ?',
       [accountId],
     );
@@ -96,7 +96,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
 
   Future<List<BankTransaction>> listByIds(Set<String> transactionIds) async {
     if (transactionIds.isEmpty) return const [];
-    final transactionRows = await _powerSync.getAll(
+    final transactionRows = await _localDatabase.getAll(
       'SELECT * FROM transactions WHERE id IN '
       '(${List.filled(transactionIds.length, '?').join(', ')})',
       transactionIds.toList(),
@@ -108,7 +108,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
     required String accountId,
     required String externalId,
   }) async {
-    final row = await _powerSync.getOptional(
+    final row = await _localDatabase.getOptional(
       '''
       SELECT * FROM transactions
       WHERE account_id = ? AND external_id = ?
@@ -129,7 +129,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   /// Presence map for import skip + note backfill without per-row lookups.
   Future<Map<String, TransactionPresence>>
   presenceByAccountExternalKey() async {
-    final transactionRows = await _powerSync.getAll(
+    final transactionRows = await _localDatabase.getAll(
       'SELECT id, account_id, external_id, note FROM transactions',
     );
     return {
@@ -145,7 +145,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   /// Inserts rows that are known not to exist yet (no pre-read).
   Future<void> insertTransactions(List<BankTransaction> transactions) async {
     if (transactions.isEmpty) return;
-    await _powerSync.writeTransaction((tx) async {
+    await _localDatabase.writeTransaction((tx) async {
       for (final transaction in transactions) {
         await tx.execute(
           '''
@@ -184,7 +184,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
     Map<String, String> externalIdByTransactionId,
   ) async {
     if (externalIdByTransactionId.isEmpty) return;
-    await _powerSync.writeTransaction((tx) async {
+    await _localDatabase.writeTransaction((tx) async {
       for (final entry in externalIdByTransactionId.entries) {
         await tx.execute(
           'UPDATE transactions SET external_id = ? WHERE id = ?',
@@ -202,7 +202,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
       externalId: transaction.externalId,
     );
     final id = existingTransaction?.id ?? transaction.id;
-    await _powerSync.upsert('transactions', {
+    await _localDatabase.upsert('transactions', {
       'id': id,
       'account_id': transaction.accountId,
       'external_id': transaction.externalId,
@@ -238,7 +238,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
     required String transactionId,
     required String? note,
   }) async {
-    await _powerSync.execute('UPDATE transactions SET note = ? WHERE id = ?', [
+    await _localDatabase.execute('UPDATE transactions SET note = ? WHERE id = ?', [
       _normalizedNote(note),
       transactionId,
     ]);
@@ -247,7 +247,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   /// Applies many note updates in one write transaction.
   Future<void> setNotes(Map<String, String> noteByTransactionId) async {
     if (noteByTransactionId.isEmpty) return;
-    await _powerSync.writeTransaction((tx) async {
+    await _localDatabase.writeTransaction((tx) async {
       for (final entry in noteByTransactionId.entries) {
         final normalized = _normalizedNote(entry.value);
         if (normalized == null) continue;
@@ -275,7 +275,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<List<BankTransaction>> listCategorizedByRule(String ruleId) async {
-    final transactionRows = await _powerSync.getAll(
+    final transactionRows = await _localDatabase.getAll(
       'SELECT * FROM transactions WHERE category_rule_id = ? '
       'ORDER BY posted_at DESC',
       [ruleId],
@@ -286,7 +286,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   /// Writes the rule-derived category for each moved transaction in one batch.
   Future<void> setCategories(List<RecategorizedTransaction> moves) async {
     if (moves.isEmpty) return;
-    await _powerSync.writeTransaction((tx) async {
+    await _localDatabase.writeTransaction((tx) async {
       for (final move in moves) {
         await tx.execute(
           'UPDATE transactions SET category_id = ?, category_rule_id = ?, '
@@ -303,7 +303,7 @@ class TransactionsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<void> deleteTransaction(String transactionId) async {
-    await _powerSync.execute('DELETE FROM transactions WHERE id = ?', [
+    await _localDatabase.execute('DELETE FROM transactions WHERE id = ?', [
       transactionId,
     ]);
   }

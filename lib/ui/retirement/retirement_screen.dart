@@ -24,7 +24,7 @@ class const RetirementScreen() extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       appBar: const EAppHeader(
         eyebrow: AppIdentity.displayName,
-        title: 'Retirement',
+        title: 'Plan',
         extraActionLines: 1,
         leading: ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
@@ -35,7 +35,7 @@ class const RetirementScreen() extends ConsumerWidget {
         child: retirementAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) => ELoadErrorView(
-            screenName: 'Retirement',
+            screenName: 'Plan',
             error: error,
             stackTrace: stackTrace,
           ),
@@ -69,12 +69,12 @@ class const RetirementScreen() extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: ELayout.spaceLg,
       children: [
-        if (retirement.currentAge != null)
+        if (retirement.years.isNotEmpty)
           RetirementChartCard(retirement: retirement),
         EBalancedRowsTileGrid(
           minTileWidth: 400,
           tiles: [
-            if (retirement.currentAge != null)
+            if (retirement.years.isNotEmpty)
               RothConversionCard(retirement: retirement),
             RetirementStartingPointCard(retirement: retirement),
           ],

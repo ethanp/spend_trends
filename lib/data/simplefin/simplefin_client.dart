@@ -19,8 +19,9 @@ class const _FetchWindow({final int? startUnix, final int? endUnix});
 class SimpleFinClient({
   http.Client? httpClient,
 
-  /// Waits before each retry of a bridge server error (HTTP 5xx).
-  final List<Duration> serverErrorRetryDelays = const [
+  /// Waits before each retry of a bridge server error (HTTP 5xx) or a dropped
+  /// connection.
+  final List<Duration> transientFailureRetryDelays = const [
     Duration(seconds: 10),
     Duration(seconds: 20),
     Duration(seconds: 30),
@@ -121,19 +122,25 @@ class SimpleFinClient({
       balancesOnly: balancesOnly,
       accountIds: accountIds,
     );
-    return _fetchAccountSetRetryingServerErrors(
+    return _fetchAccountSetRetryingTransientFailures(
       accessUrl: accessUrl,
       requestUrl: requestUrl,
       onBytes: onBytes,
     );
   }
 
-  Future<SimpleFinAccountSet> _fetchAccountSetRetryingServerErrors({
+  /// Retries bridge server errors and dropped connections; the GET is safe to
+  /// repeat. A connection that stays down surfaces as a
+  /// [SimpleFinFetchException], so callers handle one failure type and the
+  /// request URL stays out of what the user reads.
+  Future<SimpleFinAccountSet> _fetchAccountSetRetryingTransientFailures({
     required Uri accessUrl,
     required Uri requestUrl,
     void Function(int bytesReceived, int? contentLength)? onBytes,
   }) async {
     for (var retryIndex = 0; ; retryIndex++) {
+      final bool canRetry = retryIndex < transientFailureRetryDelays.length;
+      final String failure;
       try {
         final response = await _getAccountsResponse(
           accessUrl: accessUrl,
@@ -142,17 +149,22 @@ class SimpleFinClient({
         );
         return _accountSetFromResponse(response);
       } on SimpleFinFetchException catch (error) {
-        if (!error.isServerError ||
-            retryIndex >= serverErrorRetryDelays.length) {
-          rethrow;
+        if (!error.isServerError || !canRetry) rethrow;
+        failure = error.message;
+      } on http.ClientException catch (error) {
+        failure = 'Lost the connection to SimpleFIN (${error.message}).';
+        if (!canRetry) {
+          throw SimpleFinFetchException(
+            '$failure Check the network and pull again.',
+          );
         }
-        final retryDelay = serverErrorRetryDelays[retryIndex];
-        _logger.warn(
-          '${error.message} Retry ${retryIndex + 1} of '
-          '${serverErrorRetryDelays.length} in ${retryDelay.inSeconds}s',
-        );
-        await Future<void>.delayed(retryDelay);
       }
+      final retryDelay = transientFailureRetryDelays[retryIndex];
+      _logger.warn(
+        '$failure Retry ${retryIndex + 1} of '
+        '${transientFailureRetryDelays.length} in ${retryDelay.inSeconds}s',
+      );
+      await Future<void>.delayed(retryDelay);
     }
   }
 

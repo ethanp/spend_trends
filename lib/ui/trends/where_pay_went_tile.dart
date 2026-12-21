@@ -24,7 +24,7 @@ class const WherePayWentTile({
       spacing: ELayout.spaceSm,
       children: [
         Text(
-          'Where pay went',
+          'Monthly pay',
           style: typeScale.apply(
             EText.body.medium.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -118,6 +118,10 @@ class const WherePayWentTile({
           value: totals.centsByArea[area]!.toDouble(),
           color: area.color,
         ),
+      EDonutSlice(
+        value: totals.unclassifiedCents.toDouble(),
+        color: EColors.textMuted,
+      ),
       EDonutSlice(
         value: totals.excludedFromLifestyleCents.toDouble(),
         color: FinanceColors.excludedFromLifestyleCosts,

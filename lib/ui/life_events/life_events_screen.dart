@@ -1,10 +1,10 @@
+import 'package:finances/ui/trends/explore_comparison_selection.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/app_identity.dart';
-import 'package:finances/ui/retirement/fire_outlook_card.dart';
 import 'package:finances/domain/retirement/life_event.dart';
 import 'package:finances/ui/life_events/life_event_form_sheet.dart';
 import 'package:finances/ui/theme/life_event_lane_color.dart';
@@ -14,7 +14,8 @@ import 'package:finances/data/repositories/life_events_repository.dart';
 
 const _logger = ELogger('LifeEventsScreen');
 
-class const LifeEventsScreen() extends ConsumerWidget {
+class const LifeEventsScreen({required final VoidCallback onExploreSelected})
+    extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lifeEventsAsync = ref.watch(lifeEventsProvider);
@@ -24,11 +25,9 @@ class const LifeEventsScreen() extends ConsumerWidget {
       appBar: EAppHeader(
         eyebrow: AppIdentity.displayName,
         title: 'Life Events',
-        extraActionLines: 1,
         leading: const ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
         actions: [
-          const FireOutlookCard(),
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () => LifeEventFormSheet.show(context, ref: ref),
@@ -51,15 +50,20 @@ class const LifeEventsScreen() extends ConsumerWidget {
               ),
             );
           },
-          data: (lifeEvents) => _LifeEventsBody(lifeEvents: lifeEvents),
+          data: (lifeEvents) => _LifeEventsBody(
+            lifeEvents: lifeEvents,
+            onExploreSelected: onExploreSelected,
+          ),
         ),
       ),
     );
   }
 }
 
-class const _LifeEventsBody({required final List<LifeEvent> lifeEvents})
-    extends ConsumerWidget {
+class const _LifeEventsBody({
+  required final VoidCallback onExploreSelected,
+  required final List<LifeEvent> lifeEvents,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListView(
@@ -86,7 +90,7 @@ class const _LifeEventsBody({required final List<LifeEvent> lifeEvents})
           ),
           ELayout.vSpace.xs,
           Text(
-            'Homes, jobs, and other dates show as lanes on Trends.',
+            'Homes, jobs, and other dates show on your spending history.',
             style: EText.caption,
           ),
           ELayout.vSpace.md,
@@ -127,6 +131,12 @@ class const _LifeEventsBody({required final List<LifeEvent> lifeEvents})
         if (index > 0) ELayout.vSpace.sm,
         _LifeEventListTile(
           lifeEvent: laneLifeEvents[index],
+          onCompared: () {
+            ref
+                .read(exploreComparisonSelectionProvider.notifier)
+                .selectEvent(laneLifeEvents[index]);
+            onExploreSelected();
+          },
           onActivated: () => LifeEventFormSheet.show(
             context,
             ref: ref,
@@ -141,6 +151,7 @@ class const _LifeEventsBody({required final List<LifeEvent> lifeEvents})
 class const _LifeEventListTile({
   required final LifeEvent lifeEvent,
   required final VoidCallback onActivated,
+  required final VoidCallback onCompared,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -151,9 +162,17 @@ class const _LifeEventListTile({
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            lifeEvent.title,
-            style: EText.section.copyWith(fontWeight: FontWeight.w600),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  lifeEvent.title,
+                  style: EText.section.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              if (lifeEvent.startedOn.isBefore(DateTime.now()))
+                TextButton(onPressed: onCompared, child: const Text('Compare')),
+            ],
           ),
           ELayout.vSpace.xs,
           Text(

@@ -1,32 +1,34 @@
-import 'package:ethan_utils/ethan_utils.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:finances/domain/accounts/account.dart';
-import 'package:finances/domain/accounts/account_kind.dart';
-import 'package:finances/domain/categories/category.dart';
-import 'package:finances/domain/categories/conscious_spending_area.dart';
-import 'package:finances/domain/retirement/life_event.dart';
-import 'package:finances/domain/accounts/owned_asset.dart';
-import 'package:finances/domain/accounts/owned_asset_kind.dart';
-import 'package:finances/domain/categories/special_category.dart';
-import 'package:finances/domain/transactions/transaction.dart';
-import 'package:finances/data/repositories/imported_net_worth_days_repository.dart';
-import 'package:finances/ui/trends/trends_providers.dart';
-import 'package:finances/ui/trends/trends_screen.dart';
-import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:ethan_ui/testing.dart';
+import 'package:ethan_utils/ethan_utils.dart';
 import 'package:finances/data/repositories/accounts_repository.dart';
 import 'package:finances/data/repositories/account_balance_snapshots_repository.dart';
-import 'package:finances/ui/banks/connection_status.dart';
 import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/data/repositories/imported_net_worth_days_repository.dart';
 import 'package:finances/data/repositories/life_events_repository.dart';
 import 'package:finances/data/repositories/owned_assets_repository.dart';
+import 'package:finances/data/repositories/transactions_repository.dart';
+import 'package:finances/domain/categories/conscious_spending_numbers.dart';
+import 'package:finances/domain/retirement/retirement.dart';
+import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/trends/spending_comparison.dart';
+import 'package:finances/ui/activity/activity_browse_data_provider.dart';
+import 'package:finances/ui/finance_navigation.dart';
+import 'package:finances/ui/activity/activity_screen.dart';
+import 'package:finances/ui/trends/category_comparison_detail.dart';
+import 'package:finances/ui/retirement/spending_preview_screen.dart';
+import 'package:finances/domain/retirement/spending_preview.dart';
+import 'package:finances/ui/retirement/retirement_providers.dart';
+import 'package:finances/ui/trends/build_trends_charts.dart';
+import 'package:finances/ui/trends/spending_comparison_provider.dart';
+import 'package:finances/ui/trends/trends_providers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Tall enough for the three-numbers card and the first trend chart.
-const _screenshotSize = Size(390, 1600);
+import '../../domain/trends/dining_household.dart';
 
 void main() {
   setUpAll(() async {
@@ -34,257 +36,232 @@ void main() {
     dotenv.loadFromString(envString: '', isOptional: true);
   });
 
-  testWidgets('writes trends overview for README', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.binding.setSurfaceSize(_screenshotSize);
-
-    final fixtures = _OverviewSpend();
-    try {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            transactionsListProvider.overrideWith(
-              (ref) async => fixtures.transactions,
-            ),
-            categoriesListProvider.overrideWith(
-              (ref) async => fixtures.categories,
-            ),
-            accountsMapProvider.overrideWith((ref) async => fixtures.accounts),
-            accountBalanceSnapshotsProvider.overrideWith(
-              (ref) async => const [],
-            ),
-            importedNetWorthDaysProvider.overrideWith((ref) async => const []),
-            ownedAssetsListProvider.overrideWith(
-              (ref) async => fixtures.ownedAssets,
-            ),
-            lifeEventsProvider.overrideWith((ref) async => fixtures.lifeEvents),
-            syncStatusDetailsProvider.overrideWithValue(
-              SyncStatusDetails(
-                phase: SyncPhase.synced,
-                caption: 'Synced',
-                connected: true,
-              ),
-            ),
-            connectionStatusProvider.overrideWith(
-              (ref) async => ConnectionStatus(
-                isConnected: true,
-                fromEnv: false,
-                accounts: fixtures.accounts.values.toList(),
-                errors: const [],
-              ),
-            ),
-          ],
-          child: MaterialApp(
-            theme: ETheme.material3Dark,
-            debugShowCheckedModeBanner: false,
-            home: const Material(
-              color: EColors.background,
-              child: TrendsScreen(),
-            ),
-          ),
-        ),
-      );
-      final ProviderContainer container = ProviderScope.containerOf(
-        tester.element(find.byType(TrendsScreen)),
-      );
-      // Both compute in Isolate.run, which never finishes under fake async.
-      for (
-        var attempt = 0;
-        attempt < 100 &&
-            !(container.read(trendsChartBundleProvider).hasValue &&
-                container.read(consciousSpendingNumbersProvider).hasValue);
-        attempt++
-      ) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+  testWidgets(
+    'A dining comparison survives Activity, a plan preview, and a window resize',
+    (tester) async {
+      EScreenFixture.ethansIphone.apply(tester);
+      try {
+        await tester.pumpWidget(
+          const _HouseholdApp(household: DiningHousehold.trip),
         );
-        await tester.pump();
+        await tester.pumpAndSettle();
+        final dining = find.text('Dining').first;
+        if (dining.hitTestable().evaluate().isEmpty) {
+            await tester.drag(find.byType(ListView).last, const Offset(0, -310));
+          }
+        await tester.pumpAndSettle();
+        await tester.tap(dining);
+        await tester.pumpAndSettle();
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(FinanceNavigation)),
+        );
+        final periods = container.read(comparisonPeriodsProvider);
+        final baseline = container.read(retirementProvider).requireValue;
+        final activity = find
+            .descendant(
+              of: find.byType(CategoryComparisonDetail),
+              matching: find.text('View in Activity'),
+            )
+            .first;
+        if (activity.hitTestable().evaluate().isEmpty) {
+          await tester.drag(find.byType(ListView).last, const Offset(0, -290));
+        }
+        await tester.pumpAndSettle();
+        await tester.tap(activity);
+        await tester.pumpAndSettle();
+        expect(find.byType(ActivityScreen), findsOneWidget);
+        expect(find.text('Dining'), findsWidgets);
+        expect(find.text('Monthly rent'), findsNothing);
+        await tester.tap(find.byType(BackButton).first);
+        await tester.pumpAndSettle();
+        final preview = find.text('Preview in Plan').first;
+        if (preview.hitTestable().evaluate().isEmpty) {
+          await tester.drag(find.byType(ListView).last, const Offset(0, -290));
+        }
+        await tester.pumpAndSettle();
+        await tester.tap(preview);
+        await tester.pumpAndSettle();
+        expect(find.byType(SpendingPreviewScreen), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        tester.view.physicalSize = const Size(4200, 2700);
+        await tester.pumpAndSettle();
+        expect(find.byType(CategoryComparisonDetail), findsOneWidget);
+        expect(container.read(comparisonPeriodsProvider), same(periods));
+        expect(container.read(retirementProvider).requireValue, same(baseline));
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
       }
-      await tester.pumpAndSettle();
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile('../../../screenshots/trends.png'),
-      );
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
+    },
+  );
+
+  testWidgets(
+    'Life Events opens a comparison and returns to the same event list',
+    (tester) async {
+      EScreenFixture.ethansIphone.apply(tester);
+      try {
+        await tester.pumpWidget(
+          const _HouseholdApp(household: DiningHousehold.trip),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Life Events'));
+        await tester.pumpAndSettle();
+        final compare = find.widgetWithText(TextButton, 'Compare').first;
+        await Scrollable.ensureVisible(tester.element(compare), alignment: 0.4);
+        await tester.tap(compare);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Before '), findsWidgets);
+        await tester.tap(find.byType(BackButton).first);
+        await tester.pumpAndSettle();
+        expect(find.text('City apartment'), findsOneWidget);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    },
+  );
+
+  final screens = [
+    EScreenFixture.ethansIphone,
+    EScreenFixture.macWindow(width: 960, height: 800),
+    EScreenFixture.macWindow(width: 1512, height: 920),
+  ];
+  for (final screen in screens) {
+    for (final household in DiningHousehold.values) {
+      final String name =
+          '${household.name}_${screen.logicalSize.width.round()}';
+      testWidgets('Overview to Dining and back $name', (tester) async {
+        screen.apply(tester);
+        try {
+          await tester.pumpWidget(_HouseholdApp(household: household));
+          await tester.pumpAndSettle();
+          expect(find.text('What changed'), findsOneWidget);
+          expect(find.text('Dining'), findsWidgets);
+          if (household == DiningHousehold.trip) {
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                '../../../screenshots/overview_${screen.logicalSize.width.round()}.png',
+              ),
+            );
+          }
+          final dining = find.text('Dining').first;
+          if (dining.hitTestable().evaluate().isEmpty) {
+            await tester.drag(find.byType(ListView).last, const Offset(0, -310));
+          }
+          await tester.pumpAndSettle();
+          await tester.tap(dining);
+          await tester.pumpAndSettle();
+          expect(find.text('Explore'), findsWidgets);
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('../../../screenshots/explore_$name.png'),
+          );
+          await tester.tap(find.byType(BackButton).first);
+          await tester.pumpAndSettle();
+          expect(find.text('What changed'), findsOneWidget);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      }, tags: 'readme-screenshot');
     }
-  }, tags: 'readme-screenshot');
+  }
 }
 
-class _OverviewSpend() {
-  static const _checkingId = 'checking';
-
-  static const coffee = SpendCategory(
-    id: 'cat_coffee',
-    name: 'Coffee',
-    sortOrder: 1,
-    archived: false,
-    consciousSpendingArea: ConsciousSpendingArea.guiltFree,
-  );
-  static const grocery = SpendCategory(
-    id: 'cat_grocery',
-    name: 'Grocery',
-    sortOrder: 2,
-    archived: false,
-    consciousSpendingArea: ConsciousSpendingArea.fixedCosts,
-  );
-  static final housingCategory = SpendCategory(
-    id: SpecialCategory.housing.id,
-    name: 'Housing',
-    sortOrder: 3,
-    archived: false,
-    consciousSpendingArea: ConsciousSpendingArea.fixedCosts,
-  );
-  static final incomeCategory = SpendCategory(
-    id: SpecialCategory.income.id,
-    name: 'Income',
-    sortOrder: 1000,
-    archived: false,
-  );
-
-  List<SpendCategory> get categories => [
-    coffee,
-    grocery,
-    housingCategory,
-    incomeCategory,
-    SpecialCategory.investments.asSpendCategory(),
-  ];
-
-  final accounts = <String, Account>{
-    _checkingId: Account(
-      id: _checkingId,
-      externalId: 'checking-external',
-      name: 'Everyday Checking',
-      currency: 'USD',
-      balanceCents: 1842500,
-      balanceAsOf: DateTime(2026, 9, 1),
-      status: AccountStatus.ok,
-      kind: AccountKind.checking,
-    ),
-    'investment': Account(
-      id: 'investment',
-      externalId: 'investment-external',
-      name: 'Brokerage',
-      currency: 'USD',
-      balanceCents: 62000000,
-      balanceAsOf: DateTime(2026, 9, 1),
-      status: AccountStatus.ok,
-      kind: AccountKind.investment,
-    ),
-  };
-
-  final ownedAssets = [
-    OwnedAssetWithValuations(
-      asset: const OwnedAsset(
-        id: 'home',
-        name: 'Home',
-        kind: OwnedAssetKind.home,
-      ),
-      valuations: [
-        OwnedAssetValuation(
-          id: 'home-value',
-          ownedAssetId: 'home',
-          valueCents: 38500000,
-          valuedOn: DateTime(2024, 6, 1).calendarDay,
+class const _HouseholdApp({required final DiningHousehold household})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final accounts = {
+      for (final account in household.accounts) account.id: account,
+    };
+    final retirement = Retirement.fromLiveData(
+      today: household.today,
+      assumptions: RetirementAssumptions(birthDate: DateTime(1990, 1, 1)),
+      accounts: household.accounts,
+      ownedAssets: const [],
+      transactions: household.transactions,
+      categories: household.categories,
+      lifeEvents: household.lifeEvents,
+    );
+    return ProviderScope(
+      overrides: [
+        extraWorkingYearsProvider.overrideWith(
+          (ref, retirement) async => TwoMoreWorkingYears.estimate(retirement),
+        ),
+        comparisonTodayProvider.overrideWithValue(household.today.calendarDay),
+        transactionsListProvider.overrideWith(
+          (ref) async => household.transactions,
+        ),
+        categoriesListProvider.overrideWith(
+          (ref) async => household.categories,
+        ),
+        accountsMapProvider.overrideWith((ref) async => accounts),
+        accountBalanceSnapshotsProvider.overrideWith((ref) async => const []),
+        importedNetWorthDaysProvider.overrideWith((ref) async => const []),
+        ownedAssetsListProvider.overrideWith((ref) async => const []),
+        lifeEventsProvider.overrideWith((ref) async => household.lifeEvents),
+        retirementProvider.overrideWith((ref) async => retirement),
+        retirementStartingPointProvider.overrideWith(
+          (ref) async => retirement.start,
+        ),
+        retirementScenariosProvider.overrideWith((ref) async* {
+          yield const [];
+        }),
+        activityBrowseDataProvider.overrideWith(
+          (ref) async => ActivityBrowseData(
+            transactions: household.transactions,
+            accounts: accounts,
+            categories: {
+              for (final category in household.categories)
+                category.id: category,
+            },
+            rules: const [],
+          ),
+        ),
+        spendingComparisonProvider.overrideWith(
+          (ref) async => SpendingComparison.from(
+            today: household.today.calendarDay,
+            periods: ref.watch(comparisonPeriodsProvider),
+            transactions: household.transactions,
+            categories: household.categories,
+            accounts: household.accounts,
+            balanceSnapshots: const [],
+            lifeEvents: household.lifeEvents,
+          ),
+        ),
+        trendsChartBundleProvider.overrideWith(
+          (ref) async => const BuildTrendsCharts().build(
+            transactions: household.transactions,
+            categories: household.categories,
+            accounts: household.accounts,
+            endDate: household.today,
+          ),
+        ),
+        consciousSpendingNumbersProvider.overrideWith(
+          (ref) async => ConsciousSpendingNumbers.endingOn(
+            today: household.today,
+            transactions: household.transactions,
+            categories: household.categories,
+            accounts: household.accounts,
+            balanceSnapshots: const [],
+            lifeEvents: household.lifeEvents,
+          ),
+        ),
+        syncStatusDetailsProvider.overrideWithValue(
+          SyncStatusDetails(
+            phase: SyncPhase.synced,
+            caption: 'Synced',
+            connected: true,
+          ),
         ),
       ],
-    ),
-  ];
-
-  final lifeEvents = [
-    Milestone(
-      id: 'moved',
-      title: 'Moved',
-      startedOn: DateTime(2024, 6, 1),
-      endedOn: DateTime(2024, 6, 1),
-    ),
-    Rental(
-      id: 'apt',
-      title: 'Oak St apartment',
-      startedOn: DateTime(2023, 1, 1),
-      endedOn: DateTime(2024, 5, 31),
-    ),
-    Rental(
-      id: 'house',
-      title: 'Current house',
-      startedOn: DateTime(2024, 6, 1),
-    ),
-  ];
-
-  List<BankTransaction> get transactions {
-    final transactions = <BankTransaction>[];
-    var index = 0;
-    final now = DateTime.now();
-    // Through last month, so the three-numbers windows ending today have data.
-    final lastFullMonth = DateTime(now.year, now.month - 1);
-    for (var year = 2023; year <= lastFullMonth.year; year++) {
-      final lastMonth = year == lastFullMonth.year ? lastFullMonth.month : 12;
-      for (var month = 1; month <= lastMonth; month++) {
-        final posted = DateTime(year, month, 8);
-        final housingCents = year < 2024 || (year == 2024 && month < 6)
-            ? -165000
-            : -240000;
-        transactions.addAll([
-          BankTransaction(
-            id: 'pay-$index',
-            accountId: _checkingId,
-            externalId: 'pay-$index',
-            postedAtMillis: DateTime(year, month, 1).millisecondsSinceEpoch,
-            amountCents: 700000,
-            rawDescription: 'Payroll',
-            normalizedMerchant: 'PAYROLL',
-            pending: false,
-            categoryId: incomeCategory.id,
-          ),
-          BankTransaction(
-            id: 'coffee-$index',
-            accountId: _checkingId,
-            externalId: 'coffee-$index',
-            postedAtMillis: posted.millisecondsSinceEpoch,
-            amountCents: -(4200 + month * 80),
-            rawDescription: 'Coffee Shop',
-            normalizedMerchant: 'COFFEE SHOP',
-            pending: false,
-            categoryId: coffee.id,
-          ),
-          BankTransaction(
-            id: 'grocery-$index',
-            accountId: _checkingId,
-            externalId: 'grocery-$index',
-            postedAtMillis: DateTime(year, month, 14).millisecondsSinceEpoch,
-            amountCents: -(62000 + (year - 2023) * 2000),
-            rawDescription: 'Grocery',
-            normalizedMerchant: 'GROCERY',
-            pending: false,
-            categoryId: grocery.id,
-          ),
-          BankTransaction(
-            id: 'housing-$index',
-            accountId: _checkingId,
-            externalId: 'housing-$index',
-            postedAtMillis: DateTime(year, month, 3).millisecondsSinceEpoch,
-            amountCents: housingCents,
-            rawDescription: 'Housing',
-            normalizedMerchant: 'HOUSING',
-            pending: false,
-            categoryId: housingCategory.id,
-          ),
-          BankTransaction(
-            id: 'investing-$index',
-            accountId: _checkingId,
-            externalId: 'investing-$index',
-            postedAtMillis: DateTime(year, month, 2).millisecondsSinceEpoch,
-            amountCents: -60000,
-            rawDescription: 'Brokerage transfer',
-            normalizedMerchant: 'BROKERAGE TRANSFER',
-            pending: false,
-            categoryId: SpecialCategory.investments.id,
-          ),
-        ]);
-        index += 1;
-      }
-    }
-    return transactions;
+      child: MaterialApp(
+        theme: ETheme.material3Dark,
+        debugShowCheckedModeBanner: false,
+        home: const FinanceNavigation(),
+      ),
+    );
   }
 }

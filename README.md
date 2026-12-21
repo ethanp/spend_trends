@@ -1,25 +1,68 @@
 # Finances
 
-Personal **categorical spend trend analysis** for **macOS and iPhone** only. Connect accounts via [SimpleFIN Bridge](https://beta-bridge.simplefin.org/) (or import history), categorize outflows, and read long-term shape per category — not monthly envelope budgeting.
+## Why
 
-This is a personal app (not a product). The repo is public-safe: bank Access URLs, Setup Tokens, JWT secrets, and LLM tokens live only in a local `.env` (gitignored) and the device keychain — never in git.
+**I want to understand how the cost of living my life changes over time so I can choose where my money buys me more enjoyment and more freedom.** I want to enjoy the years I spend working toward financial independence, too.
+
+Suppose I spent $2,400 more on dining out this year. Was it one memorable trip, or has dinner out become a weekly ritual? Only one of those changes what an ordinary year costs me. And if that weekly dinner is the time I most look forward to with my wife, I might happily spend the money again.
+
+Finances should make it easy to see what changed, understand why, and decide for myself whether it was worth it.
+
+## How that guides design
+
+- **Start with what changed over years.** Give sustained shifts in the cost of an ordinary year more prominence than this month’s total. Keep one-off purchases visible and make it easy to tell them apart from recurring costs.
+- **Make it inviting to follow a question.** Let me go from a change in total spending to the category behind it and the individual purchases that explain it, without losing the original comparison.
+- **Leave the judgment to me.** Show the size and direction of a change. Coloring every increase red or celebrating every decrease would answer a question only I can answer.
+- **Keep upkeep small.** Automate imports and reuse categorization decisions. Ask for my attention when a correction would change what I take away from a trend.
+
+When deciding what to add, emphasize, or remove, ask **what will I understand about my life after using this, and what might I choose differently?**
+
+## What comparisons promise
+
+Keep these true when changing Overview, Explore or Plan.
+
+- Totals and category changes come from the same entries and reconcile to the cent.
+- Lifestyle costs, excluded costs, principal paid into home equity, investments, transfers and savings stay distinct. An excluded cost is not assumed to be a home improvement. Unclassified spending still counts.
+- Actual postings stay apart from smoothed estimates. Unequal periods show a common annual rate, labeled, beside actual totals.
+- Incomplete history or a change in which accounts contributed is flagged, and no change is claimed.
+- Charges show what was paid, not a visit count, a permanent habit or how much something was enjoyed.
+- Inflation adjustment uses only a published price series with a stated base date, never a forecast, and nominal dollars stay available.
+- A Plan preview never changes the saved plan.
+- Committed fixtures and screenshots use made-up households, never real accounts or amounts.
+
+The acceptance example is a household whose dining rises $2,400, once from a single trip and once from two extra charges a month. The first drill-down from either must tell them apart.
+
+## What it does
+
+Finances is a personal spending analysis app for macOS and iPhone.
+
+- **Overview** shows the cost of an ordinary year and the categories that changed most. The default comparison uses the last 365 days of bank history and the 365 days before them, and says so when that history stops short of today.
+- **Explore** follows a change down to charges and refunds. Choose dates, compare life chapters, or select an event on the chart. The history line estimates a smoothed pace. The comparison uses actual postings, with a common annual rate for periods of different lengths.
+- **Plan** shows how a temporary expense, a lasting change in spending, or two more working years would affect the retirement projection. Previewing a choice leaves the saved plan intact.
+- **Activity** lets you check and correct transactions. Open it from a comparison to stay within those dates, or use the main tab for the full history.
+- **Keep history categorized without babysitting every swipe** — assign a merchant once, add “contains” rules, merge duplicate categories, and optionally let the home-server LLM suggest labels for unknowns.
+- **Pull in real bank activity** — connect via [SimpleFIN Bridge](https://beta-bridge.simplefin.org/) for ongoing sync, or load past exports (Copilot CSV / generic CSV) when you need history a bank connection doesn’t cover.
+- **Use the same picture on Mac and iPhone** — local PowerSync store syncs to home-server Postgres so categorization and trends stay shared across devices.
+
+Use **More** on iPhone or the sidebar on Mac for Banks, Categories, Life Events and Settings.
+
+Historical purchasing power uses the [BLS monthly US CPI-U, all items, via FRED](https://fred.stlouisfed.org/series/CPIAUCNS). The bundled series spans January 2021 through November 2026. October 2025 has no observation. Comparisons without full price coverage retain nominal dollars.
 
 ### Screenshots
 
-![Trends](screenshots/trends.png)
+![Overview on Mac](screenshots/overview_1512.png)
+
+The same $2,400 increase in dining can come from one trip or two additional charges every month.
+
+| One trip | Two extra charges a month |
+| --- | --- |
+| ![Trip](screenshots/explore_trip_430.png) | ![Monthly](screenshots/explore_monthly_430.png) |
 
 Regenerate from fixtures (skipped in plain `flutter test`):
 
 ```bash
 flutter test --run-skipped --update-goldens -t readme-screenshot
 ```
-
-## What it does
-
-- **See whether a category is drifting up or down** — smoothed trailing-year spend lines (total + per category) so long-term shape is readable, not drowned in daily noise.
-- **Keep history categorized without babysitting every swipe** — assign a merchant once, add “contains” rules, merge duplicate categories, and optionally let the home-server LLM suggest labels for unknowns.
-- **Pull in real bank activity** — connect via SimpleFIN for ongoing sync, or load past exports (Copilot CSV / generic CSV) when you need history a bank connection doesn’t cover.
-- **Use the same picture on Mac and iPhone** — local PowerSync store syncs to home-server Postgres so categorization and trends stay shared across devices.
 
 ## How it works
 
@@ -31,7 +74,7 @@ SimpleFIN Bridge ──HTTP──► App (claim + /accounts)
                               │
               ┌───────────────┼───────────────┐
               ▼               ▼               ▼
-          Trends UI      Activity UI    Categories UI
+        Overview & Explore   Activity      Plan
                               │
                     ethan_sync ↔ Postgres
                     optional: llm-proxy
@@ -41,7 +84,7 @@ SimpleFIN Bridge ──HTTP──► App (claim + /accounts)
 2. Set `POWERSYNC_JWT_SECRET` in `.env` and the home-server hosts in `../ethan_sync/home_server.env` (required), then run the app.
 3. In **Settings → Connect**, paste the Setup Token. The app claims an Access URL (`https://user:pass@…/simplefin`), saves it to keychain, and you should also put it in `.env` as `SIMPLEFIN_ACCESS_URL` so it survives reinstall.
 4. Sync (or import) loads transactions into PowerSync. Categorization uses sticky merchant → category memory plus explicit rules.
-5. Trends charts roll categorized outflows into a trailing 365-day window and smooth for readable lines. Changes upload via PostgREST and download on other devices.
+5. Lifestyle cost deducts excluded spending and principal that builds home equity from spending. Transfers and investments stay separate. Changes upload via PostgREST and download on other devices.
 
 ## Code layout
 
@@ -61,6 +104,8 @@ anything but `domain` may use `data`. `test/layer_dependencies_test.dart`
 fails on an import that breaks this. `test/` mirrors `lib/`.
 
 ## Setup
+
+Keep bank Access URLs, Setup Tokens, JWT secrets, and LLM tokens out of git. Use the local `.env` (gitignored) and the device keychain.
 
 Sibling path packages (same layout as your other Flutter apps):
 

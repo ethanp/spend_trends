@@ -4,18 +4,18 @@ import 'package:finances/domain/retirement/life_event.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:powersync/powersync.dart';
+import 'package:powersync/sqlite_async.dart';
 import 'package:uuid/uuid.dart';
 import 'package:finances/data/sync/spend_data_changed.dart';
 
 const _log = ELogger('LifeEventsRepository');
 
-class LifeEventsRepository(final PowerSyncDatabase _powerSync) {
+class LifeEventsRepository(final SqliteConnection _localDatabase) {
   final _uuid = const Uuid();
 
   Future<List<LifeEvent>> listNewestFirst() async {
     try {
-      final lifeEventRows = await _powerSync.getAll('''
+      final lifeEventRows = await _localDatabase.getAll('''
         SELECT * FROM life_events
         ORDER BY started_on DESC, title COLLATE NOCASE
         ''');
@@ -39,7 +39,7 @@ class LifeEventsRepository(final PowerSyncDatabase _powerSync) {
     if (endedOn != null && endedOn.isBefore(startedOn)) {
       throw ArgumentError('End date cannot be before start date.');
     }
-    await _powerSync.upsert('life_events', {
+    await _localDatabase.upsert('life_events', {
       'id': event.id,
       'title': trimmedTitle,
       'started_on': startedOn.millisecondsSinceEpoch,
@@ -54,7 +54,7 @@ class LifeEventsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<void> delete(String eventId) async {
-    await _powerSync.execute('DELETE FROM life_events WHERE id = ?', [eventId]);
+    await _localDatabase.execute('DELETE FROM life_events WHERE id = ?', [eventId]);
   }
 
   static String? _normalizedNote(String? note) {

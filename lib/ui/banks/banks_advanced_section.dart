@@ -48,7 +48,7 @@ class const BanksAdvancedSection() extends ConsumerWidget {
         Text(
           status.isConnected
               ? _connectedCaption(status)
-              : 'Connect a bank on the Banks tab to sync accounts and '
+              : 'Connect a bank in Banks to sync accounts and '
                     'transactions.',
           style: SettingsType.sectionMeta,
         ),
@@ -137,7 +137,7 @@ class const BanksAdvancedSection() extends ConsumerWidget {
     final accountCount = status.accounts.length;
     final accountLabel =
         '$accountCount ${accountCount == 1 ? 'account' : 'accounts'}';
-    return '$source · $accountLabel · manage everyday sync on the Banks tab';
+    return '$source · $accountLabel · manage everyday sync in Banks';
   }
 
   Future<void> _disconnect(BuildContext context, WidgetRef ref) async {

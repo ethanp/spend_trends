@@ -72,7 +72,7 @@ class TrendOverlayLane._(
     final titlePainter = TextPainter(
       text: TextSpan(
         text: lifeEventLane.title,
-        style: TextStyle(
+        style: EText.label.medium.copyWith(
           color: lifeEventLane.color,
           fontSize: _titleFontSize,
           fontWeight: FontWeight.w700,
@@ -107,7 +107,7 @@ class TrendOverlayLane._(
         TextPainter(
           text: TextSpan(
             text: lifeEvent.title,
-            style: TextStyle(
+            style: EText.label.medium.copyWith(
               color: lifeEventLane.eraAccent(eraIndex),
               fontSize: _labelFontSize,
               fontWeight: FontWeight.w600,
@@ -132,6 +132,14 @@ class TrendOverlayLane._(
 
   double get bottom =>
       top + _labelTopInset + rowCount * _labelRowStep + _labelBottomInset;
+
+  LifeEvent? eventAt(Offset position) {
+    for (final label in _stackedLabels) {
+      final bounds = label.offset & label.textPainter.size;
+      if (bounds.inflate(2).contains(position)) return label.lifeEvent;
+    }
+    return null;
+  }
 
   /// Each event's range as a lane band (alternating solid and hatch) with
   /// edges down through [plot], or a dashed tick through [plot] for a

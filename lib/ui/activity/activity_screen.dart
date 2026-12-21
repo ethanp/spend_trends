@@ -1,9 +1,12 @@
+import 'package:finances/domain/trends/spending_comparison.dart';
+import 'package:finances/ui/trends/spending_comparison_provider.dart';
+import 'package:finances/ui/trends/explore_comparison_selection.dart';
+import 'package:finances/ui/trends/comparison_date_controls.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/app_identity.dart';
-import 'package:finances/ui/retirement/fire_outlook_card.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/transactions/transaction.dart';
@@ -23,7 +26,10 @@ import 'package:finances/data/simplefin/simplefin_access_store.dart';
 import 'package:finances/ui/banks/connection_status.dart';
 import 'package:finances/data/sync/spend_data_changed.dart';
 
-class const ActivityScreen() extends ConsumerStatefulWidget {
+class const ActivityScreen({
+  final bool comparison = false,
+  final SelectedSpendingCategory? category,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<ActivityScreen> createState() => _ActivityScreenState();
 
@@ -90,12 +96,12 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
       appBar: EAppHeader(
         eyebrow: AppIdentity.displayName,
         title: 'Activity',
-        extraActionLines: 1,
-        leading: const ESyncPhaseIcon(),
+        leading: widget.comparison
+            ? const BackButton()
+            : const ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
         reloadProgressLabel: headerReloadProgressLabel,
         actions: [
-          const FireOutlookCard(),
           if (ESplitPanes.showsBothPanes(context)) ...[
             TextButton(
               onPressed: () => SuggestCategoriesSheet.show(context),
@@ -125,7 +131,6 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
     );
   }
 
-  /// Phone width cannot fit the FIRE card beside two labeled buttons.
   Widget _narrowHeaderActionsMenu() {
     return PopupMenuButton<VoidCallback>(
       tooltip: 'Activity actions',
@@ -146,7 +151,85 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
 
   Widget _transactionList(ActivityBrowseData browseData) {
     if (browseData.transactions.isEmpty) return _emptyState();
-    final snapshot = _listSnapshot(browseData);
+    if (widget.comparison) {
+      final AsyncValue<SpendingComparison> comparison = ref.watch(
+        spendingComparisonProvider,
+      );
+      return comparison.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => ELoadErrorView(
+          screenName: 'Comparison',
+          error: error,
+          stackTrace: stackTrace,
+        ),
+        data: (comparison) => _comparisonActivity(browseData, comparison),
+      );
+    }
+    return _panes(_listSnapshot(browseData));
+  }
+
+  Widget _comparisonActivity(
+    ActivityBrowseData browseData,
+    SpendingComparison comparison,
+  ) {
+    final SelectedSpendingCategory? category = widget.category;
+    final CategoryChange? change = category == null
+        ? null
+        : comparison.categories
+              .where((item) => item.categoryId == category.id)
+              .firstOrNull;
+    final Set<String> ids = {
+      for (final transaction
+          in category == null
+              ? comparison.earlier.transactions
+              : change?.earlier.transactions ?? const <BankTransaction>[])
+        transaction.id,
+      for (final transaction
+          in category == null
+              ? comparison.later.transactions
+              : change?.later.transactions ?? const <BankTransaction>[])
+        transaction.id,
+    };
+    final List<BankTransaction> transactions = browseData.transactions
+        .where((transaction) => ids.contains(transaction.id))
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: ELayout.pagePadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                change?.name ??
+                    (category == null
+                        ? 'Both periods'
+                        : browseData.categories[category.id]?.name ??
+                              'Uncategorized'),
+                style: EText.section,
+              ),
+              ComparisonDates(periods: comparison.periods),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _panes(
+            _listSnapshot(
+              ActivityBrowseData(
+                transactions: transactions,
+                accounts: browseData.accounts,
+                categories: browseData.categories,
+                rules: browseData.rules,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _panes(_ActivityListSnapshot snapshot) {
     return ESplitPanes(
       kind: ESplitPanesKind.browse,
       sizedSide: ESplitPaneSide.left,
@@ -185,7 +268,7 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
       ),
       selectedTransaction: _transactionById(
         _selectedTransactionId,
-        browseData.transactions,
+        filtered.visible,
       ),
     );
   }
@@ -316,7 +399,9 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
     required bool hasSearch,
     required int searchMatchCount,
   }) {
-    final message = hasSearch && searchMatchCount == 0
+    final message = widget.comparison && !hasSearch && !_uncategorizedOnly
+        ? 'No transactions in this comparison.'
+        : hasSearch && searchMatchCount == 0
         ? 'No transactions match this search.'
         : hasSearch
         ? 'No unmatched transactions for this search. '
@@ -346,7 +431,7 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
           child: Text(
             connected
                 ? 'No transactions yet.'
-                : 'Connect a bank on the Banks tab to see activity.',
+                : 'Connect a bank in Banks to see activity.',
             style: EText.body.medium,
           ),
         ),

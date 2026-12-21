@@ -29,6 +29,9 @@ class const RetirementStartingPoint({
   required final double mortgageBalance,
   required final double takeHomeAnnual,
   required final double nonHousingSpendingAnnual,
+
+  /// Signed contributions to the live 365-day baseline. Null is uncategorized.
+  final Map<String?, int> nonHousingCentsByCategoryId = const {},
   required final double payrollContributionsAnnual,
 }) {
   /// Loans smaller than this are stale leftovers (a paid-off loan's last
@@ -73,21 +76,30 @@ class const RetirementStartingPoint({
             -account.balanceCents / 100 >= _minimumMortgageDollars)
           account,
     ];
-    final CalendarDay yearAgo = today.calendarDay.plusDays(-364);
+    final CalendarDay lastDay = today.calendarDay;
+    final CalendarDay firstDay = lastDay.plusDays(-364);
     final cashFlowBreakdown = CashFlowBreakdown(
       categories: categories,
       accounts: accounts,
     );
     var takeHomeCents = 0;
-    var nonHousingSpendingCents = 0;
+    final nonHousingCentsByCategoryId = <String?, int>{};
     var payrollContributionCents = 0;
     for (final transaction in transactions) {
-      if (transaction.postedDay.isBefore(yearAgo)) continue;
+      if (transaction.postedDay.isBefore(firstDay) ||
+          transaction.postedDay.isAfter(lastDay)) {
+        continue;
+      }
       final contribution = cashFlowBreakdown.contributionOf(transaction);
       takeHomeCents += contribution.takeHomeCents;
       payrollContributionCents += contribution.payrollContributionCents;
-      if (!SpecialCategory.isHousingId(transaction.categoryId)) {
-        nonHousingSpendingCents += contribution.lifestyleSpendingCents;
+      if (contribution.lifestyleSpendingCents != 0 &&
+          !SpecialCategory.isHousingId(transaction.categoryId)) {
+        nonHousingCentsByCategoryId.update(
+          transaction.categoryId,
+          (cents) => cents + contribution.lifestyleSpendingCents,
+          ifAbsent: () => contribution.lifestyleSpendingCents,
+        );
       }
     }
 
@@ -108,7 +120,15 @@ class const RetirementStartingPoint({
         (total, account) => total - account.balanceCents / 100,
       ),
       takeHomeAnnual: takeHomeCents / 100,
-      nonHousingSpendingAnnual: nonHousingSpendingCents / 100,
+      nonHousingSpendingAnnual:
+          nonHousingCentsByCategoryId.values.fold<int>(
+            0,
+            (sum, cents) => sum + cents,
+          ) /
+          100,
+      nonHousingCentsByCategoryId: Map.unmodifiable(
+        nonHousingCentsByCategoryId,
+      ),
       payrollContributionsAnnual: payrollContributionCents / 100,
     );
   }

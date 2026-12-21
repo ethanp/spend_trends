@@ -1,3 +1,4 @@
+import 'package:finances/domain/categories/cash_flow_breakdown.dart';
 import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/categories/conscious_spending_area.dart';
 import 'package:finances/domain/categories/special_category.dart';
@@ -18,22 +19,20 @@ class const CategorySpendDailyMaps({
 }) {
   static CategorySpendDailyMaps fromTransactions({
     required List<BankTransaction> transactions,
-    required Set<String> flowCategoryIds,
+    required CashFlowBreakdown breakdown,
   }) {
     final byCategoryId = <String, Map<CalendarDay, double>>{};
     final uncategorizedByDay = <CalendarDay, double>{};
     final totalByDay = <CalendarDay, double>{};
 
     for (final transaction in transactions) {
-      // Outflows add spend; inflows in a spend category subtract (refunds).
-      if (transaction.isZeroAmount) continue;
+      final double spendCents = breakdown
+          .contributionOf(transaction)
+          .spendingCents
+          .toDouble();
+      if (spendCents == 0) continue;
       final categoryId = transaction.categoryId;
-      if (categoryId != null && flowCategoryIds.contains(categoryId)) {
-        continue;
-      }
-
       final CalendarDay day = transaction.postedDay;
-      final spendCents = -transaction.amountCents.toDouble();
       totalByDay.update(
         day,
         (priorSpendCents) => priorSpendCents + spendCents,
@@ -76,20 +75,6 @@ class const CategorySpendTrendBuilder({
   required final List<DateTime> chartDates,
   required final DateTime historyFloor,
 }) {
-  /// Ten high-chroma hues for dark backgrounds (not All / Uncategorized).
-  static const _palette = <Color>[
-    Color(0xFF4CC9F0),
-    Color(0xFFF4A261),
-    Color(0xFFB5179E),
-    Color(0xFF80ED99),
-    Color(0xFFFFD166),
-    Color(0xFF4361EE),
-    Color(0xFFFF6B35),
-    Color(0xFF9B5DE5),
-    Color(0xFF2EC4B6),
-    Color(0xFFF72585),
-  ];
-
   List<CategoryTrendSeries> build() {
     if (spendMaps.totalByDay.isEmpty) return const [];
 
@@ -153,7 +138,6 @@ class const CategorySpendTrendBuilder({
     _CategoryPartition partitioned,
   ) {
     final seriesBlocks = <List<CategoryTrendSeries>>[];
-    var paletteIndex = 0;
 
     for (final area in ConsciousSpendingArea.values) {
       final members = partitioned.membersByArea[area];
@@ -201,17 +185,15 @@ class const CategorySpendTrendBuilder({
       final dailySpendCents = spendMaps.byCategoryId[category.id];
       if (dailySpendCents == null || dailySpendCents.isEmpty) continue;
 
-      final pinnedColor = category.isHousing ? CategoryColor.housing : null;
       final categorySeries = _paceSeries(
         id: category.id,
         name: category.name,
-        lineColor: pinnedColor ?? _palette[paletteIndex % _palette.length],
+        lineColor: CategoryColor.forCategory(category),
         dailyCents: dailySpendCents,
       );
       if (!categorySeries.hasMeaningfulTrend) {
         continue;
       }
-      if (pinnedColor == null) paletteIndex++;
       seriesBlocks.add([categorySeries]);
     }
 
@@ -230,7 +212,7 @@ class const CategorySpendTrendBuilder({
     final built = _paceSeries(
       id: TrendChartCatalog.uncategorizedSeriesId,
       name: 'Uncategorized',
-      lineColor: TrendChartCatalog.uncategorizedLineColor,
+      lineColor: CategoryColor.uncategorized,
       dailyCents: spendMaps.uncategorizedByDay,
     );
     return built.hasMeaningfulTrend ? built : null;

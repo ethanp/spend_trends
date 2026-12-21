@@ -9,6 +9,8 @@ import 'package:uuid/uuid.dart';
 
 import 'retirement_providers.dart';
 import 'retirement_scenario_tile.dart';
+import 'spending_options_table.dart';
+import 'spending_preview_screen.dart';
 
 /// Saves the assumptions on screen under a note, lists the saved scenarios,
 /// and puts one back into the retirement.
@@ -42,10 +44,28 @@ class _RetirementScenariosCardState()
           const ECardHeader(
             title: 'Scenarios',
             bullets: [
-              'Save the assumptions above under a note; tap one to put its '
-                  'assumptions back.',
+              'Save assumptions under a note. Tap a scenario to restore '
+                  'its assumptions with today’s balances.',
             ],
           ),
+          if (widget.retirement.years.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () =>
+                    SpendingPreviewScreen.show(context, label: 'Travel'),
+                child: const Text('Preview a spending change'),
+              ),
+            ),
+          for (final change in widget.retirement.assumptions.spendingChanges)
+            Text(change.schedule, style: EText.body.small),
+          if (widget.retirement.assumptions.spendingChanges.isNotEmpty)
+            TextButton(
+              onPressed: () => ref
+                  .read(retirementAssumptionsEditorProvider)
+                  .apply({'spendingChanges': []}),
+              child: const Text('Clear spending changes from Plan'),
+            ),
           _noteRow(),
           for (final scenario in scenarios)
             RetirementScenarioTile(
@@ -106,6 +126,6 @@ class _RetirementScenariosCardState()
       retirementScenariosRepositoryProvider.future,
     );
     await repository.saveScenario(scenario);
-    _noteController.clear();
+    if (mounted) _noteController.clear();
   }
 }

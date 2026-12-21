@@ -26,18 +26,18 @@ class TrendPointContributors._() {
     required List<BankTransaction> transactions,
     required List<SpendCategory> categories,
     List<Account> accounts = const [],
+    Map<String, int>? signedCentsByTransaction,
     int limit = topCount,
   }) {
     if (series.guide || _isGuideSeriesId(series.id)) return const [];
     if (series.points.length < 2) return const [];
 
-    final tapDay = tapDate.startOfDay;
+    final CalendarDay tapDay = tapDate.calendarDay;
     var tapIndex = 0;
     var bestDelta = 1 << 30;
     for (var pointIndex = 0; pointIndex < series.points.length; pointIndex++) {
-      final delta = series.points[pointIndex].date
-          .difference(tapDay)
-          .inDays
+      final delta = series.points[pointIndex].date.calendarDay
+          .daysSince(tapDay)
           .abs();
       if (delta < bestDelta) {
         bestDelta = delta;
@@ -72,29 +72,20 @@ class TrendPointContributors._() {
       seriesId: series.id,
       categories: categories,
     );
-    if (membership == null) return const [];
+    if (membership == null && signedCentsByTransaction == null) return const [];
     final cashFlowBreakdown = CashFlowBreakdown(
       categories: categories,
       accounts: accounts,
     );
 
-    final candidates = <BankTransaction>[];
+    final contributors = <TrendPointContributor>[];
     for (final transaction in transactions) {
       final CalendarDay day = transaction.postedDay;
       if (day.isBefore(windowStartDay) || day.isAfter(windowEndDay)) continue;
-      if (membership.signedAmountCents(transaction, cashFlowBreakdown) == 0) {
-        continue;
-      }
-      candidates.add(transaction);
-    }
-    if (candidates.isEmpty) return const [];
-
-    final contributors = <TrendPointContributor>[];
-    for (final transaction in candidates) {
-      final signedAmount = membership.signedAmountCents(
-        transaction,
-        cashFlowBreakdown,
-      );
+      final int signedAmount = signedCentsByTransaction == null
+          ? membership!.signedAmountCents(transaction, cashFlowBreakdown)
+          : signedCentsByTransaction[transaction.id] ?? 0;
+      if (signedAmount == 0) continue;
       final txnIndex = dayIndexByDay[transaction.postedDay];
       if (txnIndex == null) continue;
       final smoothedContribution = smoother.impulseContributionCents(
@@ -232,10 +223,10 @@ class const _SeriesMembership._({
             (categoryId == null || !categoryIds!.contains(categoryId))) {
           return 0;
         }
-        return -transaction.amountCents;
+        return cashFlowBreakdown.contributionOf(transaction).spendingCents;
       case _MembershipKind.uncategorized:
         if (!transaction.isUncategorized) return 0;
-        return -transaction.amountCents;
+        return cashFlowBreakdown.contributionOf(transaction).spendingCents;
       case _MembershipKind.cashFlow:
         return cashFlowLine!.centsOf(
           cashFlowBreakdown.contributionOf(transaction),

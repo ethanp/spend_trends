@@ -1,3 +1,4 @@
+import 'package:finances/domain/categories/cash_flow_breakdown.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/accounts/account_balance_snapshot.dart';
 import 'package:finances/domain/categories/category.dart';
@@ -35,7 +36,9 @@ class const BuildTrendsCharts() {
     final CalendarDay historyStartDay = historyStart.calendarDay;
     final inRangeTransactions = [
       for (final transaction in transactions)
-        if (!transaction.postedDay.isBefore(historyStartDay)) transaction,
+        if (!transaction.postedDay.isBefore(historyStartDay) &&
+            !transaction.postedDay.isAfter(chartEnd.calendarDay))
+          transaction,
     ];
 
     final spendExcludedIds = {
@@ -45,7 +48,7 @@ class const BuildTrendsCharts() {
     };
     final spendMaps = CategorySpendDailyMaps.fromTransactions(
       transactions: inRangeTransactions,
-      flowCategoryIds: spendExcludedIds,
+      breakdown: CashFlowBreakdown(categories: categories, accounts: accounts),
     );
     final cashFlowMaps = CashFlowDailyMaps.fromTransactions(
       inRangeTransactions,

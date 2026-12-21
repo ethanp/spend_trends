@@ -4,15 +4,15 @@ import 'package:finances/domain/categories/special_category.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:powersync/powersync.dart';
+import 'package:powersync/sqlite_async.dart';
 import 'package:uuid/uuid.dart';
 import 'package:finances/data/sync/spend_data_changed.dart';
 
-class CategoriesRepository(final PowerSyncDatabase _powerSync) {
+class CategoriesRepository(final SqliteConnection _localDatabase) {
   final _uuid = const Uuid();
 
   Future<List<SpendCategory>> listActive() async {
-    final categoryRows = await _powerSync.getAll('''
+    final categoryRows = await _localDatabase.getAll('''
       SELECT * FROM categories
       WHERE archived = 0
       ORDER BY sort_order ASC, name COLLATE NOCASE
@@ -21,14 +21,14 @@ class CategoriesRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<List<SpendCategory>> listAll() async {
-    final categoryRows = await _powerSync.getAll(
+    final categoryRows = await _localDatabase.getAll(
       'SELECT * FROM categories ORDER BY sort_order ASC',
     );
     return categoryRows.map(_categoryFromRow).toList();
   }
 
   Future<void> upsertCategory(SpendCategory category) async {
-    await _powerSync.upsert('categories', {
+    await _localDatabase.upsert('categories', {
       'id': category.id,
       'name': category.name,
       'sort_order': category.sortOrder,
@@ -117,7 +117,7 @@ class CategoriesRepository(final PowerSyncDatabase _powerSync) {
       fromCategoryId: fromCategoryId,
       intoCategoryId: intoCategoryId,
     );
-    await _powerSync.execute('DELETE FROM categories WHERE id = ?', [
+    await _localDatabase.execute('DELETE FROM categories WHERE id = ?', [
       fromCategoryId,
     ]);
   }
@@ -126,11 +126,11 @@ class CategoriesRepository(final PowerSyncDatabase _powerSync) {
     String fromCategoryId,
     String intoCategoryId,
   ) async {
-    final fromRow = await _powerSync.getOptional(
+    final fromRow = await _localDatabase.getOptional(
       'SELECT id FROM categories WHERE id = ? LIMIT 1',
       [fromCategoryId],
     );
-    final intoRow = await _powerSync.getOptional(
+    final intoRow = await _localDatabase.getOptional(
       'SELECT id FROM categories WHERE id = ? LIMIT 1',
       [intoCategoryId],
     );
@@ -143,18 +143,18 @@ class CategoriesRepository(final PowerSyncDatabase _powerSync) {
     required String fromCategoryId,
     required String intoCategoryId,
   }) async {
-    await _powerSync.execute(
+    await _localDatabase.execute(
       'UPDATE transactions SET category_id = ? WHERE category_id = ?',
       [intoCategoryId, fromCategoryId],
     );
-    await _powerSync.execute(
+    await _localDatabase.execute(
       'UPDATE categorization_rules SET category_id = ? WHERE category_id = ?',
       [intoCategoryId, fromCategoryId],
     );
   }
 
   Future<List<CategorizationRule>> listRules() async {
-    final ruleRows = await _powerSync.getAll(
+    final ruleRows = await _localDatabase.getAll(
       'SELECT * FROM categorization_rules ORDER BY pattern',
     );
     return ruleRows.map(_ruleFromRow).toList();
@@ -166,7 +166,7 @@ class CategoriesRepository(final PowerSyncDatabase _powerSync) {
     required List<CategorizationRule> upserts,
     required Set<String> deletedRuleIds,
   }) async {
-    await _powerSync.writeTransaction((tx) async {
+    await _localDatabase.writeTransaction((tx) async {
       for (final rule in upserts) {
         final ruleColumns = [
           rule.matchType.storageValue,
@@ -212,7 +212,7 @@ class CategoriesRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<SpendCategory> _requireCategory(String categoryId) async {
-    final row = await _powerSync.getOptional(
+    final row = await _localDatabase.getOptional(
       'SELECT * FROM categories WHERE id = ? LIMIT 1',
       [categoryId],
     );

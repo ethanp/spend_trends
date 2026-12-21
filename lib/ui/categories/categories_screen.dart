@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/data/repositories/categories_repository.dart';
 import 'package:finances/app_identity.dart';
-import 'package:finances/ui/retirement/fire_outlook_card.dart';
 import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/categories/category_spend_pace.dart';
 import 'package:finances/ui/categories/categories_spending_pane.dart';
@@ -29,11 +28,9 @@ class const CategoriesScreen() extends ConsumerWidget {
       appBar: EAppHeader(
         eyebrow: AppIdentity.displayName,
         title: 'Categories',
-        extraActionLines: 1,
         leading: const ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
         actions: [
-          const FireOutlookCard(),
           IconButton(
             icon: const Icon(Icons.add),
             tooltip: 'Add category',

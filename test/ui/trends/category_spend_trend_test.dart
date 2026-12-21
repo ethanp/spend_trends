@@ -75,7 +75,7 @@ void main() {
           series.id ==
           TrendChartCatalog.areaSpendSeriesId(ConsciousSpendingArea.guiltFree),
     );
-    expect(guiltFree.name, 'Guilt-free');
+    expect(guiltFree.name, 'Discretionary');
     // Dining $10 + Travel $20 per day → $30/day → $10,950/yr annualized.
     expect(guiltFree.points.last.rollingCents, closeTo(1095000, 0.01));
 

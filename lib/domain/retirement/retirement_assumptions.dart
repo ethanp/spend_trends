@@ -38,13 +38,26 @@ class const RetirementAssumptions({
   /// your age today, before any credit; it is age-rated from there.
   final int marketplacePremiumMonthlyDollars = 500,
   final int socialSecurityMonthlyDollars = 2561,
-  final int? spendingOverrideAnnualDollars,
+  final num? spendingOverrideAnnualDollars,
+
+  /// Fixed changes in today's dollars, after residence lifestyle adjustments.
+  final List<PlannedSpending> spendingChanges = const [],
 
   /// Where you plan to live after today's residence, in order; empty keeps
   /// the residence you have.
   final List<PlannedResidence> residences = const [],
 }) {
   static const settingsId = 'retirement';
+
+  RetirementAssumptions withSpendingChange(PlannedSpending change) {
+    if (change.annualCents == 0) return this;
+    return merged({
+      'spendingChanges': [
+        ...spendingChanges,
+        change,
+      ].mapL((cost) => cost.toJson()),
+    });
+  }
 
   /// [residences] as the life events the retirement runs on.
   List<LifeEvent> residenceEvents({required HomeOwnership? currentHome}) => [
@@ -80,7 +93,11 @@ class const RetirementAssumptions({
           json['socialSecurityMonthlyDollars'] as int? ??
           defaults.socialSecurityMonthlyDollars,
       spendingOverrideAnnualDollars:
-          json['spendingOverrideAnnualDollars'] as int?,
+          json['spendingOverrideAnnualDollars'] as num?,
+      spendingChanges: [
+        for (final change in json['spendingChanges'] as List? ?? const [])
+          PlannedSpending.fromJson(change as Map<String, dynamic>),
+      ],
       residences:
           [
             for (final residence
@@ -103,6 +120,7 @@ class const RetirementAssumptions({
     'marketplacePremiumMonthlyDollars': marketplacePremiumMonthlyDollars,
     'socialSecurityMonthlyDollars': socialSecurityMonthlyDollars,
     'spendingOverrideAnnualDollars': spendingOverrideAnnualDollars,
+    'spendingChanges': spendingChanges.mapL((change) => change.toJson()),
     'residences': [for (final residence in residences) residence.toJson()],
   };
 
@@ -130,4 +148,33 @@ class const RetirementAssumptions({
     }
     return merged;
   }
+}
+
+/// Calendar years keep one-time costs from repeating on restore.
+class const PlannedSpending({
+  required final String label,
+  required final int firstYear,
+  required final int annualCents,
+  required final bool recurring,
+}) {
+  int centsIn(int year) {
+    if (year == firstYear || (recurring && year > firstYear)) {
+      return annualCents;
+    }
+    return 0;
+  }
+
+  factory fromJson(Map<String, dynamic> json) => PlannedSpending(
+    label: json['label'] as String,
+    firstYear: json['firstYear'] as int,
+    annualCents: json['annualCents'] as int,
+    recurring: json['recurring'] as bool,
+  );
+
+  Map<String, Object> toJson() => {
+    'label': label,
+    'firstYear': firstYear,
+    'annualCents': annualCents,
+    'recurring': recurring,
+  };
 }

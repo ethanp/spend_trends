@@ -4,12 +4,12 @@ import 'package:finances/domain/accounts/account_tax_treatment.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:powersync/powersync.dart';
+import 'package:powersync/sqlite_async.dart';
 import 'package:finances/data/sync/spend_data_changed.dart';
 
-class AccountsRepository(final PowerSyncDatabase _powerSync) {
+class AccountsRepository(final SqliteConnection _localDatabase) {
   Future<List<Account>> listAccounts() async {
-    final accountRows = await _powerSync.getAll(
+    final accountRows = await _localDatabase.getAll(
       'SELECT * FROM accounts ORDER BY name COLLATE NOCASE',
     );
     final accounts = accountRows.map(_fromRow).toList();
@@ -22,7 +22,7 @@ class AccountsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<Account?> findByExternalId(String externalId) async {
-    final row = await _powerSync.getOptional(
+    final row = await _localDatabase.getOptional(
       'SELECT * FROM accounts WHERE external_id = ? LIMIT 1',
       [externalId],
     );
@@ -31,7 +31,7 @@ class AccountsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<Account?> findById(String accountId) async {
-    final row = await _powerSync.getOptional(
+    final row = await _localDatabase.getOptional(
       'SELECT * FROM accounts WHERE id = ? LIMIT 1',
       [accountId],
     );
@@ -42,7 +42,7 @@ class AccountsRepository(final PowerSyncDatabase _powerSync) {
   Future<void> upsertAccount(Account account) async {
     final existingAccount = await findByExternalId(account.externalId);
     final id = existingAccount?.id ?? account.id;
-    await _powerSync.upsert('accounts', {
+    await _localDatabase.upsert('accounts', {
       'id': id,
       'external_id': account.externalId,
       'name': account.name,
@@ -69,7 +69,7 @@ class AccountsRepository(final PowerSyncDatabase _powerSync) {
   }) async {
     final trimmed = userLabel?.trim();
     final stored = trimmed == null || trimmed.isEmpty ? null : trimmed;
-    await _powerSync.execute(
+    await _localDatabase.execute(
       'UPDATE accounts SET user_label = ? WHERE id = ?',
       [stored, accountId],
     );
@@ -87,7 +87,7 @@ class AccountsRepository(final PowerSyncDatabase _powerSync) {
     final stored = trimmed == null || trimmed.isEmpty ? null : trimmed;
     final connId = account.connId?.trim();
     if (connId != null && connId.isNotEmpty) {
-      await _powerSync.execute(
+      await _localDatabase.execute(
         'UPDATE accounts SET conn_user_label = ? WHERE conn_id = ?',
         [stored, connId],
       );
@@ -97,7 +97,7 @@ class AccountsRepository(final PowerSyncDatabase _powerSync) {
     if (connName == null || connName.isEmpty) {
       throw StateError('Account has no institution to rename.');
     }
-    await _powerSync.execute(
+    await _localDatabase.execute(
       '''
 UPDATE accounts
 SET conn_user_label = ?
@@ -114,7 +114,7 @@ WHERE conn_name = ?
     required int balanceCents,
     required DateTime? asOf,
   }) async {
-    await _powerSync.execute(
+    await _localDatabase.execute(
       'UPDATE accounts SET balance_cents = ?, balance_as_of = ? WHERE id = ?',
       [balanceCents, asOf?.millisecondsSinceEpoch, accountId],
     );
@@ -129,7 +129,7 @@ WHERE conn_name = ?
     required AccountKind kind,
     String? institution,
   }) async {
-    await _powerSync.execute(
+    await _localDatabase.execute(
       '''
       UPDATE accounts
       SET external_id = ?, name = ?, account_kind = ?, conn_name = ?
@@ -144,7 +144,7 @@ WHERE conn_name = ?
     required String accountId,
     required AccountTaxTreatment? taxTreatment,
   }) async {
-    await _powerSync.execute(
+    await _localDatabase.execute(
       'UPDATE accounts SET tax_treatment = ? WHERE id = ?',
       [taxTreatment?.name, accountId],
     );
@@ -155,7 +155,7 @@ WHERE conn_name = ?
     required String accountId,
     required TaxBasis? taxBasis,
   }) async {
-    await _powerSync.execute(
+    await _localDatabase.execute(
       'UPDATE accounts SET tax_basis_cents = ?, tax_basis_as_of = ? WHERE id = ?',
       [taxBasis?.cents, taxBasis?.asOf.millisecondsSinceEpoch, accountId],
     );
@@ -165,7 +165,7 @@ WHERE conn_name = ?
     required String accountId,
     required AccountKind kind,
   }) async {
-    await _powerSync.execute(
+    await _localDatabase.execute(
       'UPDATE accounts SET account_kind = ? WHERE id = ?',
       [kind.storageValue, accountId],
     );
@@ -196,7 +196,7 @@ WHERE conn_name = ?
       if (parent.hasParent) {
         throw StateError('Parent cannot already be a prior account.');
       }
-      final dependent = await _powerSync.getOptional(
+      final dependent = await _localDatabase.getOptional(
         'SELECT id FROM accounts WHERE belongs_to_account_id = ? LIMIT 1',
         [accountId],
       );
@@ -205,15 +205,15 @@ WHERE conn_name = ?
       }
     }
 
-    await _powerSync.execute(
+    await _localDatabase.execute(
       'UPDATE accounts SET belongs_to_account_id = ? WHERE id = ?',
       [belongsToAccountId, accountId],
     );
   }
 
   Future<void> deleteAll() async {
-    await _powerSync.execute('DELETE FROM transactions');
-    await _powerSync.execute('DELETE FROM accounts');
+    await _localDatabase.execute('DELETE FROM transactions');
+    await _localDatabase.execute('DELETE FROM accounts');
   }
 
   static Account _fromRow(dynamic row) {

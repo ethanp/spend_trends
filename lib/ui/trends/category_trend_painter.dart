@@ -6,11 +6,13 @@ import 'package:finances/domain/trends/trend_spend_rate.dart';
 import 'package:finances/ui/trends/category_trend_plot.dart';
 import 'package:finances/ui/trends/category_trend_series.dart';
 import 'package:finances/ui/trends/pace_line_samples.dart';
+import 'package:finances/ui/theme/draw/date_range_band.dart';
 
 class CategoryTrendPainter({
   required final List<CategoryTrendSeries> seriesList,
   final EChartVisibleRange? visibleRange,
   final List<LifeEvent> lifeEvents = const [],
+  final List<DateTimeRange> comparisonRanges = const [],
   required final TrendSpendRate spendRate,
   required final TrendValueKind valueKind,
 }) extends CustomPainter {
@@ -26,6 +28,7 @@ class CategoryTrendPainter({
         visibleRange: visibleRange,
         lifeEvents: lifeEvents,
       ),
+      comparisonRanges: comparisonRanges,
       spendRate: spendRate,
       valueKind: valueKind,
     ).paint();
@@ -36,6 +39,7 @@ class CategoryTrendPainter({
       seriesList != oldDelegate.seriesList ||
       visibleRange != oldDelegate.visibleRange ||
       lifeEvents != oldDelegate.lifeEvents ||
+      comparisonRanges != oldDelegate.comparisonRanges ||
       spendRate != oldDelegate.spendRate ||
       valueKind != oldDelegate.valueKind;
 }
@@ -44,10 +48,12 @@ class CategoryTrendPainter({
 class _CategoryTrendChartFrame({
   required final Canvas canvas,
   required final CategoryTrendPlot plot,
+  required final List<DateTimeRange> comparisonRanges,
   required final TrendSpendRate spendRate,
   required final TrendValueKind valueKind,
 }) {
   void paint() {
+    _paintComparisonRanges();
     _paintDashedValueTicksAndDateLanes();
     for (final series in plot.drawableSeries) {
       final samples = PaceLineSamples.alongPlot(series: series, plot: plot);
@@ -60,6 +66,33 @@ class _CategoryTrendChartFrame({
       overlayLane.paint(canvas, plot.chart);
     }
     _paintValueTickLabels();
+  }
+
+  void _paintComparisonRanges() {
+    for (final (int index, DateTimeRange range) in comparisonRanges.indexed) {
+      final geometry = dateRangeBandGeometry(
+        plot: plot.chart,
+        rangeStart: range.start,
+        rangeEnd: range.end,
+        showLeftEdge: true,
+        showRightEdge: true,
+      );
+      if (geometry == null) continue;
+      paintDateRangeBand(
+        canvas,
+        plot: plot.chart,
+        geometry: geometry,
+        edgePaint: Paint()..color = EColors.textMuted.withValues(alpha: 0.4),
+        fillColor: EColors.textMuted,
+        fillStyle: index == 0
+            ? DateRangeBandFillStyle.hatch
+            : DateRangeBandFillStyle.solid,
+        fillTop: plot.chart.top,
+        fillBottom: plot.chart.bottom,
+        edgeTop: plot.chart.top,
+        edgeBottom: plot.chart.bottom,
+      );
+    }
   }
 
   void _paintDashedValueTicksAndDateLanes() {

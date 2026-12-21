@@ -29,6 +29,9 @@ class const ConsciousSpendingWindowTotals({
   required final int payrollContributionCents,
   required final Map<ConsciousSpendingArea, int> centsByArea,
 
+  /// Lifestyle costs with no spending area, including uncategorized activity.
+  final int unclassifiedCents = 0,
+
   /// Spending its rule excludes from lifestyle costs; it fills no area.
   required final int excludedFromLifestyleCents,
 
@@ -41,10 +44,11 @@ class const ConsciousSpendingWindowTotals({
   /// not pre-tax money over post-tax pay.
   int get payCents => takeHomeCents + payrollContributionCents;
 
-  /// Pay left after the three areas and excluded spending: cash that piled
+  /// Pay left after all spending and investments: cash that piled
   /// up (positive) or was drawn down (negative) over the window.
   int get savingsCents =>
       payCents -
+      unclassifiedCents -
       excludedFromLifestyleCents -
       centsByArea.values.fold(0, (sum, cents) => sum + cents);
 
@@ -52,6 +56,8 @@ class const ConsciousSpendingWindowTotals({
       _percentOfPay(centsByArea[area]!);
 
   int? get savingsPercentOfPay => _percentOfPay(savingsCents);
+
+  int? get unclassifiedPercentOfPay => _percentOfPay(unclassifiedCents);
 
   int? get excludedFromLifestylePercentOfPay =>
       _percentOfPay(excludedFromLifestyleCents);
@@ -67,6 +73,8 @@ class const ConsciousSpendingWindowTotals({
       _annualized(centsByArea[area]!);
 
   int get annualSavingsCents => _annualized(savingsCents);
+
+  int get annualUnclassifiedCents => _annualized(unclassifiedCents);
 
   int get annualExcludedFromLifestyleCents =>
       _annualized(excludedFromLifestyleCents);
@@ -100,22 +108,19 @@ class const ConsciousSpendingNumbers({
       categories: categories,
       accounts: accounts,
     );
-    final List<_ConsciousSpendingWindowTally> windowTallies =
-        ConsciousSpendingWindow.values.mapL(
-          (window) => _ConsciousSpendingWindowTally(
-            window: window,
-            firstDay: lastDay.plusDays(-(window.days - 1)),
-          ),
-        );
+    final windowTallies = {
+      for (final window in ConsciousSpendingWindow.values)
+        window: CashFlowTally(
+          firstDay: lastDay.plusDays(1 - window.days),
+          lastDay: lastDay,
+        ),
+    };
 
     for (final transaction in transactions) {
       final CalendarDay day = transaction.postedDay;
-      if (day.isAfter(lastDay) ||
-          !windowTallies.any((windowTally) => windowTally.covers(day))) {
-        continue;
-      }
-      final contribution = cashFlowBreakdown.contributionOf(transaction);
-      for (final windowTally in windowTallies) {
+      late final CashFlowContribution contribution = cashFlowBreakdown
+          .contributionOf(transaction);
+      for (final windowTally in windowTallies.values) {
         if (windowTally.covers(day)) windowTally.add(contribution);
       }
     }
@@ -127,7 +132,7 @@ class const ConsciousSpendingNumbers({
       lifeEvents: lifeEvents,
     );
     for (final payment in mortgagePrincipal.payments) {
-      for (final windowTally in windowTallies) {
+      for (final windowTally in windowTallies.values) {
         if (windowTally.covers(payment.day)) {
           windowTally.addMortgagePrincipal(payment);
         }
@@ -137,8 +142,8 @@ class const ConsciousSpendingNumbers({
     return ConsciousSpendingNumbers(
       lastDay: lastDay.localMidnight,
       totalsByWindow: {
-        for (final windowTally in windowTallies)
-          windowTally.window: windowTally.totalsThrough(lastDay),
+        for (final entry in windowTallies.entries)
+          entry.key: entry.value._allocation(entry.key),
       },
     );
   }
@@ -149,27 +154,42 @@ class const ConsciousSpendingNumbers({
 
 /// Running totals for one window while transactions and mortgage principal
 /// are read.
-class _ConsciousSpendingWindowTally({
-  required final ConsciousSpendingWindow window,
+class CashFlowTally({
   required final CalendarDay firstDay,
+  required final CalendarDay lastDay,
 }) {
   int takeHomeCents = 0;
   int payrollContributionCents = 0;
   int excludedFromLifestyleCents = 0;
+  int spendingCents = 0;
+  int transferCents = 0;
+  int unclassifiedCents = 0;
+  int investmentCents = 0;
   int mortgagePrincipalCents = 0;
   final Map<ConsciousSpendingArea, int> centsByArea = {
     for (final area in ConsciousSpendingArea.values) area: 0,
   };
 
-  /// Callers have already dropped days after the window's last day.
-  bool covers(CalendarDay day) => !day.isBefore(firstDay);
+  bool covers(CalendarDay day) =>
+      !day.isBefore(firstDay) && !day.isAfter(lastDay);
 
   void add(CashFlowContribution contribution) {
     takeHomeCents += contribution.takeHomeCents;
     payrollContributionCents += contribution.payrollContributionCents;
+    spendingCents += contribution.spendingCents;
+    transferCents += contribution.transferCents;
     excludedFromLifestyleCents += contribution.excludedFromLifestyleCents;
     final ConsciousSpendingArea? area = contribution.area;
-    if (area == null) return;
+    if (area == null) {
+      unclassifiedCents += contribution.lifestyleSpendingCents;
+      return;
+    }
+    // A custom spending category can also use the Investments area. Its
+    // purchases are already part of spending, so count them only once.
+    if (area == ConsciousSpendingArea.investments &&
+        contribution.spendingCents == 0) {
+      investmentCents += contribution.areaCents;
+    }
     centsByArea[area] = centsByArea[area]! + contribution.areaCents;
   }
 
@@ -178,6 +198,7 @@ class _ConsciousSpendingWindowTally({
   /// does not change.
   void addMortgagePrincipal(MortgagePrincipalPayment payment) {
     mortgagePrincipalCents += payment.cents;
+    investmentCents += payment.cents;
     centsByArea[ConsciousSpendingArea.investments] =
         centsByArea[ConsciousSpendingArea.investments]! + payment.cents;
     if (payment.isHomeOverlap) {
@@ -188,13 +209,14 @@ class _ConsciousSpendingWindowTally({
         centsByArea[ConsciousSpendingArea.fixedCosts]! - payment.cents;
   }
 
-  ConsciousSpendingWindowTotals totalsThrough(CalendarDay lastDay) =>
+  ConsciousSpendingWindowTotals _allocation(ConsciousSpendingWindow window) =>
       ConsciousSpendingWindowTotals(
         window: window,
         firstDay: firstDay.localMidnight,
         lastDay: lastDay.localMidnight,
         takeHomeCents: takeHomeCents,
         payrollContributionCents: payrollContributionCents,
+        unclassifiedCents: unclassifiedCents,
         centsByArea: centsByArea,
         excludedFromLifestyleCents: excludedFromLifestyleCents,
         mortgagePrincipalCents: mortgagePrincipalCents,

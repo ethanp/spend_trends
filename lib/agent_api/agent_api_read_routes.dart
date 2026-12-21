@@ -88,7 +88,7 @@ scoped to an account to make it win. A label longer than the generic rule's
 pattern outranks it; scope the label rule to an account only when the
 generic rule it must beat is itself scoped or exact.
 
-Lifestyle costs are Fixed costs plus Guilt-free: the spending the FIRE
+Lifestyle costs are Fixed costs plus Discretionary: the spending the FIRE
 number rests on. A rule with "excludesFromLifestyleCosts": true leaves what
 it categorizes out of them (a closing, the old home's mortgage and utilities
 while two homes overlap). Furnishing a home or medical costs are lifestyle
@@ -284,7 +284,7 @@ restored), and the pair nets to the interest.''';
           'needs (GET /retirement) once a birth year is set; it counts the '
           'projected mortgage principal as investing too. '
           'excludedFromLifestyleCosts is spending whose rule leaves it out '
-          'of lifestyle costs (Fixed costs plus Guilt-free): it keeps its '
+          'of lifestyle costs (Fixed costs plus Discretionary): it keeps its '
           'category but fills no area and is left out of the retirement plan '
           'baseline. savings is pay left after the areas and '
           'excludedFromLifestyleCosts, negative when cash was drawn down; '

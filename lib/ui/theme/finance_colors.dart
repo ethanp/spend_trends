@@ -26,23 +26,10 @@ abstract final class FinanceColors() {
 
 extension ConsciousSpendingAreaColor on ConsciousSpendingArea {
   Color get color => switch (this) {
-    ConsciousSpendingArea.fixedCosts => const Color(0xFFB08968),
-    ConsciousSpendingArea.investments => const Color(0xFF7D5BA6),
+    ConsciousSpendingArea.fixedCosts => const Color(0xFFD6AC87),
+    ConsciousSpendingArea.investments => const Color(0xFFB99BE3),
     ConsciousSpendingArea.guiltFree => const Color(0xFFF4A261),
   };
-}
-
-extension ConsciousSpendingGuidelineScoreColor on ConsciousSpendingGuideline {
-  /// White on the guideline, shading to green as [percent] beats it and to
-  /// red as it misses, fully colored once [score] saturates. A near miss
-  /// barely tints, so it does not read as an alarm.
-  Color colorForPercent(int percent) {
-    final double guidelineScore = score(percent);
-    if (guidelineScore >= 0) {
-      return Color.lerp(EColors.textPrimary, EColors.success, guidelineScore)!;
-    }
-    return Color.lerp(EColors.textPrimary, EColors.danger, -guidelineScore)!;
-  }
 }
 
 extension AccountTaxTreatmentColor on AccountTaxTreatment {

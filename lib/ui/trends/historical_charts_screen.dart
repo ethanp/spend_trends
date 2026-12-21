@@ -1,9 +1,6 @@
-import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:finances/app_identity.dart';
-import 'package:finances/ui/retirement/fire_outlook_card.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/retirement/life_event.dart';
@@ -13,8 +10,6 @@ import 'package:finances/domain/trends/trend_spend_rate.dart';
 import 'package:finances/ui/trends/category_trend_chart.dart';
 import 'package:finances/domain/trends/centered_moving_average.dart';
 import 'package:finances/ui/trends/category_trend_series.dart';
-import 'package:finances/domain/categories/conscious_spending_numbers.dart';
-import 'package:finances/ui/trends/conscious_spending_numbers_card.dart';
 import 'package:finances/ui/trends/net_worth_trend.dart';
 import 'package:finances/ui/trends/trend_chart_catalog.dart';
 import 'package:finances/ui/trends/trend_range_scrubber.dart';
@@ -27,44 +22,19 @@ import 'package:finances/data/repositories/owned_assets_repository.dart';
 
 import 'trends_providers.dart';
 
-class const TrendsScreen() extends ConsumerWidget {
+class const HistoricalChartsScreen() extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: const EAppHeader(
-        eyebrow: AppIdentity.displayName,
-        title: 'Trends',
-        extraActionLines: 1,
-        leading: ESyncPhaseIcon(),
-        automaticallyImplyLeading: false,
-        actions: [FireOutlookCard()],
-      ),
+      appBar: const EAppHeader(title: 'Historical charts'),
       body: SafeArea(
         bottom: false,
         child: ListView(
           padding: ELayout.pagePadding.plusBottomInset(context),
-          children: [_consciousSpendingNumbers(ref), ..._charts(ref)],
+          children: _charts(ref),
         ),
       ),
-    );
-  }
-
-  /// Each section fills in when its own provider lands; a reload keeps the
-  /// previous numbers on screen.
-  Widget _consciousSpendingNumbers(WidgetRef ref) {
-    final AsyncValue<ConsciousSpendingNumbers> numbersAsync = ref.watch(
-      consciousSpendingNumbersProvider,
-    );
-    if (numbersAsync.hasError && !numbersAsync.hasValue) {
-      return ELoadErrorView(
-        screenName: 'Three numbers',
-        error: numbersAsync.error!,
-        stackTrace: numbersAsync.stackTrace,
-      );
-    }
-    return ConsciousSpendingNumbersCard(
-      consciousSpendingNumbers: numbersAsync.value,
     );
   }
 
@@ -76,7 +46,7 @@ class const TrendsScreen() extends ConsumerWidget {
       return [
         ELayout.vSpace.lg,
         ELoadErrorView(
-          screenName: 'Trends',
+          screenName: 'Historical charts',
           error: trendsAsync.error!,
           stackTrace: trendsAsync.stackTrace,
         ),
@@ -87,7 +57,7 @@ class const TrendsScreen() extends ConsumerWidget {
       return [
         ELayout.vSpace.xl,
         Text(
-          'Connect a bank on the Banks tab and sync, or import CSV in '
+          'Connect a bank in Banks and sync, or import CSV in '
           'Settings, to see long-term trends.',
           style: EText.body.medium,
           textAlign: TextAlign.center,

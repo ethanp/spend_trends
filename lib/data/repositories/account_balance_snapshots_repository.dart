@@ -1,7 +1,7 @@
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:powersync/powersync.dart';
+import 'package:powersync/sqlite_async.dart';
 import 'package:finances/domain/accounts/account_balance_snapshot.dart';
 import 'package:finances/data/sync/spend_data_changed.dart';
 
@@ -9,11 +9,11 @@ const _log = ELogger('SnapshotsRepository');
 
 /// Recorded balances: manual updates, one per SimpleFIN pull day, and
 /// history imported from Empower.
-class AccountBalanceSnapshotsRepository(final PowerSyncDatabase _powerSync) {
+class AccountBalanceSnapshotsRepository(final SqliteConnection _localDatabase) {
   /// Oldest first.
   Future<List<AccountBalanceSnapshot>> listAll() async {
     final stopwatch = Stopwatch()..start();
-    final balanceSnapshotRows = await _powerSync.getAll(
+    final balanceSnapshotRows = await _localDatabase.getAll(
       'SELECT * FROM account_balance_snapshots ORDER BY recorded_on, id',
     );
     final int queryMs = stopwatch.elapsedMilliseconds;
@@ -26,7 +26,7 @@ class AccountBalanceSnapshotsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<void> insert(AccountBalanceSnapshot snapshot) async {
-    await _powerSync.execute(
+    await _localDatabase.execute(
       '''
       INSERT INTO account_balance_snapshots
         (id, account_id, balance_cents, recorded_on)
@@ -48,7 +48,7 @@ class AccountBalanceSnapshotsRepository(final PowerSyncDatabase _powerSync) {
     required DateTime day,
   }) async {
     final CalendarDay recordedDay = day.calendarDay;
-    await _powerSync.upsert('account_balance_snapshots', {
+    await _localDatabase.upsert('account_balance_snapshots', {
       'id': '$accountId@${recordedDay.isoDate}',
       'account_id': accountId,
       'balance_cents': balanceCents,
@@ -57,7 +57,7 @@ class AccountBalanceSnapshotsRepository(final PowerSyncDatabase _powerSync) {
   }
 
   Future<void> delete(String snapshotId) async {
-    await _powerSync.execute(
+    await _localDatabase.execute(
       'DELETE FROM account_balance_snapshots WHERE id = ?',
       [snapshotId],
     );

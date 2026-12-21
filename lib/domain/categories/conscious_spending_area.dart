@@ -27,7 +27,7 @@ enum ConsciousSpendingArea({
       targetPercent: 30,
       betterSide: GuidelineBetterSide.lower,
     ),
-    displayName: 'Guilt-free',
+    displayName: 'Discretionary',
   );
 
   String get displayName => _displayName ?? nameAsCapitalizedWords;

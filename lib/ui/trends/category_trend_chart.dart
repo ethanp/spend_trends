@@ -29,6 +29,7 @@ class const ChartHeadlineFigure({
 
 /// One SimCity-style multi-line chart with a color legend.
 class const CategoryTrendChart({
+  super.key,
   required final String title,
   required final List<CategoryTrendSeries> seriesList,
   required final List<BankTransaction> transactions,
@@ -39,6 +40,11 @@ class const CategoryTrendChart({
       'Annual pace · tap a line for top contributors · hover to inspect · '
       'tap legend to show/hide · double-tap to solo',
   final String? titleHelp,
+  final ValueChanged<LifeEvent>? onLifeEventSelected,
+  final List<DateTimeRange> comparisonRanges = const [],
+  final Map<String, int>? contributorCents,
+  final bool showLegend = true,
+  final bool useSharedVisibleRange = true,
   final Set<String> initiallyHiddenSeriesIds = const {},
   final TrendValueKind valueKind = TrendValueKind.pace,
 
@@ -95,10 +101,12 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
 
   @override
   Widget build(BuildContext context) {
-    final TrendSpendRate spendRate = ref.watch(trendSpendRateProvider);
-    final EChartVisibleRange? visibleRange = ref.watch(
-      trendVisibleRangeProvider,
-    );
+    final TrendSpendRate spendRate = widget.useSharedVisibleRange
+        ? ref.watch(trendSpendRateProvider)
+        : TrendSpendRate.perYear;
+    final EChartVisibleRange? visibleRange = widget.useSharedVisibleRange
+        ? ref.watch(trendVisibleRangeProvider)
+        : null;
     return Container(
       padding: const EdgeInsets.all(ELayout.spaceMd),
       decoration: BoxDecoration(
@@ -132,23 +140,42 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
             ELayout.vSpace.sm,
             widget.rangeScrubber!,
           ],
-          ELayout.vSpace.md,
-          ValueListenableBuilder<CategoryTrendInspect?>(
-            valueListenable: _inspect,
-            builder: (context, inspect, _) => CategoryTrendSeriesLegend(
-              seriesList: widget.seriesList,
-              hiddenSeriesIds: _hiddenSeriesIds,
-              spendRate: spendRate,
-              valueKind: widget.valueKind,
-              inspectDate: inspect?.date,
-              onSeriesToggled: _toggleSeries,
-              onSeriesSoloed: _soloSeries,
+          if (widget.showLegend || widget.seriesList.isNotEmpty)
+            ELayout.vSpace.md,
+          if (widget.showLegend)
+            ValueListenableBuilder<CategoryTrendInspect?>(
+              valueListenable: _inspect,
+              builder: (context, inspect, _) => CategoryTrendSeriesLegend(
+                seriesList: widget.seriesList,
+                hiddenSeriesIds: _hiddenSeriesIds,
+                spendRate: spendRate,
+                valueKind: widget.valueKind,
+                inspectDate: inspect?.date,
+                onSeriesToggled: _toggleSeries,
+                onSeriesSoloed: _soloSeries,
+              ),
             ),
-          ),
+          if (!widget.showLegend) _inspectedValue(spendRate),
         ],
       ),
     );
   }
+
+  Widget _inspectedValue(
+    TrendSpendRate spendRate,
+  ) => ValueListenableBuilder<CategoryTrendInspect?>(
+    valueListenable: _inspect,
+    builder: (context, inspect, _) {
+      final CategoryTrendSeries? series = _visibleSeries.firstOrNull;
+      final point = inspect == null ? null : series?.nearestPoint(inspect.date);
+      return Text(
+        point == null
+            ? 'Tap the line to inspect its contributors'
+            : '${point.date.monthDayCaption} · ${formatCentsWholeDollars((point.smoothedCents / spendRate.annualDivisor).round())}',
+        style: EText.caption,
+      );
+    },
+  );
 
   Widget _headlineFigures(List<ChartHeadlineFigure> figures) {
     return Row(
@@ -250,8 +277,8 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
       },
       onExit: (_) => _inspect.value = null,
       child: GestureDetector(
-        onTapUp: widget.enableContributors
-            ? (details) => _openContributorsAt(details.localPosition, plot)
+        onTapUp: widget.enableContributors || widget.onLifeEventSelected != null
+            ? (details) => _inspectAt(details.localPosition, plot)
             : null,
         child: Stack(
           fit: StackFit.expand,
@@ -265,6 +292,7 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
                   seriesList: _visibleSeries,
                   visibleRange: visibleRange,
                   lifeEvents: widget.lifeEvents,
+                  comparisonRanges: widget.comparisonRanges,
                   spendRate: spendRate,
                   valueKind: widget.valueKind,
                 ),
@@ -330,7 +358,16 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
     return true;
   }
 
-  void _openContributorsAt(Offset position, CategoryTrendPlot plot) {
+  void _inspectAt(Offset position, CategoryTrendPlot plot) {
+    if (widget.onLifeEventSelected case final onLifeEventSelected?) {
+      for (final lane in plot.overlayLanes) {
+        final LifeEvent? event = lane.eventAt(position);
+        if (event == null) continue;
+        onLifeEventSelected(event);
+        return;
+      }
+    }
+    if (!widget.enableContributors) return;
     final tapDate = plot.dateForX(position.dx);
     final series = _nearestVisibleSeries(position, plot, tapDate);
     if (series == null) return;
@@ -341,6 +378,7 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
       transactions: widget.transactions,
       categories: widget.categories,
       accounts: widget.accounts,
+      signedCentsByTransaction: widget.contributorCents,
     );
     if (contributors.isEmpty) return;
 

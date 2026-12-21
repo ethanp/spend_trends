@@ -39,7 +39,14 @@ class const ConsciousSpendingNumbersCard({
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ECardHeader(title: 'Your three numbers'),
+          const ECardHeader(title: 'Where my income goes'),
+          if (retirementTarget != null) ...[
+            ELayout.vSpace.sm,
+            Text(
+              _retirementTargetCaption(retirementTarget),
+              style: EText.body.medium,
+            ),
+          ],
           ELayout.vSpace.md,
           EBalancedRowsTileGrid(
             minTileWidth: 260,
@@ -52,7 +59,7 @@ class const ConsciousSpendingNumbersCard({
               ),
               ..._numberTiles(retirementTarget),
             ],
-            trailing: _captions(retirementTarget),
+            trailing: _captions(),
           ),
         ],
       ),
@@ -76,6 +83,17 @@ class const ConsciousSpendingNumbersCard({
           percentOfPay: (totals) => totals.percentOfPay(area),
           annualCents: (totals) => totals.annualCents(area),
         ),
+      if (consciousSpendingNumbers?.totalsByWindow.values.any(
+            (totals) => totals.unclassifiedCents != 0,
+          ) ??
+          false)
+        _ConsciousSpendingNumberTile(
+          consciousSpendingNumbers: consciousSpendingNumbers,
+          name: 'Unclassified',
+          color: EColors.textMuted,
+          percentOfPay: (totals) => totals.unclassifiedPercentOfPay,
+          annualCents: (totals) => totals.annualUnclassifiedCents,
+        ),
       _ConsciousSpendingNumberTile(
         consciousSpendingNumbers: consciousSpendingNumbers,
         name: 'Excluded from lifestyle',
@@ -94,34 +112,8 @@ class const ConsciousSpendingNumbersCard({
     ];
   }
 
-  /// Side by side when both fit at a readable measure; stacked otherwise.
-  /// Beside tiles (in the grid's short last row) or below inset tiles, the
-  /// text lines up with the tiles' own padding.
-  Widget _captions(RetirementSavingsTarget? retirementTarget) {
-    return Builder(
-      builder: (context) => Padding(
-        padding: EBalancedRowsTileGrid.columnCountOf(context) > 1
-            ? const EdgeInsets.all(ELayout.spaceMd)
-            : const EdgeInsets.only(top: ELayout.spaceSm),
-        child: Wrap(
-          spacing: ELayout.spaceXl,
-          runSpacing: ELayout.spaceSm,
-          children: [
-            if (retirementTarget != null)
-              EReadableMeasure(
-                child: Text(
-                  _retirementTargetCaption(retirementTarget),
-                  style: EText.body.small.copyWith(
-                    color: EColors.textSecondary,
-                  ),
-                ),
-              ),
-            EBulletList(bullets: _readingKeyBullets),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _captions() =>
+      EReadableMeasure(child: EBulletList(bullets: _readingKeyBullets));
 
   /// What to change to retire as planned, in this month's terms.
   String _retirementTargetCaption(RetirementSavingsTarget target) {
@@ -142,10 +134,10 @@ class const ConsciousSpendingNumbersCard({
     consciousSpendingNumbers == null
         ? 'Computing.'
         : 'Through ${DateFormat.MMMd().format(consciousSpendingNumbers!.lastDay)}.',
-    'Green beats the guideline, red misses it.',
+    'Percentages beside headings are guidelines. The plan sets the investment target when available.',
     'Pay includes payroll contributions.',
     'Mortgage principal counts as Investments.',
-    'Excluded is one-offs like a closing, kept out of lifestyle costs and '
+    'Excluded spending stays out of lifestyle costs and '
         'the retirement plan.',
     'Savings is what is left; negative means cash was drawn down.',
   ];
@@ -279,11 +271,7 @@ class const _ConsciousSpendingNumberTile({
     if (percent == null) return Text('—', style: typeRamp.percent);
     return Text(
       '${percent < 0 ? '−${-percent}' : percent}%',
-      style: typeRamp.percent.copyWith(
-        color: guideline == null
-            ? EColors.textPrimary
-            : guideline!.colorForPercent(percent),
-      ),
+      style: typeRamp.percent,
     );
   }
 
