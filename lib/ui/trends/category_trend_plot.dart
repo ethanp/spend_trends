@@ -15,8 +15,7 @@ class CategoryTrendPlot._({
   required final List<CategoryTrendSeries> drawableSeries,
   required final List<TrendOverlayLane> overlayLanes,
 }) {
-  static const leftPadding = 48.0;
-  static const rightPadding = 12.0;
+  static const valueAxisWidth = 48.0;
   static const bottomPadding = 24.0;
   static const _plotTopInset = 12.0;
 
@@ -48,8 +47,7 @@ class CategoryTrendPlot._({
     }
     EChartPlot chartBelow(double topPadding) => EChartPlot(
       size: size,
-      leftPadding: leftPadding,
-      rightPadding: rightPadding,
+      leftPadding: valueAxisWidth,
       topPadding: topPadding,
       bottomPadding: bottomPadding,
       start: plottedDates.start,

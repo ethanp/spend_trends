@@ -123,6 +123,7 @@ class _CategoryTrendChartFrame({
   }
 
   void _paintValueTickLabels() {
+    final chrome = EChartChrome(plot.chart);
     final axisStyle = EChartAxis.tickLabel;
     for (final tickCents in plot.scale.tickCents) {
       final label = formatAxisCents(
@@ -136,14 +137,12 @@ class _CategoryTrendChartFrame({
       )..layout();
       final labelY =
           plot.scale.yForCents(tickCents, plot.chart) - textPainter.height / 2;
-      textPainter.paint(
+      chrome.paintCaptionBesideBothEdges(
         canvas,
-        Offset(
-          plot.chart.left - textPainter.width - 4,
-          labelY.clamp(
-            plot.chart.top - 2,
-            plot.chart.bottom - textPainter.height,
-          ),
+        textPainter,
+        top: labelY.clamp(
+          plot.chart.top - 2,
+          plot.chart.bottom - textPainter.height,
         ),
       );
     }
