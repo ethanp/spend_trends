@@ -12,13 +12,12 @@ import 'comparison_date_controls.dart';
 import 'trend_chart_catalog.dart';
 
 /// One column a period, what was left over above the axis and what went out
-/// below it, then the later period's figures.
+/// below it.
 class const LeftOverByPeriod({required final SpendingComparison comparison})
     extends StatelessWidget {
   static const _barsHeight = 180.0;
   static const _amountHeight = 26.0;
   static const _barGap = EdgeInsets.symmetric(horizontal: ELayout.spaceXs);
-  static const _figuresRailWidth = 210.0;
   static const _widestColumn = 150.0;
 
   bool get _isPerYear =>
@@ -34,10 +33,7 @@ class const LeftOverByPeriod({required final SpendingComparison comparison})
   Widget _summary() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        _isPerYear ? 'What each year left you' : 'Recorded money in and out',
-        style: EText.cardTitle,
-      ),
+      _titleAndKey(),
       ELayout.vSpace.md,
       if (comparison.history.isEmpty)
         Text(
@@ -45,7 +41,7 @@ class const LeftOverByPeriod({required final SpendingComparison comparison})
           style: EText.caption,
         )
       else
-        _columnsAndFigures(),
+        _columns(),
       ELayout.vSpace.md,
       _dates(),
       if (comparison.staleSince case final CalendarDay staleSince)
@@ -58,47 +54,35 @@ class const LeftOverByPeriod({required final SpendingComparison comparison})
     ],
   );
 
-  /// Beside the columns when there is room, under them when not.
-  Widget _columnsAndFigures() => LayoutBuilder(
-    builder: (context, constraints) {
-      if (constraints.maxWidth < 700) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  /// The key follows the title, and drops under it on a narrow screen.
+  Widget _titleAndKey() => Wrap(
+    spacing: ELayout.spaceLg,
+    runSpacing: ELayout.spaceXs,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        _isPerYear ? 'What each year left you' : 'Recorded money in and out',
+        style: EText.cardTitle,
+      ),
+      if (comparison.history.isNotEmpty)
+        Row(
+          mainAxisSize: MainAxisSize.min,
           spacing: ELayout.spaceMd,
           children: [
-            _columns(),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: ELayout.spaceMd,
-              children: _figures().mapL(
-                (figure) => Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.topLeft,
-                    child: figure,
-                  ),
-                ),
-              ),
-            ),
+            _keyEntry('Left over', FinanceColors.savings),
+            _keyEntry('Money out', TrendChartCatalog.spendingLineColor),
           ],
-        );
-      }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        spacing: ELayout.spaceXl,
-        children: [
-          Flexible(child: _columns()),
-          SizedBox(
-            width: _figuresRailWidth,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: ELayout.spaceMd,
-              children: _figures(),
-            ),
-          ),
-        ],
-      );
-    },
+        ),
+    ],
+  );
+
+  Widget _keyEntry(String label, Color color) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: ELayout.spaceXs,
+    children: [
+      SizedBox.square(dimension: 9, child: ColoredBox(color: color)),
+      Text(label, style: EText.caption),
+    ],
   );
 
   /// What was left over stands on a shared axis and what went out hangs
@@ -269,76 +253,8 @@ class const LeftOverByPeriod({required final SpendingComparison comparison})
         (identical(period, comparison.later.period) ? 'Later' : 'Earlier');
   }
 
-  List<Widget> _figures() {
-    final SpendingTotals later = comparison.later;
-    final int moneyIn = _basis(later.period, later.moneyInCents);
-    final int leftOver = moneyIn - _basis(later.period, later.moneyOutCents);
-    return [
-      _figure(
-        leftOver < 0 ? 'Short' : 'Left over',
-        leftOver.abs(),
-        (totals) => totals.moneyInCents - totals.moneyOutCents,
-        swatch: leftOver < 0 ? null : FinanceColors.savings,
-        share: moneyIn > 0 && leftOver >= 0
-            ? '${(leftOver * 100 / moneyIn).round()}% of money in'
-            : null,
-      ),
-      _figure(
-        'Money out',
-        _basis(later.period, later.moneyOutCents),
-        (totals) => totals.moneyOutCents,
-        swatch: TrendChartCatalog.spendingLineColor,
-      ),
-      _figure('Money in', moneyIn, (totals) => totals.moneyInCents),
-    ];
-  }
-
   int _basis(SpendingPeriod period, int cents) =>
       _isPerYear ? period.annualCents(cents) : cents;
-
-  Widget _figure(
-    String label,
-    int cents,
-    int Function(SpendingTotals totals) centsIn, {
-    Color? swatch,
-    String? share,
-  }) {
-    final int? change = comparison.canCompare
-        ? _basis(comparison.later.period, centsIn(comparison.later)) -
-              _basis(comparison.earlier.period, centsIn(comparison.earlier))
-        : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: ELayout.spaceXs,
-          children: [
-            if (swatch != null)
-              SizedBox.square(dimension: 9, child: ColoredBox(color: swatch)),
-            Text(label, style: EText.label.medium),
-          ],
-        ),
-        Text(
-          ComparisonCategoryBreakdown.wholeDollars(cents),
-          style: EText.headline.large.copyWith(
-            fontSize: ELayout.typeSize(24),
-            color: swatch == FinanceColors.savings ? swatch : null,
-          ),
-        ),
-        if (share != null) Text(share, style: EText.caption),
-        if (change != null)
-          Text(
-            change == 0
-                ? 'No change'
-                : '${ComparisonCategoryBreakdown.signedAmount(change)} vs '
-                      '${_columnName(comparison.earlier.period)}',
-            style: EText.caption,
-          ),
-      ],
-    );
-  }
 
   Widget _dates() {
     if (!comparison.periods.areBackToBackYears) {

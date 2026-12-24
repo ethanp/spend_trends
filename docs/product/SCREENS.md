@@ -16,7 +16,7 @@
 
 ![Annual household comparison](../../screenshots/overview_1512.png)
 
-Read above the axis for money left over, below for money out. The latest year shows $96,000 in less $38,400 out, leaving $57,600. Follow an event into Explore. The dashed chart edge is provisional. The FIRE figure belongs to the projection. Without history, the money and plan charts are withheld.
+Read above the axis for money left over, below for money out. The latest year shows $57,600 left over and $38,400 out. Follow an event into Explore. The dashed chart edge is provisional. The FIRE figure belongs to the projection. Without history, the money and plan charts are withheld.
 
 [Phone](../../screenshots/overview_430.png) · [Medium Mac](../../screenshots/overview_960.png)
 
