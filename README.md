@@ -23,7 +23,7 @@ When deciding what to add, emphasize, or remove, ask **what will I understand ab
 Keep these true when changing Overview, Explore or Plan.
 
 - Money in is take-home pay plus payroll contributions. Money out is spending, costs left out of the plan included, less the mortgage principal that becomes home equity. What is left over is what went to investments, equity and cash.
-- The money in and out chart smooths both lines with a centered kernel, because pay and spending are spiky. A posting counts in full on the day it lands, so the newest values move with today's money. The headline stays on actual postings.
+- The money in and out chart smooths both lines with a centered kernel, because pay and spending are spiky. A posting counts in full on the day it lands, so the newest values move with today's money. The last six months are dashed, and money in there can dip between paychecks. The headline stays on actual postings.
 - Totals and category changes come from the same entries and reconcile to the cent.
 - Lifestyle costs, excluded costs, principal paid into home equity, investments, transfers and savings stay distinct. An excluded cost is not assumed to be a home improvement. Unclassified spending still counts.
 - Actual postings stay apart from smoothed estimates. Unequal periods show a common annual rate, labeled, beside actual totals.

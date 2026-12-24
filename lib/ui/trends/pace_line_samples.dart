@@ -11,6 +11,9 @@ class PaceLineSamples._({
   required final CategoryTrendSeries series,
   required final List<Offset> offsets,
   required final List<double> percentileRanks,
+
+  /// Where the provisional stretch of the line starts, in plot pixels.
+  required final double? provisionalFromX,
 }) {
   static const columnWidth = 1.0;
 
@@ -55,6 +58,9 @@ class PaceLineSamples._({
       series: series,
       offsets: offsets,
       percentileRanks: percentileRanks,
+      provisionalFromX: series.provisionalFrom == null
+          ? null
+          : layout.xForDate(series.provisionalFrom!),
     );
   }
 
@@ -172,6 +178,23 @@ class PaceLineSamples._({
     if (series.dotted) {
       canvas.drawPath(dashedPolylinePath(offsets), linePaint);
       return;
+    }
+    if (provisionalFromX case final double fromX) {
+      // The two stretches share the offset where they meet.
+      final int firstProvisional = offsets.indexWhere(
+        (offset) => offset.dx >= fromX,
+      );
+      if (firstProvisional >= 0) {
+        canvas.drawPath(
+          solidPolylinePath(offsets.sublist(0, firstProvisional + 1)),
+          linePaint,
+        );
+        canvas.drawPath(
+          dashedPolylinePath(offsets.sublist(firstProvisional)),
+          linePaint..strokeCap = StrokeCap.butt,
+        );
+        return;
+      }
     }
     canvas.drawPath(solidPolylinePath(offsets), linePaint);
   }

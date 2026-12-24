@@ -49,6 +49,7 @@ class AnnualPaceSmoother({required final HannAnnualPaceKernel kernel}) {
     bool percentileAreaFill = false,
     String? legendCaption,
     Map<String, int>? contributorCents,
+    DateTime? provisionalFrom,
   }) {
     return CategoryTrendSeries(
       id: id,
@@ -59,6 +60,7 @@ class AnnualPaceSmoother({required final HannAnnualPaceKernel kernel}) {
       percentileAreaFill: percentileAreaFill,
       legendCaption: legendCaption,
       contributorCents: contributorCents,
+      provisionalFrom: provisionalFrom,
       points: pointsFromDailyMap(
         chartDates: chartDates,
         dailyCents: dailyCents,

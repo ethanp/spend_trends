@@ -15,6 +15,10 @@ class const MoneyFlowHistory({
   required final ValueChanged<LifeEvent> onLifeEventSelected,
   required final double maxChartHeight,
 }) extends StatelessWidget {
+  /// The newest dates whose pace still lacks a fifth or more of its weighting,
+  /// the part that falls after today.
+  static const _provisionalDays = 182;
+
   @override
   Widget build(BuildContext context) {
     final List<DateTime> dates = comparison.historyDates;
@@ -24,12 +28,15 @@ class const MoneyFlowHistory({
       titleHelp:
           'Each line estimates a yearly pace from the months before and after '
           'each date, so a bonus or a big bill reads as a gradual rise rather '
-          'than a cliff. It will not match the figures above, '
+          'than a cliff. The last six months are dashed because what comes next '
+          'will still move them. It will not match the figures above, '
           'which are what posted on exact dates. Money in is take-home pay plus '
           'payroll investments. Money out is spending, without the mortgage '
           'principal that becomes home equity. Select a life event label to '
           'compare around it.',
-      subtitle: 'Smoothed pace · nominal dollars',
+      subtitle:
+          'Smoothed pace · nominal dollars\n'
+          'Dashed: money in can dip between paychecks',
       seriesList: dates.length < 2
           ? const []
           : [
@@ -84,6 +91,9 @@ class const MoneyFlowHistory({
       dailyCents: dailyCents,
       chartDates: dates,
       historyFloor: dates.first,
+      provisionalFrom: dates.last.calendarDay
+          .plusDays(-_provisionalDays)
+          .localMidnight,
     );
   }
 }

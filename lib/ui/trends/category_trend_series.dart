@@ -17,6 +17,9 @@ class const CategoryTrendSeries({
   /// Thin long-dash reference line (e.g. affordability threshold).
   final bool guide = false,
 
+  /// The line is dashed from here on, where new data can still move it.
+  final DateTime? provisionalFrom,
+
   /// Fill under the line; opacity encodes each point's percentile in the series.
   final bool percentileAreaFill = false,
 
