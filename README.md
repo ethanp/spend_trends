@@ -1,5 +1,7 @@
 # Finances
 
+[Functional specification](docs/product/PRODUCT.md) · [Screen guide](docs/product/SCREENS.md)
+
 ## Why
 
 **I want to use money thoughtfully to maximize life.** That means making sure the money coming in holds up against the money going out, judged against a financial plan, and understanding how the cost of living my life changes so I can choose where money buys me more enjoyment and more freedom. I want to enjoy the years I spend working toward financial independence, too.
@@ -45,6 +47,7 @@ Finances is a personal spending analysis app for macOS and iPhone.
 - **Explore** ranks what changed and follows a change down to charges and refunds. Choose dates, compare life chapters, or select an event on the chart. The history line estimates a smoothed pace. The comparison uses actual postings, with a common annual rate for periods of different lengths.
 - **Plan** shows how a temporary expense, a lasting change in spending, or two more working years would affect the retirement projection. Previewing a choice leaves the saved plan intact.
 - **Activity** lets you check and correct transactions. Open it from a comparison to stay within those dates, or use the main tab for the full history.
+- **Recurring** (**Bills** on iPhone) lists likely recurring payments across accounts, including rent, subscriptions, utilities and loan payments. Expand a row to check the charges behind the estimate.
 - **Keep history categorized without babysitting every swipe** — assign a merchant once, add “contains” rules, merge duplicate categories, and optionally let the home-server LLM suggest labels for unknowns.
 - **Pull in real bank activity** — connect via [SimpleFIN Bridge](https://beta-bridge.simplefin.org/) for ongoing sync, or load past exports (Copilot CSV / generic CSV) when you need history a bank connection doesn’t cover.
 - **Use the same picture on Mac and iPhone** — local PowerSync store syncs to home-server Postgres so categorization and trends stay shared across devices.
@@ -87,8 +90,8 @@ SimpleFIN Bridge ──HTTP──► App (claim + /accounts)
 
 1. Buy SimpleFIN Bridge (~$15/yr) and create a Setup Token in their UI.
 2. Set `POWERSYNC_JWT_SECRET` in `.env` and the home-server hosts in `../ethan_sync/home_server.env` (required), then run the app.
-3. In **Settings → Connect**, paste the Setup Token. The app claims an Access URL (`https://user:pass@…/simplefin`), saves it to keychain, and you should also put it in `.env` as `SIMPLEFIN_ACCESS_URL` so it survives reinstall.
-4. Sync (or import) loads transactions into PowerSync. Categorization uses sticky merchant → category memory plus explicit rules.
+3. In **Banks**, paste the Setup Token and choose **Connect**. The app claims an Access URL (`https://user:pass@…/simplefin`), saves it to keychain, and you should also put it in `.env` as `SIMPLEFIN_ACCESS_URL` so it survives reinstall.
+4. Sync (or import) loads transactions into PowerSync. Choosing a category creates or updates a rule that can change earlier matches.
 5. Lifestyle cost deducts excluded spending and principal that builds home equity from spending. Transfers and investments stay separate. Changes upload via PostgREST and download on other devices.
 
 ## Code layout

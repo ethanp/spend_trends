@@ -5,6 +5,7 @@ import 'activity/activity_screen.dart';
 import 'banks/banks_screen.dart';
 import 'categories/categories_screen.dart';
 import 'life_events/life_events_screen.dart';
+import 'recurring/recurring_payments_screen.dart';
 import 'retirement/retirement_screen.dart';
 import 'settings/settings_screen.dart';
 import 'trends/explore_comparison_selection.dart';
@@ -20,6 +21,7 @@ enum _Destination(
   explore('Explore', Icons.travel_explore),
   plan('Plan', Icons.trending_up),
   activity('Activity', Icons.receipt_long_outlined),
+  recurring('Recurring', Icons.event_repeat_outlined),
   banks('Banks', Icons.account_balance_outlined, management: true),
   categories('Categories', Icons.label_outline, management: true),
   events('Life Events', Icons.flag_outlined, management: true),
@@ -79,6 +81,7 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
     ),
     _Destination.plan => const RetirementScreen(),
     _Destination.activity => const ActivityScreen(),
+    _Destination.recurring => const RecurringPaymentsScreen(),
     _Destination.banks => const BanksScreen(),
     _Destination.events => const LifeEventsScreen(),
     _Destination.categories => const CategoriesScreen(),
@@ -127,7 +130,11 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
         .toList();
     return ETabBar(
       tabs: [
-        for (final item in primary) ETab(icon: item.icon, label: item.label),
+        for (final item in primary)
+          ETab(
+            icon: item.icon,
+            label: item == _Destination.recurring ? 'Bills' : item.label,
+          ),
         const ETab(icon: Icons.more_horiz, label: 'More'),
       ],
       selectedIndex: _active.management

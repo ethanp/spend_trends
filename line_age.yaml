@@ -1,0 +1,75 @@
+# What Line age in Workbench counts in this repo, by what the code is for.
+# Only the paths listed here count, and each file goes to the first match.
+user_code:
+  Tests:
+    - test
+    - tool
+  Plan retirement:
+    - lib/domain/retirement
+    - lib/domain/taxes
+    - lib/ui/retirement
+    - lib/ui/life_events
+    - lib/use_cases/retirement
+    - lib/data/repositories/retirement_*
+    - lib/data/repositories/life_events_*
+    - lib/ui/theme/life_event_*
+    - lib/agent_api/*retirement*
+    - lib/agent_api/*life_plan*
+  Recurring payments:
+    - lib/**/*recurring*
+  Compare spending over time:
+    - lib/domain/trends
+    - lib/ui/trends
+  Pull from the banks:
+    - lib/data/simplefin
+    - lib/use_cases/simplefin_pull
+    - lib/data/repositories/simplefin_*
+    - lib/ui/banks/*pull*
+    - lib/ui/banks/simplefin_*
+    - lib/scheduled
+    - scheduled_bank_pull
+    - lib/agent_api/*bank*
+  Import files:
+    - lib/data/copilot_csv
+    - lib/data/empower
+    - lib/use_cases/csv_import
+    - lib/ui/settings/*import*
+    - lib/agent_api/*import*
+    - lib/agent_api/*empower*
+  Categorize spending:
+    - lib/domain/categories
+    - lib/ui/categories
+    - lib/use_cases/categories
+    - lib/data/llm
+    - lib/data/repositories/categories_*
+    - lib/ui/activity/*rule*
+    - lib/ui/activity/*categor*
+    - lib/ui/activity/contains_*
+    - lib/agent_api/*rule*
+    - lib/agent_api/categorization_*
+    - lib/ui/theme/category_*
+    - lib/ui/widgets/category_*
+  Accounts and net worth:
+    - lib/domain/accounts
+    - lib/ui/banks
+    - lib/ui/owned_assets
+    - lib/use_cases/accounts
+    - lib/data/repositories/*account*
+    - lib/data/repositories/*net_worth*
+    - lib/data/repositories/owned_*
+    - lib/ui/theme/*kind_color.dart
+  Look through transactions:
+    - lib/domain/transactions
+    - lib/ui/activity
+    - lib/data/repositories/transactions_*
+    - lib/ui/widgets/transaction_*
+  Let Claude Code use the app:
+    - lib/agent_api
+    - scripts/agent_api
+    - scripts/agent_api_mcp_server.mjs
+  Saved data and sync:
+    - lib/data
+    - db
+    - scripts/migrate.sh
+  App shell and shared UI:
+    - lib

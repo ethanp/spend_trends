@@ -1,0 +1,20 @@
+# Product questions and surprising behavior
+
+[Specification](PRODUCT.md) · [Decisions](DECISIONS.md)
+
+## What should the owner decide?
+
+1. **Recurring payments.** Should a person be able to confirm, split, dismiss or add a commitment before the first renewal? A regular café purchase can look like a subscription. A transfer might be a loan payment. The current [schedule](RULES.md#recurring-payments) keeps transfers visible but outside the estimate.
+2. **Spending left out of the plan.** Should a rule apply to every matching payment when just one move was exceptional? Current scope includes past and future winners. Should a person be able to keep a bill in the plan and mark just one payment as exceptional?
+3. **Preview scope.** Should the default comparison use only repeating spending? Today a category preview uses the whole annual rate and starts from the live non-housing base even when the saved plan has a custom override. Saving a scenario freezes the substituted amount.
+4. **One-offs.** Should there be a manual correction and context from nearby life events? Two annual payments under different payees can lack the evidence required to count as regular. [Existing limitations](../what_changed.md)
+
+## Discrepancies and risks
+
+| Observation | Why it matters |
+| --- | --- |
+| The disconnect control says local bank data. The delete operation clears all transaction and account rows on synced tables | Manual and imported rows are in scope too. It is unclear whether the deletion also reaches other devices |
+| Copilot's flag is independent of Leave out of plan. A monthly aggregation skips flagged rows, while cash flow follows categories | Comparing figures from different paths could produce different answers. Which current surfaces use that monthly aggregation needs confirmation |
+| Overview ends at covered history while Plan ends today | A stale feed can drop older days from Plan before new transactions arrive |
+| The planned age uses 35–70 and can fall back to 70. The earliest age search can run through the year before the horizon | An age on a control can differ from the earliest feasible age. Check the actual shortfall |
+| A generic CSV row's identity includes position | Reordering the same file can change which rows look new |

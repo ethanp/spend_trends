@@ -1,0 +1,46 @@
+# Screen guide
+
+[Specification](PRODUCT.md) · [Workflows](WORKFLOWS.md)
+
+## Recurring payments
+
+![Recurring payment schedule on Mac](../../screenshots/recurring_960.png)
+
+1. **Recurring** opens the whole schedule. On the phone choose **Bills**. Read the date under the estimates before interpreting “ongoing”.
+2. The amount at right is the latest charge. Look under the frequency for the expected date. On a phone the frequency moves below the account.
+3. Select a row to expand its recorded payments. Select it again to collapse. Transfers and unresolved imported series appear in a separate review section when present.
+
+[Phone](../../screenshots/recurring_430.png) · [Wide Mac](../../screenshots/recurring_1512.png) · [Calculation](RULES.md#recurring-payments)
+
+## Overview
+
+![Annual household comparison](../../screenshots/overview_1512.png)
+
+Read above the axis for money left over, below for money out. The latest year shows $96,000 in less $38,400 out, leaving $57,600. Follow an event into Explore. The dashed chart edge is provisional. The FIRE figure belongs to the projection. Without history, the money and plan charts are withheld.
+
+[Phone](../../screenshots/overview_430.png) · [Medium Mac](../../screenshots/overview_960.png)
+
+## Explore
+
+| Six dinners on one trip | Two extra charges every month |
+| --- | --- |
+| ![One trip](../../screenshots/explore_trip_430.png) | ![More monthly charges](../../screenshots/explore_monthly_430.png) |
+| Six $400 entries explain the one-off amount | Average stays $100 while count rises from 12 to 36 |
+
+Check the date ranges above the split. Scroll to the monthly bars and merchant rows. **View in Activity** opens the comparison subset. **Preview in Plan** carries the category rates. Back preserves the dates.
+
+[Trip at 960](../../screenshots/explore_trip_960.png) · [Monthly at 960](../../screenshots/explore_monthly_960.png) · [Trip at 1512](../../screenshots/explore_trip_1512.png) · [Monthly at 1512](../../screenshots/explore_monthly_1512.png)
+
+## Plan and management
+
+At 720 logical pixels and up, the sidebar lists all destinations. Narrower screens have Overview, Explore, Plan, Activity, Bills and More. More opens Banks, Categories, Life Events and Settings. Re-selecting the active destination returns its navigation stack to the root.
+
+| Destination | What to inspect or change | Screenshot |
+| --- | --- | --- |
+| Plan | Read the projection and inspect shortfall before comparing assumptions | [Chart](../../test/ui/retirement/goldens/retirement_chart_macos_quarter_monitor.png) · [No solvent age](../../test/ui/retirement/goldens/retirement_chart_no_age_lasts.png) |
+| Plan choices | Try a move, review spending rates and save a scenario | [Residence](../../test/ui/retirement/goldens/residence_sequencer_macos_quarter_monitor.png) · [Preview](../../test/ui/retirement/goldens/spending_preview_phone.png) |
+| Activity | Search, open a transaction, edit a note or inspect who else a proposed rule would affect | — |
+| Banks | Check balances, rename the institution, inspect accounts and owned assets | [Rename](../../test/ui/banks/goldens/bank_name_rename_field_editing.png) |
+| Categories | Select a category to review pace, rules and editing actions | — |
+| Life Events | Add a day or range, edit details or open a before/after comparison | — |
+| Settings | Connection actions depend on access status. CSV, migration, sync and diagnostics are separate | — |

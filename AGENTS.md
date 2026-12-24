@@ -3,6 +3,14 @@
 The workspace rules (`Active/AGENTS.md`, from `agent-rules/`) govern this repo.
 These notes cover only what is specific to Finances.
 
+## Functional specification
+
+For every behavioral change or product-doc revision, use the workspace
+[product-spec skill](../../agent-rules/skills/product-spec/SKILL.md).
+Start with [the product guide](docs/product/PRODUCT.md) and update it in
+the same change. Use fictional households for screenshots and keep test
+evidence in [verification notes](docs/verification.md).
+
 ## Agent API
 
 Reach the running Finances app's loopback API through the `finances`

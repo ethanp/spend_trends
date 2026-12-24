@@ -166,6 +166,27 @@ void main() {
                 '../../../screenshots/overview_${screen.logicalSize.width.round()}.png',
               ),
             );
+            final String tab = screen.logicalSize.width < 720
+                ? 'Bills'
+                : 'Recurring';
+            await tester.tap(find.text(tab).hitTestable().first);
+            await tester.pumpAndSettle();
+            expect(find.text('Recurring payments'), findsOneWidget);
+            expect(find.text('Monthly rent'), findsOneWidget);
+            expect(find.text('Central Market'), findsOneWidget);
+            expect(find.text('4 likely recurring payments'), findsOneWidget);
+            expect(find.text('Brokerage deposit'), findsNothing);
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                '../../../screenshots/recurring_${screen.logicalSize.width.round()}.png',
+              ),
+            );
+            await tester.tap(find.text('Monthly rent'));
+            await tester.pumpAndSettle();
+            expect(find.text('Nov 2'), findsOneWidget);
+            await tester.tap(find.text('Overview').hitTestable().first);
+            await tester.pumpAndSettle();
           }
           for (final heading in ['Money out', 'Money in and out over time']) {
             expect(
