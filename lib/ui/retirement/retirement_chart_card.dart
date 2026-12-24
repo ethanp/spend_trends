@@ -72,7 +72,7 @@ class const RetirementChartCard({required final Retirement retirement})
                 retirement.start.today,
                 inflationPercent: retirement.assumptions.inflationPercent,
               ) ??
-              const <SavingsOnDay>[])
+              [_savingsToday()])
         _DatedSavings(date: savingsOnDay.day, savings: savingsOnDay),
       for (final year in retirement.years)
         _DatedSavings(date: _dateOfYear(year.year), savings: year),
@@ -103,6 +103,18 @@ class const RetirementChartCard({required final Retirement retirement})
       ),
     );
   }
+
+  /// The simulation's starting balances. They open the chart when there is no
+  /// history, because the first simulated year ends a year from today and
+  /// today would otherwise fall left of the plot.
+  SavingsOnDay _savingsToday() => SavingsOnDay(
+    day: retirement.start.today,
+    taxable: retirement.start.balanceFor(AccountTaxTreatment.taxable),
+    traditional: retirement.start.balanceFor(AccountTaxTreatment.traditional),
+    roth: retirement.start.balanceFor(AccountTaxTreatment.roth),
+    college: retirement.start.balanceFor(AccountTaxTreatment.college),
+    homeEquity: retirement.start.homeValue - retirement.start.mortgageBalance,
+  );
 
   List<_RetirementLine> _lines() => [
     _RetirementLine(
