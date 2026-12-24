@@ -47,8 +47,8 @@ void main() {
         await tester.pumpAndSettle();
         final dining = find.text('Dining').first;
         if (dining.hitTestable().evaluate().isEmpty) {
-            await tester.drag(find.byType(ListView).last, const Offset(0, -310));
-          }
+          await tester.drag(find.byType(ListView).last, const Offset(0, -310));
+        }
         await tester.pumpAndSettle();
         await tester.tap(dining);
         await tester.pumpAndSettle();
@@ -63,9 +63,10 @@ void main() {
               matching: find.text('View in Activity'),
             )
             .first;
-        if (activity.hitTestable().evaluate().isEmpty) {
-          await tester.drag(find.byType(ListView).last, const Offset(0, -290));
-        }
+        await Scrollable.ensureVisible(
+          tester.element(activity),
+          alignment: 0.4,
+        );
         await tester.pumpAndSettle();
         await tester.tap(activity);
         await tester.pumpAndSettle();
@@ -75,9 +76,10 @@ void main() {
         await tester.tap(find.byType(BackButton).first);
         await tester.pumpAndSettle();
         final preview = find.text('Preview in Plan').first;
-        if (preview.hitTestable().evaluate().isEmpty) {
-          await tester.drag(find.byType(ListView).last, const Offset(0, -290));
-        }
+        await Scrollable.ensureVisible(
+          tester.element(preview),
+          alignment: 0.4,
+        );
         await tester.pumpAndSettle();
         await tester.tap(preview);
         await tester.pumpAndSettle();
@@ -122,6 +124,21 @@ void main() {
     },
   );
 
+  testWidgets('Overview scrolls its last card clear of the phone tab bar', (
+    tester,
+  ) async {
+    EScreenFixture.ethansIphone.apply(tester);
+    try {
+      await tester.pumpWidget(
+        const _HouseholdApp(household: DiningHousehold.trip),
+      );
+      await tester.pumpAndSettle();
+      await expectPageEndClearsBottomBar(tester);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
   final screens = [
     EScreenFixture.ethansIphone,
     EScreenFixture.macWindow(width: 960, height: 800),
@@ -148,7 +165,10 @@ void main() {
           }
           final dining = find.text('Dining').first;
           if (dining.hitTestable().evaluate().isEmpty) {
-            await tester.drag(find.byType(ListView).last, const Offset(0, -310));
+            await tester.drag(
+              find.byType(ListView).last,
+              const Offset(0, -310),
+            );
           }
           await tester.pumpAndSettle();
           await tester.tap(dining);

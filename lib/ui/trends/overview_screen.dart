@@ -54,9 +54,8 @@ class const OverviewScreen({required final VoidCallback onExploreSelected})
     final ExploreComparisonSelection selection = ref.read(
       exploreComparisonSelectionProvider.notifier,
     );
-    return ListView(
+    return EPageList(
       key: const PageStorageKey('overview'),
-      padding: ELayout.pagePadding.plusBottomInset(context),
       children: [
         _LifestyleHeadline(comparison: comparison),
         ELayout.vSpace.xl,
@@ -159,7 +158,9 @@ class const _LifestyleHeadline({required final SpendingComparison comparison})
             children: [
               Text(
                 ComparisonCategoryBreakdown.wholeDollars(amount),
-                style: EText.headline.large.copyWith(fontSize: ELayout.typeSize(42)),
+                style: EText.headline.large.copyWith(
+                  fontSize: ELayout.typeSize(42),
+                ),
               ),
               if (showAnnualRate)
                 Text(

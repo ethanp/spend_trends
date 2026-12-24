@@ -46,8 +46,8 @@ class const ComparisonCategoryBreakdown({
             !comparison.canCompare
                 ? 'Recorded later-period totals'
                 : comparison.usesAnnualRate
-                ? 'Ranked by change at a common yearly rate'
-                : 'Ranked by contribution to the change',
+                ? 'Ranked by the change that repeats, at a common yearly rate'
+                : 'Ranked by the change that repeats',
             style: EText.caption,
           ),
           ELayout.vSpace.sm,
@@ -73,10 +73,10 @@ class const ComparisonCategoryBreakdown({
           ),
         ),
       ),
-      title: Text(category.name, style: EText.body.medium),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
+      title: Row(
         children: [
+          Expanded(child: Text(category.name, style: EText.body.medium)),
+          ELayout.hSpace.sm,
           Text(
             change == null
                 ? wholeDollars(category.later.lifestyleCents)
@@ -86,11 +86,39 @@ class const ComparisonCategoryBreakdown({
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          ELayout.hSpace.sm,
-          const Icon(Icons.chevron_right, size: 16, color: EColors.textMuted),
         ],
+      ),
+      subtitle: change == null || change == 0 && category.oneOffCents == 0
+          ? null
+          : _repeatingAndOneOff(category),
+      trailing: const Icon(
+        Icons.chevron_right,
+        size: 16,
+        color: EColors.textMuted,
       ),
       onTap: () => onCategorySelected(category),
     );
   }
+
+  Widget _repeatingAndOneOff(CategoryChange category) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        'Repeats ${signedAmount(category.repeatingCents!)} · '
+        'One-off ${signedAmount(category.oneOffCents!)}',
+        style: EText.caption.copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+      if (category.differences.isNotEmpty)
+        Text(
+          category.differences
+              .map((difference) => difference.caption)
+              .join(' · '),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: EText.caption,
+        ),
+    ],
+  );
 }

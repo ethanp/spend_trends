@@ -58,7 +58,7 @@ class _BanksScreenState() extends ConsumerState<BanksScreen> {
           data: (status) {
             final BankTransaction? selectedPullTransaction =
                 _resolvedPullTransaction();
-            final scroll = CustomScrollView(
+            final scroll = EPageSliverScrollView(
               slivers: [
                 SliverPadding(
                   padding: _horizontalPadding,
@@ -97,9 +97,6 @@ class _BanksScreenState() extends ConsumerState<BanksScreen> {
                     ),
                   ),
                 ],
-                SliverToBoxAdapter(
-                  child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
-                ),
               ],
             );
             if (!status.isConnected) return scroll;

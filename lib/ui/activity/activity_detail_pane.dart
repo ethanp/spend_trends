@@ -51,13 +51,13 @@ class const ActivityDetailPane({
       );
     }
 
-    return ListView(
+    return EPageList(
       padding: const EdgeInsets.fromLTRB(
         ELayout.spaceLg,
         ELayout.spaceSm,
         ELayout.spaceLg,
         ELayout.spaceLg,
-      ).plusBottomInset(context),
+      ),
       children: [_uncategorizedOverview()],
     );
   }

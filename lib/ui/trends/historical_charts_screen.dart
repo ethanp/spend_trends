@@ -28,13 +28,7 @@ class const HistoricalChartsScreen() extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: const EAppHeader(title: 'Historical charts'),
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: ELayout.pagePadding.plusBottomInset(context),
-          children: _charts(ref),
-        ),
-      ),
+      body: SafeArea(bottom: false, child: EPageList(children: _charts(ref))),
     );
   }
 

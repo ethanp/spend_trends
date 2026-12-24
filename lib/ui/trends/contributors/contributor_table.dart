@@ -19,6 +19,21 @@ class const ContributorColumnWidths({
   static const paceHeader = 'Pace';
   static const amountHeader = 'Amount';
 
+  /// Narrower than this, a merchant column says too little to identify the
+  /// purchase.
+  static const _legibleMerchantWidth = 140.0;
+
+  /// The least width a one-line row needs. Narrower hosts stack each row.
+  double get oneLineRowWidth =>
+      rank +
+      date +
+      merchant.clamp(0.0, _legibleMerchantWidth) +
+      pace +
+      amount +
+      category +
+      3 * ELayout.spaceSm +
+      2 * ELayout.spaceMd;
+
   static const _categoryChevronWidth = 12.0;
   static const _categoryChevronGap = 2.0;
 
@@ -57,9 +72,6 @@ class const ContributorColumnWidths({
     for (var index = 0; index < contributors.length; index++) {
       final contributor = contributors[index];
       final transaction = contributor.transaction;
-      final merchantName = transaction.normalizedMerchant.trim().isNotEmpty
-          ? transaction.normalizedMerchant
-          : transaction.rawDescription;
       final paceLabel = spendRate.paceLabel(
         contributor.smoothedContributionCents.round(),
       );
@@ -75,7 +87,7 @@ class const ContributorColumnWidths({
       merchantWidth = _maxWidth(
         context,
         merchantWidth,
-        merchantName,
+        transaction.merchantLabel,
         merchantStyle,
       );
       paceWidth = _maxWidth(context, paceWidth, paceLabel, paceStyle);
@@ -185,6 +197,9 @@ class const ContributorRow({
   required final int rank,
   required final TrendSpendRate spendRate,
   required final ContributorColumnWidths columnWidths,
+
+  /// Two lines for hosts too narrow for [ContributorColumnWidths].
+  required final bool stacked,
   required final bool showDivider,
   required final SpendCategory? category,
   required final VoidCallback onCategorySelected,
@@ -203,29 +218,79 @@ class const ContributorRow({
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: ELayout.spaceSm),
         decoration: showDivider ? _rowDivider : null,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            _rankLabel(),
-            ELayout.hSpace.sm,
-            _postedDateLabel(),
-            ELayout.hSpace.sm,
-            _merchantTitle(),
-            ELayout.hSpace.md,
-            _paceLabel(),
-            ELayout.hSpace.md,
-            _amountLabel(),
-            ELayout.hSpace.sm,
-            _categoryPicker(),
-          ],
-        ),
+        child: stacked ? _twoLines() : _oneLine(),
       ),
+    );
+  }
+
+  Widget _oneLine() {
+    return Row(
+      children: [
+        _rankLabel(),
+        ELayout.hSpace.sm,
+        _postedDateLabel(),
+        ELayout.hSpace.sm,
+        _merchantTitle(),
+        ELayout.hSpace.md,
+        _paceLabel(),
+        ELayout.hSpace.md,
+        _amountLabel(),
+        ELayout.hSpace.sm,
+        _categoryColumn(),
+      ],
+    );
+  }
+
+  /// Merchant and amount first: they identify the purchase. Date, category and
+  /// pace sit under them.
+  Widget _twoLines() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _rankLabel(),
+        ELayout.hSpace.sm,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: _merchantText()),
+                  ELayout.hSpace.md,
+                  _amountLabel(),
+                ],
+              ),
+              // The pace drops to its own line before the category gets
+              // clipped.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ELayout.spaceSm,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_postedDate, style: _mutedStyle, maxLines: 1),
+                      ELayout.hSpace.sm,
+                      Flexible(child: _categoryPicker()),
+                    ],
+                  ),
+                  _paceText(),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
   static const _rowDivider = BoxDecoration(
     border: Border(bottom: BorderSide(color: EColors.border, width: 0.5)),
   );
+
+  static TextStyle get _mutedStyle =>
+      EText.body.medium.copyWith(color: EColors.textMuted);
 
   Widget _rankLabel() {
     return AppSpreadsheetCell(
@@ -244,11 +309,7 @@ class const ContributorRow({
   Widget _postedDateLabel() {
     return AppSpreadsheetCell(
       width: columnWidths.date,
-      child: Text(
-        _postedDate,
-        style: EText.body.medium.copyWith(color: EColors.textMuted),
-        maxLines: 1,
-      ),
+      child: Text(_postedDate, style: _mutedStyle, maxLines: 1),
     );
   }
 
@@ -258,17 +319,18 @@ class const ContributorRow({
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = columnWidths.merchant.clamp(0.0, constraints.maxWidth);
-          return AppSpreadsheetCell(
-            width: width,
-            child: Text(
-              _merchantName,
-              style: EText.body.medium.copyWith(fontWeight: FontWeight.w600),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          );
+          return AppSpreadsheetCell(width: width, child: _merchantText());
         },
       ),
+    );
+  }
+
+  Widget _merchantText() {
+    return Text(
+      _merchantName,
+      style: EText.body.medium.copyWith(fontWeight: FontWeight.w600),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 
@@ -276,15 +338,16 @@ class const ContributorRow({
     return AppSpreadsheetCell(
       width: columnWidths.pace,
       alignment: Alignment.centerRight,
-      child: Text(
-        _pace,
-        style: EText.body.medium.copyWith(
-          fontWeight: FontWeight.w600,
-          color: EColors.textMuted,
-        ),
-        maxLines: 1,
-        textAlign: TextAlign.right,
-      ),
+      child: _paceText(),
+    );
+  }
+
+  Widget _paceText() {
+    return Text(
+      _pace,
+      style: _mutedStyle.copyWith(fontWeight: FontWeight.w600),
+      maxLines: 1,
+      textAlign: TextAlign.right,
     );
   }
 
@@ -301,31 +364,39 @@ class const ContributorRow({
     );
   }
 
-  Widget _categoryPicker() {
+  Widget _categoryColumn() {
     return AppSpreadsheetCell(
       width: columnWidths.category,
-      child: InkWell(
-        onTap: onCategorySelected,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
+      child: _categoryPicker(),
+    );
+  }
+
+  Widget _categoryPicker() {
+    return InkWell(
+      onTap: onCategorySelected,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
                 _categoryName,
                 style: EText.caption.copyWith(
                   fontWeight: FontWeight.w600,
                   color: FinanceColors.accentPrimary,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(width: 2),
-              const Icon(
-                Icons.expand_more,
-                size: 12,
-                color: FinanceColors.accentPrimary,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 2),
+            const Icon(
+              Icons.expand_more,
+              size: 12,
+              color: FinanceColors.accentPrimary,
+            ),
+          ],
         ),
       ),
     );
@@ -340,11 +411,5 @@ class const ContributorRow({
 
   String get _categoryName => category?.name ?? 'Uncategorized';
 
-  String get _merchantName {
-    final transaction = contributor.transaction;
-    if (transaction.normalizedMerchant.trim().isNotEmpty) {
-      return transaction.normalizedMerchant;
-    }
-    return transaction.rawDescription;
-  }
+  String get _merchantName => contributor.transaction.merchantLabel;
 }

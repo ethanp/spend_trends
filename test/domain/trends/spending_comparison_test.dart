@@ -41,6 +41,7 @@ void main() {
       expect(comparison.annualLifestyleChangeCents, -608);
     },
   );
+  group('One-off charges', _oneOffs);
   group('History coverage', _coverage);
 }
 
@@ -52,19 +53,33 @@ void _diningStories() {
       expect(comparison.earlier.lifestyleCents, 3660000);
       expect(comparison.later.lifestyleCents, 3840000);
       expect(comparison.lifestyleChangeCents, 180000);
-      expect(comparison.categories.map((change) => change.name), [
-        'Dining',
-        'Transportation',
-        'Groceries',
-        'Housing',
-      ]);
-      expect(comparison.categories.map((change) => change.changeCents), [
-        240000,
-        -60000,
-        0,
-        0,
-      ]);
-      final CategoryChange dining = comparison.categories.first;
+      // Ranked by the repeating part, so a single trip falls below the
+      // cheaper train pass.
+      expect(
+        comparison.categories.map((change) => change.name),
+        household == DiningHousehold.trip
+            ? ['Transportation', 'Dining', 'Groceries', 'Housing']
+            : ['Dining', 'Transportation', 'Groceries', 'Housing'],
+      );
+      final CategoryChange dining = comparison.categories.singleWhere(
+        (change) => change.name == 'Dining',
+      );
+      expect(dining.changeCents, 240000);
+      if (household == DiningHousehold.trip) {
+        expect(dining.oneOffCents, 240000);
+        expect(dining.repeatingCents, 0);
+        expect(dining.differences, isEmpty);
+        expect(
+          dining.later.transactions.where(dining.later.isOneOff).length,
+          6,
+        );
+      } else {
+        expect(dining.oneOffCents, 0);
+        expect(dining.repeatingCents, 240000);
+        expect(dining.differences.map((difference) => difference.caption), [
+          'New: Elm Street Bistro, Orchard Kitchen',
+        ]);
+      }
       expect(dining.earlier.purchaseCount, 12);
       expect(dining.later.lifestyleCents, 360000);
       expect(dining.annualChangeCents, 240000);
@@ -204,6 +219,122 @@ void _calendarPeriods() {
   );
 }
 
+void _oneOffs() {
+  const household = DiningHousehold.monthly;
+  CategoryChange dining(
+    List<BankTransaction> extra, {
+    ComparisonPeriods? periods,
+  }) => _compare([
+    ...household.transactions,
+    ...extra,
+  ], periods: periods).categories.singleWhere((c) => c.name == 'Dining');
+
+  List<BankTransaction> monthly(
+    String Function(int month) payee, {
+    int cents = -300000,
+  }) => [
+    for (var month = 1; month <= 9; month++)
+      _posting(
+        DateTime(2026, month, 3),
+        cents - month * 100,
+        merchant: payee(month),
+      ),
+  ];
+
+  test('a bill whose payee is renamed every month is regular', () {
+    final CategoryChange renamed = dining(
+      monthly((month) => '${String.fromCharCode(64 + month)} SERVICING'),
+    );
+    expect(renamed.oneOffCents, 0);
+  });
+
+  test('a bill with a date in its text keeps one payee', () {
+    final posting = _posting(
+      DateTime(2026, 1, 3),
+      -100,
+      merchant: 'ACME LENDING ACH PMT 260103~ TRAN: A',
+    );
+    expect(posting.payeeName, 'ACME LENDING ACH PMT');
+    expect(posting.payeeKey, 'ACME LENDING ACH');
+  });
+
+  test('one payee under a processor prefix or company suffix', () {
+    for (final merchant in ['PAYPAL *ACME', 'ACME INS', 'ACMEXXXXXXXX']) {
+      expect(
+        _posting(DateTime(2026, 1, 3), -100, merchant: merchant).payeeKey,
+        'ACME',
+      );
+    }
+  });
+
+  test('a yearly bill is regular, a single large charge is not', () {
+    final CategoryChange change = dining([
+      _posting(DateTime(2025, 4, 9), -60000, merchant: 'Yearly club'),
+      _posting(DateTime(2026, 4, 13), -60000, merchant: 'Yearly club'),
+      _posting(DateTime(2026, 6, 2), -150000, merchant: 'Banquet hall'),
+    ]);
+    expect(change.oneOffCents, 150000);
+  });
+
+  List<BankTransaction> duesUnderThreeNames() => [
+    _posting(DateTime(2024, 5, 9), -150000, merchant: 'Elm Court Board'),
+    _posting(DateTime(2025, 5, 6), -150000, merchant: 'Elm Residents'),
+    _posting(DateTime(2026, 6, 2), -160000, merchant: 'Association dues'),
+  ];
+
+  test('yearly dues stay regular through payee renames', () {
+    expect(dining(duesUnderThreeNames()).oneOffCents, 0);
+  });
+
+  test('two renamed charges a year apart may be chance', () {
+    final CategoryChange change = dining(duesUnderThreeNames().sublist(1));
+    expect(change.oneOffCents, 10000);
+  });
+
+  test('a price paid between the yearly charges is not yearly', () {
+    final CategoryChange change = dining([
+      ...duesUnderThreeNames(),
+      _posting(DateTime(2025, 11, 4), -155000, merchant: 'Banquet hall'),
+    ]);
+    expect(change.oneOffCents, -145000);
+  });
+
+  test('a large refund of a one-off nets against it', () {
+    final CategoryChange change = dining([
+      _posting(DateTime(2026, 6, 2), -150000, merchant: 'Banquet hall'),
+      _posting(DateTime(2026, 6, 20), 150000, merchant: 'Banquet hall'),
+    ]);
+    expect(change.oneOffCents, 0);
+    expect(change.repeatingCents, 240000);
+  });
+
+  test('parts add to the change at an annual rate', () {
+    final CategoryChange change = dining(
+      [_posting(DateTime(2026, 6, 2), -150001, merchant: 'Banquet hall')],
+      periods: ComparisonPeriods(
+        earlier: SpendingPeriod(
+          firstDay: CalendarDay.of(2025, 1, 1),
+          lastDay: CalendarDay.of(2025, 4, 10),
+        ),
+        later: SpendingPeriod(
+          firstDay: CalendarDay.of(2026, 1, 1),
+          lastDay: CalendarDay.of(2026, 7, 19),
+        ),
+      ),
+    );
+    expect(change.oneOffCents, (150001 * 365 / 200).round());
+    expect(change.oneOffCents! + change.repeatingCents!, change.changeCents);
+  });
+
+  test('incomplete history splits nothing', () {
+    final CategoryChange change = _compare(
+      household.transactions.whereL((t) => t.postedDay.year == 2026),
+    ).categories.first;
+    expect(change.repeatingCents, isNull);
+    expect(change.differences, isEmpty);
+  });
+}
+
 void _coverage() {
   const household = DiningHousehold.monthly;
   test('a missing period never looks like a 100% change', () {
@@ -282,14 +413,15 @@ BankTransaction _posting(
   int cents, {
   String categoryId = 'cat_dining',
   String accountId = 'checking',
+  String? merchant,
 }) => BankTransaction(
-  id: posted.toString(),
+  id: '$posted $cents',
   accountId: accountId,
-  externalId: posted.toString(),
+  externalId: '$posted $cents',
   postedAtMillis: posted.millisecondsSinceEpoch,
   amountCents: cents,
-  rawDescription: categoryId,
-  normalizedMerchant: categoryId,
+  rawDescription: merchant ?? categoryId,
+  normalizedMerchant: merchant ?? categoryId,
   pending: false,
   categoryId: categoryId,
 );

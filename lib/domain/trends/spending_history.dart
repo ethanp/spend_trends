@@ -108,11 +108,14 @@ class _SpendingHistory({
       ...earlier.byCategory.keys,
       ...later.byCategory.keys,
     };
+    final Set<String> oneOffIds = _oneOffIds(categoryIds);
     final Map<String?, CategorySpending> earlierTotals = earlier.categoryTotals(
       categoryIds,
+      oneOffIds,
     );
     final Map<String?, CategorySpending> laterTotals = later.categoryTotals(
       categoryIds,
+      oneOffIds,
     );
     final changes = categoryIds.mapL((categoryId) {
       final CategorySpending before = earlierTotals[categoryId]!;
@@ -129,9 +132,41 @@ class _SpendingHistory({
             : periods.usesAnnualRate
             ? after.annualLifestyleCents - before.annualLifestyleCents
             : after.lifestyleCents - before.lifestyleCents,
+        oneOffCents: !canCompare
+            ? null
+            : periods._change(before.oneOffCents, after.oneOffCents),
+        periods: periods,
       );
     });
-    return List.unmodifiable(changes..sort(CategoryChange._byMagnitude));
+    return List.unmodifiable(
+      changes..sort(CategoryChange._bySizeOfRepeatingChange),
+    );
+  }
+
+  Set<String> _oneOffIds(Set<String?> categoryIds) {
+    final Map<String, BankTransaction> byId = {
+      for (final transaction in _transactions) transaction.id: transaction,
+    };
+    final charges = <String?, List<_Charge>>{};
+    for (final entry in lifestyle) {
+      final BankTransaction? transaction = byId[entry.transactionId];
+      if (transaction == null) continue;
+      charges
+          .putIfAbsent(entry.categoryId, () => [])
+          .add(
+            _Charge(
+              transactionId: transaction.id,
+              payeeKey: transaction.payeeKey,
+              namesNoPayee: transaction.namesNoPayee,
+              monthNumber: entry.day.year * 12 + entry.day.month,
+              cents: entry.lifestyleCents,
+            ),
+          );
+    }
+    return {
+      for (final categoryId in categoryIds)
+        ..._OneOffCharges.among(charges[categoryId] ?? const []).transactionIds,
+    };
   }
 }
 
@@ -145,6 +180,7 @@ class _PeriodActivity(final SpendingPeriod period) {
   final excluded = <BankTransaction>[];
   final byCategory = <String?, List<BankTransaction>>{};
   final principalPayments = <MortgagePrincipalPayment>[];
+  final lifestyleCentsById = <String, int>{};
   final _activeMonths = <CalendarDay>{};
   int primaryHomePrincipalCents = 0;
 
@@ -164,6 +200,7 @@ class _PeriodActivity(final SpendingPeriod period) {
     }
     if (contribution.excludedFromLifestyleCents != 0) excluded.add(transaction);
     if (contribution.lifestyleSpendingCents == 0) return;
+    lifestyleCentsById[transaction.id] = contribution.lifestyleSpendingCents;
     byCategory.putIfAbsent(transaction.categoryId, () => []).add(transaction);
   }
 
@@ -178,14 +215,17 @@ class _PeriodActivity(final SpendingPeriod period) {
 
   /// Use largest remainders: two 1-cent charges over two days are worth
   /// 365 cents a year together, even though each rounds to 183 alone.
-  Map<String?, CategorySpending> categoryTotals(Set<String?> categoryIds) {
+  Map<String?, CategorySpending> categoryTotals(
+    Set<String?> categoryIds,
+    Set<String> oneOffIds,
+  ) {
     final totals = <String?, CategorySpending>{};
     final remainders = <String?, int>{};
     final wholeCents = <String?, int>{};
     var totalCents = 0;
     var allocatedCents = 0;
     for (final categoryId in categoryIds) {
-      final spend = CategorySpending._in(this, categoryId);
+      final spend = CategorySpending._in(this, categoryId, oneOffIds);
       totals[categoryId] = spend;
       totalCents += spend.lifestyleCents;
       final int numerator = spend.lifestyleCents * 365;

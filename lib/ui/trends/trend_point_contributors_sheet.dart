@@ -23,7 +23,9 @@ class const TrendPointContributorsSheet({
   /// Series smoothed value at [tapDate], annualized; shown at the Trends rate.
   required final int linePaceCents,
 }) extends ConsumerStatefulWidget {
-  static const _contentMaxWidth = 720.0;
+  /// Wide enough for one-line rows with a whole merchant name. Material caps a
+  /// bottom sheet at 640 unless told otherwise.
+  static const _sheetMaxWidth = 800.0;
 
   static Future<void> show(
     BuildContext context, {
@@ -36,6 +38,7 @@ class const TrendPointContributorsSheet({
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: _sheetMaxWidth),
       builder: (_) => TrendPointContributorsSheet(
         seriesName: seriesName,
         tapDate: tapDate,
@@ -57,23 +60,15 @@ class _TrendPointContributorsSheetState()
     return AppSheetPanel(
       heightFraction: 0.55,
       padForKeyboard: false,
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: TrendPointContributorsSheet._contentMaxWidth,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _sheetHeader(),
-              if (widget.contributors.isEmpty)
-                _emptyState()
-              else
-                _contributorList(),
-            ],
-          ),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _sheetHeader(),
+          if (widget.contributors.isEmpty)
+            _emptyState()
+          else
+            _contributorList(),
+        ],
       ),
     );
   }
@@ -138,48 +133,72 @@ class _TrendPointContributorsSheetState()
     return Expanded(
       child: ECopyableRowsSelectionArea(
         headerCells: ContributorHeaderRow.copiedCells,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ELayout.spaceLg,
-                ELayout.spaceXs,
-                ELayout.spaceLg,
-                0,
-              ),
-              child: ContributorHeaderRow(columnWidths: columnWidths),
-            ),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(
-                  ELayout.spaceLg,
-                  0,
-                  ELayout.spaceLg,
-                  ELayout.spaceLg,
-                ),
-                itemCount: widget.contributors.length,
-                itemBuilder: (context, index) {
-                  final contributor = widget.contributors[index];
-                  return ContributorRow(
-                    contributor: contributor,
-                    rank: index + 1,
-                    spendRate: spendRate,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final bool stacked =
+                constraints.maxWidth - 2 * ELayout.spaceLg <
+                columnWidths.oneLineRowWidth;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!stacked) _columnHeader(columnWidths),
+                Expanded(
+                  child: _rows(
                     columnWidths: columnWidths,
-                    showDivider: index < widget.contributors.length - 1,
-                    category: _categoryFor(
-                      contributor,
-                      categoryById,
-                      savedTransactions,
-                    ),
-                    onCategorySelected: () => _changeCategory(contributor),
-                  );
-                },
-              ),
-            ),
-          ],
+                    stacked: stacked,
+                    spendRate: spendRate,
+                    categoryById: categoryById,
+                    savedTransactions: savedTransactions,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
+    );
+  }
+
+  Widget _columnHeader(ContributorColumnWidths columnWidths) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        ELayout.spaceLg,
+        ELayout.spaceXs,
+        ELayout.spaceLg,
+        0,
+      ),
+      child: ContributorHeaderRow(columnWidths: columnWidths),
+    );
+  }
+
+  Widget _rows({
+    required ContributorColumnWidths columnWidths,
+    required bool stacked,
+    required TrendSpendRate spendRate,
+    required Map<String, SpendCategory> categoryById,
+    required List<BankTransaction> savedTransactions,
+  }) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(
+        ELayout.spaceLg,
+        0,
+        ELayout.spaceLg,
+        ELayout.spaceLg,
+      ),
+      itemCount: widget.contributors.length,
+      itemBuilder: (context, index) {
+        final contributor = widget.contributors[index];
+        return ContributorRow(
+          contributor: contributor,
+          rank: index + 1,
+          spendRate: spendRate,
+          columnWidths: columnWidths,
+          stacked: stacked,
+          showDivider: index < widget.contributors.length - 1,
+          category: _categoryFor(contributor, categoryById, savedTransactions),
+          onCategorySelected: () => _changeCategory(contributor),
+        );
+      },
     );
   }
 

@@ -26,10 +26,7 @@ class const BanksNetWorthPane({
     }
     if (selected != null) return BankAccountDetailPane(account: selected);
 
-    return ListView(
-      padding: ELayout.pagePadding.plusBottomInset(context),
-      children: [_netWorthOverview()],
-    );
+    return EPageList(children: [_netWorthOverview()]);
   }
 
   Widget _netWorthOverview() {

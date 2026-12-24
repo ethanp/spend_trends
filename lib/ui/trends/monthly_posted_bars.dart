@@ -6,22 +6,28 @@ import 'package:finances/domain/trends/spending_comparison.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// What actually posted each month, both periods on one scale. The history
-/// line is smoothed, so only this shows a single trip as a single month.
+/// What actually posted in each whole month, the same month of both periods
+/// side by side. The history line is smoothed, so only this shows a single
+/// trip as a single month. One-off charges are outlined.
 class const MonthlyPostedBars({
   required final CategoryChange category,
   required final List<DailySpending> history,
   required final Color color,
 }) extends StatelessWidget {
-  static const _barHeight = 40.0;
+  static const _barHeight = 48.0;
 
   @override
   Widget build(BuildContext context) {
-    final Map<DateTime, int> earlier = _centsByMonth(category.earlier.period);
-    final Map<DateTime, int> later = _centsByMonth(category.later.period);
+    final Map<int, _PostedMonth> earlier = _wholeMonths(category.earlier);
+    final List<(_PostedMonth, _PostedMonth)> pairs = [
+      for (final MapEntry(key: monthOfYear, value: later) in _wholeMonths(
+        category.later,
+      ).entries)
+        if (earlier[monthOfYear] case final _PostedMonth before)
+          (before, later),
+    ];
     final int tallest = [
-      ...earlier.values,
-      ...later.values,
+      for (final (before, after) in pairs) ...[before.cents, after.cents],
     ].fold(0, math.max);
     if (tallest == 0) return const SizedBox.shrink();
     return Column(
@@ -31,67 +37,126 @@ class const MonthlyPostedBars({
           'Posted each month · tallest ${formatCents(tallest)}',
           style: EText.caption,
         ),
+        Text(
+          'Whole months. Earlier faded, later solid, one-offs outlined.',
+          style: EText.caption,
+        ),
         ELayout.vSpace.xs,
-        _periodBars('Earlier', earlier, tallest, color.withValues(alpha: .45)),
-        ELayout.vSpace.sm,
-        _periodBars('Later', later, tallest, color),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final (before, after) in pairs)
+              Expanded(child: _monthPair(before, after, tallest)),
+          ],
+        ),
       ],
     );
   }
 
-  Widget _periodBars(
-    String label,
-    Map<DateTime, int> centsByMonth,
-    int tallest,
-    Color barColor,
-  ) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      SizedBox(
-        width: 48 * ELayout.typeScale,
-        child: Text(label, style: EText.caption, maxLines: 1, softWrap: false),
-      ),
-      for (final MapEntry(key: month, value: cents) in centsByMonth.entries)
-        Expanded(
-          child: Tooltip(
-            message:
-                '${DateFormat.yMMM().format(month)} · ${formatCents(cents)}',
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 1),
-              child: SizedBox(
-                height: _barHeight,
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Container(
-                    height: math.max(1, _barHeight * cents / tallest),
-                    color: barColor,
-                  ),
+  Widget _monthPair(_PostedMonth earlier, _PostedMonth later, int tallest) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Column(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: _bar(earlier, tallest, color.withValues(alpha: .4)),
                 ),
+                Expanded(child: _bar(later, tallest, color)),
+              ],
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                DateFormat.MMM().format(later.month),
+                style: EText.caption.inChartFont,
               ),
             ),
-          ),
+          ],
         ),
-    ],
-  );
+      );
 
-  /// Every month the period touches, quiet ones included. A month the
-  /// refunds outweigh draws as empty.
-  Map<DateTime, int> _centsByMonth(SpendingPeriod period) {
-    final DateTime last = period.lastDay.localMidnight;
-    final centsByMonth = <DateTime, int>{
-      for (
-        var month = period.firstDay.startOfMonth.localMidnight;
-        !month.isAfter(last);
-        month = DateTime(month.year, month.month + 1)
-      )
-        month: 0,
-    };
-    for (final entry in history) {
-      if (entry.categoryId != category.categoryId) continue;
-      if (!period.contains(entry.day)) continue;
-      final month = DateTime(entry.day.year, entry.day.month);
-      centsByMonth[month] = centsByMonth[month]! + entry.lifestyleCents;
-    }
-    return centsByMonth;
+  Widget _bar(_PostedMonth posted, int tallest, Color fill) {
+    double height(int cents) => _barHeight * math.max(0, cents) / tallest;
+    final double oneOffHeight = height(
+      math.min(posted.cents, posted.oneOffCents),
+    );
+    return Tooltip(
+      // A span, so the tooltip keeps its own color and size.
+      richMessage: TextSpan(
+        text: posted.caption,
+        style: const TextStyle().inChartFont,
+      ),
+      child: SizedBox(
+        height: _barHeight,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (oneOffHeight > 0)
+              Container(
+                height: oneOffHeight,
+                decoration: BoxDecoration(border: Border.all(color: fill)),
+              ),
+            Container(
+              height: math.max(1, height(posted.cents) - oneOffHeight),
+              color: fill,
+            ),
+          ],
+        ),
+      ),
+    );
   }
+
+  /// The months [spending]'s period covers entirely, keyed by month of year
+  /// in order; a later year's month replaces an earlier one. A month the
+  /// refunds outweigh draws as empty.
+  Map<int, _PostedMonth> _wholeMonths(CategorySpending spending) {
+    final SpendingPeriod period = spending.period;
+    final Set<String> oneOffIds = {
+      for (final transaction in spending.transactions)
+        if (spending.isOneOff(transaction)) transaction.id,
+    };
+    final months = <int, _PostedMonth>{};
+    for (
+      var first = period.firstDay.day == 1
+          ? period.firstDay
+          : period.firstDay.startOfNextMonth;
+      !first.startOfNextMonth.plusDays(-1).isAfter(period.lastDay);
+      first = first.startOfNextMonth
+    ) {
+      var cents = 0;
+      var oneOffCents = 0;
+      for (final entry in history) {
+        if (entry.categoryId != category.categoryId) continue;
+        if (entry.day.isBefore(first) ||
+            !entry.day.isBefore(first.startOfNextMonth)) {
+          continue;
+        }
+        cents += entry.lifestyleCents;
+        if (oneOffIds.contains(entry.transactionId)) {
+          oneOffCents += entry.lifestyleCents;
+        }
+      }
+      months.remove(first.month);
+      months[first.month] = _PostedMonth(
+        first.localMidnight,
+        cents,
+        oneOffCents,
+      );
+    }
+    return months;
+  }
+}
+
+class const _PostedMonth(
+  final DateTime month,
+  final int cents,
+  final int oneOffCents,
+) {
+  String get caption =>
+      '${DateFormat.yMMM().format(month)} · ${formatCents(cents)}'
+      '${oneOffCents == 0 ? '' : ' · ${formatCents(oneOffCents)} one-off'}';
 }

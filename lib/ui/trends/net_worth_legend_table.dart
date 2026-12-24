@@ -87,7 +87,7 @@ class _NetWorthLegendTableState() extends State<NetWorthLegendTable> {
                 ELayout.hSpace.xs,
                 Text(
                   '${section.sectionName} · ${section.seriesList.length}',
-                  style: EText.caption.copyWith(
+                  style: EText.caption.inChartFont.copyWith(
                     fontWeight: FontWeight.w600,
                     color: FinanceColors.accentPrimary,
                   ),
@@ -134,7 +134,7 @@ class _NetWorthLegendTableState() extends State<NetWorthLegendTable> {
                 Expanded(
                   child: Text(
                     series.name,
-                    style: EText.caption.copyWith(
+                    style: EText.caption.inChartFont.copyWith(
                       color: isHidden ? EColors.textMuted : EColors.textPrimary,
                     ),
                     maxLines: 1,
@@ -175,7 +175,9 @@ class _NetWorthLegendTableState() extends State<NetWorthLegendTable> {
       style: CategoryTrendLegendAmount.signedAmountStyle(
         cents,
         isHidden: isHidden,
-      ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+      ).inChartFont.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
       textAlign: TextAlign.right,
     );
   }

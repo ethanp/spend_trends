@@ -24,8 +24,7 @@ class const CategoryBrowseList({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: ELayout.pagePadding.plusBottomInset(context),
+    return EPageList(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceMd),

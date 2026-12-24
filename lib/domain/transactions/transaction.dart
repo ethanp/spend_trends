@@ -57,6 +57,47 @@ class BankTransaction({
   /// The merchant name to show, falling back to the bank's own text.
   String get merchantLabel =>
       normalizedMerchant.isEmpty ? rawDescription : normalizedMerchant;
+
+  /// Who was paid, without the dates and reference numbers a bank appends:
+  /// [merchantLabel] up to its first word holding a digit.
+  String get payeeName {
+    final String words = merchantLabel
+        .split(RegExp(r'[\s*]+'))
+        .takeWhile((word) => !word.contains(RegExp(r'\d')))
+        .join(' ');
+    return words.isEmpty ? merchantLabel : words;
+  }
+
+  /// Groups one payee's postings across the bank's wording changes: the first
+  /// three words of [payeeName], without a payment processor's prefix, a
+  /// company suffix or the masking Xs a bank pads with.
+  String get payeeKey {
+    final List<String> words = payeeName
+        .toUpperCase()
+        .replaceAll(RegExp(r'X{4,}'), '')
+        .split(' ');
+    if (words.length > 1 && _processorPrefixes.contains(words.first)) {
+      words.removeAt(0);
+    }
+    while (words.length > 1 && _companySuffixes.contains(words.last)) {
+      words.removeLast();
+    }
+    return words.take(3).join(' ');
+  }
+
+  /// Bank text that says how money moved, not who got it, so two such
+  /// postings need not be the same payee.
+  bool get namesNoPayee => const [
+    'CHECK',
+    'DEPOSIT',
+    'WITHDRAWAL',
+    'INCOMING WIRE',
+    'OUTGOING WIRE',
+  ].any(payeeKey.startsWith);
+
+  static const _processorPrefixes = {'PAYPAL', 'PP', 'SP'};
+  static const _companySuffixes = {'INS', 'INC', 'INC.', 'LLC', 'CO'};
+
   bool get isInflow => amountCents > 0;
   bool get isZeroAmount => amountCents == 0;
 

@@ -12,10 +12,7 @@ class const CategoriesSpendingPane({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: ELayout.pagePadding.plusBottomInset(context),
-      children: [_spendingOverview()],
-    );
+    return EPageList(children: [_spendingOverview()]);
   }
 
   int get _totalYearlySpendCents {

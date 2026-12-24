@@ -123,12 +123,14 @@ class _SweepLinePainter({
       ? samples.reversed.toList(growable: false)
       : samples;
 
-  static TextStyle get _tickLabelStyle => EText.label.small.copyWith(
-    fontSize: ELayout.typeSize(9.5),
-    fontWeight: FontWeight.w400,
-    height: 1.15,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
+  static TextStyle get _tickLabelStyle => EText.label.small
+      .copyWith(
+        fontSize: ELayout.typeSize(9.5),
+        fontWeight: FontWeight.w400,
+        height: 1.15,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      )
+      .inChartFont;
 
   /// One row of labels: a name and a value, two lines.
   static double laneHeight(TextScaler textScaler) =>

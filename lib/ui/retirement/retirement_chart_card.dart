@@ -293,7 +293,7 @@ class _YearMarker({
           color: color,
           fontSize: ELayout.typeSize(10),
           fontWeight: FontWeight.w300,
-        ),
+        ).inChartFont,
       ),
       textDirection: TextDirection.ltr,
     )..layout();

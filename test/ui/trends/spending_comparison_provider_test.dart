@@ -51,7 +51,10 @@ void main() {
       );
       expect(trip.earlier.period.days, 30);
       expect(trip.later.period.firstDay.isoDate, '2026-08-09');
-      expect(trip.categories.first.changeCents, 240000);
+      expect(
+        trip.categories.singleWhere((c) => c.name == 'Dining').changeCents,
+        240000,
+      );
 
       today = today.plusDays(1);
       container.invalidate(comparisonTodayProvider);

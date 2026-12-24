@@ -51,8 +51,7 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
     WidgetRef ref,
     OwnedAssetWithValuations ownedAsset,
   ) {
-    return ListView(
-      padding: ELayout.pagePadding.plusBottomInset(context),
+    return EPageList(
       children: [
         Text(ownedAsset.asset.name, style: EText.sectionTitle),
         ELayout.vSpace.xs,

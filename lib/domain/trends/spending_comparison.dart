@@ -10,10 +10,13 @@ import 'package:finances/domain/retirement/life_event.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 
 part 'comparison_periods.dart';
+part 'one_off_charges.dart';
+part 'repeating_difference.dart';
 part 'spending_history.dart';
 
-/// Actual postings in each period. Unreliable history leaves the observed
-/// totals inspectable, but changes are unknown and categories rank by cost.
+/// Actual postings in each period. Categories rank by the size of the change
+/// that repeats. Unreliable history leaves the observed totals inspectable,
+/// but changes are unknown and categories rank by cost.
 class SpendingComparison._({
   required final CalendarDay asOf,
   required final CalendarDay? historyStart,
@@ -148,22 +151,41 @@ class SpendingTotals._(_PeriodActivity activity) {
       payCents - lifestyleCents - excludedCents - investmentCents;
 }
 
+/// [changeCents] is [oneOffCents] plus [repeatingCents], to the cent, all on
+/// the same basis. All three are null when the periods cannot be compared.
 class CategoryChange._({
   required final String? categoryId,
   required final String name,
   required final CategorySpending earlier,
   required final CategorySpending later,
   required final int? changeCents,
+  required final int? oneOffCents,
+  required final ComparisonPeriods periods,
 }) {
+  int? get repeatingCents =>
+      changeCents == null ? null : changeCents! - oneOffCents!;
+
+  /// Why the repeating part moved. Empty when it did not, or is unknown.
+  late final List<RepeatingDifference> differences = repeatingCents == null
+      ? const []
+      : RepeatingDifference.explaining(repeatingCents!, this, periods);
+
   int? get annualChangeCents => changeCents == null
       ? null
       : later.annualLifestyleCents - earlier.annualLifestyleCents;
 
-  static int _byMagnitude(CategoryChange left, CategoryChange right) {
-    final int magnitude = (right.changeCents ?? right.later.lifestyleCents)
-        .abs()
-        .compareTo((left.changeCents ?? left.later.lifestyleCents).abs());
-    return magnitude != 0 ? magnitude : left.name.compareTo(right.name);
+  static int _bySizeOfRepeatingChange(
+    CategoryChange left,
+    CategoryChange right,
+  ) {
+    int size(CategoryChange change) =>
+        (change.repeatingCents ?? change.later.lifestyleCents).abs();
+    final int byRepeating = size(right).compareTo(size(left));
+    if (byRepeating != 0) return byRepeating;
+    final int byChange = (right.changeCents ?? 0).abs().compareTo(
+      (left.changeCents ?? 0).abs(),
+    );
+    return byChange != 0 ? byChange : left.name.compareTo(right.name);
   }
 }
 
@@ -176,14 +198,26 @@ class CategorySpending._({
   required final int purchaseCents,
   required final int refundCents,
   required final int principalCents,
+  required Set<String> oneOffIds,
+  required final int oneOffCents,
 }) {
-  factory _in(_PeriodActivity activity, String? categoryId) {
+  final Set<String> _oneOffIds = oneOffIds;
+
+  factory _in(
+    _PeriodActivity activity,
+    String? categoryId,
+    Set<String> oneOffIds,
+  ) {
     final List<BankTransaction> purchasesAndRefunds =
         activity.byCategory[categoryId] ?? const [];
     var purchaseCount = 0;
     var purchaseCents = 0;
     var refundCents = 0;
+    var oneOffCents = 0;
     for (final transaction in purchasesAndRefunds) {
+      if (oneOffIds.contains(transaction.id)) {
+        oneOffCents += activity.lifestyleCentsById[transaction.id]!;
+      }
       if (transaction.isOutflow) {
         purchaseCount++;
         purchaseCents -= transaction.amountCents;
@@ -200,10 +234,18 @@ class CategorySpending._({
       principalCents: SpecialCategory.isHousingId(categoryId)
           ? activity.primaryHomePrincipalCents
           : 0,
+      oneOffIds: oneOffIds,
+      oneOffCents: oneOffCents,
     );
   }
 
   int get lifestyleCents => purchaseCents - refundCents - principalCents;
+
+  /// Everything but the one-off charges, inferred principal included.
+  int get repeatingCents => lifestyleCents - oneOffCents;
+
+  bool isOneOff(BankTransaction transaction) =>
+      _oneOffIds.contains(transaction.id);
 
   /// Rounded across all categories so their sum equals the annual headline.
   late final int annualLifestyleCents;

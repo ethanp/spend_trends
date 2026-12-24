@@ -66,8 +66,7 @@ class const _LifeEventsBody({
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ListView(
-      padding: ELayout.pagePadding.plusBottomInset(context),
+    return EPageList(
       children: [
         if (lifeEvents.isEmpty)
           _noLifeEventsCard(context, ref)

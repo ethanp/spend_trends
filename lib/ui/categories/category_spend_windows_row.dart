@@ -54,7 +54,9 @@ class const CategorySpendWindowsRow({
               maxLines: 1,
               style: (emphasized ? EText.body.small : EText.caption).copyWith(
                 color: emphasized ? EColors.textPrimary : EColors.textTertiary,
-                fontWeight: emphasized ? FontWeight.w600 : FontWeight.w500,
+                fontWeight: emphasized
+                    ? FontWeight.w700
+                    : EText.emphasisWeight,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

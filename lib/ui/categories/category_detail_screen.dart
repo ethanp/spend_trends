@@ -104,7 +104,7 @@ class const CategoryDetailScreen({required final String categoryId})
         ).withoutCategory().allocate(constraints.maxWidth);
         return ECopyableRowsSelectionArea(
           headerCells: ActivityTransactionTile.copiedHeaderCellsWithoutCategory,
-          child: CustomScrollView(
+          child: EPageSliverScrollView(
             slivers: [
               if (!category.isFlow) _averageSpendPerMonth(spendPace),
               if (categoryTransactions.visible.isEmpty)
@@ -162,7 +162,7 @@ class const CategoryDetailScreen({required final String categoryId})
 
   Widget _noTransactionsSliver(BuildContext context) {
     return SliverPadding(
-      padding: const EdgeInsets.all(ELayout.spaceLg).plusBottomInset(context),
+      padding: const EdgeInsets.all(ELayout.spaceLg),
       sliver: SliverToBoxAdapter(
         child: ECard(
           kind: ESurfaceKind.row,

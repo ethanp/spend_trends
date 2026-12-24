@@ -99,6 +99,7 @@ class _ComparisonCashFlowState() extends State<ComparisonCashFlow> {
     SpendingTotals earlier,
     SpendingTotals later,
   ) => ExpansionTile(
+    key: const PageStorageKey('spending-included'),
     tilePadding: EdgeInsets.zero,
     childrenPadding: const EdgeInsets.only(bottom: ELayout.spaceMd),
     title: Text('What’s included in spending?', style: EText.body.medium),
@@ -147,6 +148,7 @@ class const _SpendingAdjustments({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExpansionTile(
+    key: PageStorageKey(label),
     tilePadding: EdgeInsets.zero,
     title: Text(label, style: EText.label.medium),
     children: [
@@ -188,6 +190,7 @@ class const _InflationComparison({required final SpendingComparison comparison})
     final int? later = _adjustedLifestyleCents(comparison.later.period);
     final String baseMonth = DateFormat.yMMMM().format(HistoricalCpi.baseMonth);
     return ExpansionTile(
+      key: const PageStorageKey('inflation-adjusted'),
       tilePadding: EdgeInsets.zero,
       title: Text(
         'Inflation-adjusted lifestyle cost',

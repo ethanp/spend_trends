@@ -89,9 +89,8 @@ class const ExploreScreen({
                 showDates: false,
                 onActivitySelected: () => onActivitySelected(selection),
               );
-        return ListView(
+        return EPageList(
           key: const PageStorageKey('explore'),
-          padding: ELayout.pagePadding.plusBottomInset(context),
           children: [
             ComparisonDateControls(periods: comparison.periods),
             if (comparison.staleSince case final CalendarDay staleSince)
@@ -223,8 +222,7 @@ class const _CategoryComparisonScreen({
     final CategoryChange? category = comparison.categories
         .where((category) => category.categoryId == selection.id)
         .firstOrNull;
-    return ListView(
-      padding: ELayout.pagePadding.plusBottomInset(context),
+    return EPageList(
       children: [
         if (category != null) ...[
           CategoryComparisonDetail(

@@ -31,8 +31,7 @@ class const BankAccountDetailPane({required final Account account})
     );
     final List<AccountBalanceSnapshot> balanceSnapshots =
         ref.watch(accountBalanceSnapshotsProvider).asData?.value ?? const [];
-    return ListView(
-      padding: ELayout.pagePadding.plusBottomInset(context),
+    return EPageList(
       children: [
         _accountSummary(),
         ELayout.vSpace.lg,

@@ -348,7 +348,7 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
           onRefresh: () => ActivityScreen.refresh(context, ref),
           child: ECopyableRowsSelectionArea(
             headerCells: ActivityTransactionTile.copiedHeaderCells,
-            child: CustomScrollView(
+            child: EPageSliverScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 if (filtered.visible.isEmpty)
@@ -409,8 +409,7 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
         : 'All loaded transactions are already categorized. '
               'Turn off the filter to see them.';
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg)
-          .plusBottomInset(context),
+      padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg),
       sliver: SliverToBoxAdapter(
         child: ECard(
           kind: ESurfaceKind.row,
@@ -423,8 +422,7 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
   Widget _emptyState() {
     final connected =
         ref.watch(connectionStatusProvider).asData?.value.isConnected ?? false;
-    return ListView(
-      padding: ELayout.pagePadding.plusBottomInset(context),
+    return EPageList(
       children: [
         ECard(
           kind: ESurfaceKind.row,

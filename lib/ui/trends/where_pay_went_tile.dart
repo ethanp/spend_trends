@@ -53,7 +53,7 @@ class const WherePayWentTile({
     ConsciousSpendingWindowTotals? totals,
   ) {
     final TextStyle labelStyle = typeScale.apply(
-      EText.caption.copyWith(color: EColors.textMuted),
+      EText.caption.inChartFont.copyWith(color: EColors.textMuted),
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -76,7 +76,9 @@ class const WherePayWentTile({
                 Text(
                   window.label,
                   style: typeScale.apply(
-                    EText.body.medium.copyWith(fontWeight: FontWeight.w600),
+                    EText.body.medium.inChartFont.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

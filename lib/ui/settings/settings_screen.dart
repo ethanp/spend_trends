@@ -22,13 +22,13 @@ class const SettingsScreen() extends ConsumerWidget {
       ),
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: EPageList(
           padding: const EdgeInsets.fromLTRB(
             ELayout.spaceLg,
             ELayout.spaceMd,
             ELayout.spaceLg,
             32,
-          ).plusBottomInset(context),
+          ),
           children: [
             EReadableMeasure(
               maxWidth: ELayout.contentMaxWidth,

@@ -31,22 +31,20 @@ void main() {
           ),
         ),
       );
-      expect(find.textContaining(r'+$2,400'), findsOneWidget);
       if (household == DiningHousehold.trip) {
-        expect(
-          find.textContaining('more in August 2026. Other 11 matched months unchanged.'),
-          findsOneWidget,
-        );
-        // Six charges, and one line in the merchant comparison.
+        expect(find.text('Repeats \$0 · One-off +\$2,400'), findsOneWidget);
+        expect(find.text('One-off charges'), findsOneWidget);
+        // Six one-off charges, and one line in the merchant comparison.
         expect(find.text('Coast trip · Harbor Grill'), findsNWidgets(7));
         expect(find.text('\$2,400.00\n6×'), findsOneWidget);
         expect(find.text('18'), findsOneWidget);
       } else {
+        expect(find.text('Repeats +\$2,400 · One-off \$0'), findsOneWidget);
         expect(
-          find.textContaining('more in each of 12 matched months.'),
+          find.text('New: Elm Street Bistro, Orchard Kitchen'),
           findsOneWidget,
         );
-        expect(find.text('Coast trip · Harbor Grill'), findsNothing);
+        expect(find.text('One-off charges'), findsNothing);
         expect(find.text('36'), findsOneWidget);
         expect(find.text('\$1,200.00\n12×'), findsNWidgets(4));
       }

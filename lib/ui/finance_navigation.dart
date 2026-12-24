@@ -95,36 +95,21 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
     return EScaffoldShell(
       contentMaxWidth: double.infinity,
       bottomBar: sidebar ? null : _phoneTabs(),
-      body: Row(
-        children: [
-          SizedBox(
-            width: railWidth,
-            child: sidebar ? _sidebar() : null,
-          ),
-          Expanded(
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                size: Size(
-                  width - railWidth,
-                  MediaQuery.sizeOf(context).height,
-                ),
-              ),
-              child: IndexedStack(
-                index: _active.index,
-                children: [
-                  for (final destination in _Destination.values)
-                    TickerMode(
-                      enabled: _active == destination,
-                      child: _stack(destination),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
+      sidebar: EShellSidebar(
+        width: railWidth,
+        child: sidebar ? _sidebar() : null,
       ),
+      body: _destinations(),
     );
   }
+
+  Widget _destinations() => IndexedStack(
+    index: _active.index,
+    children: [
+      for (final destination in _Destination.values)
+        TickerMode(enabled: _active == destination, child: _stack(destination)),
+    ],
+  );
 
   Widget _stack(_Destination destination) {
     final GlobalKey<NavigatorState>? key = _stacks[destination];
@@ -213,7 +198,7 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
       textAlign: TextAlign.center,
       style: EText.body.medium.copyWith(
         color: color,
-        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        fontWeight: selected ? FontWeight.w700 : EText.emphasisWeight,
       ),
     );
     return Semantics(
@@ -228,11 +213,14 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
             borderRadius: BorderRadius.circular(10),
             onTap: () => _show(item),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 12,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(
+                spacing: 10,
+                children: [
+                  icon,
+                  Flexible(child: label),
+                ],
               ),
-              child: Row(spacing: 10, children: [icon, Flexible(child: label)]),
             ),
           ),
         ),

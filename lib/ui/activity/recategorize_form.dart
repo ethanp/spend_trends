@@ -111,14 +111,14 @@ class _RecategorizeFormState() extends ConsumerState<RecategorizeForm> {
     }
 
     final categories = categoriesAsync.requireValue;
-    return ListView(
+    return EPageList(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(
         ELayout.spaceLg,
         ELayout.spaceLg,
         ELayout.spaceLg,
         ELayout.spaceMd,
-      ).plusBottomInset(context),
+      ),
       children: [
         _formHeader(),
         ELayout.vSpace.md,

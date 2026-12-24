@@ -172,7 +172,7 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
         point == null
             ? 'Tap the line to inspect its contributors'
             : '${point.date.monthDayCaption} · ${formatCentsWholeDollars((point.smoothedCents / spendRate.annualDivisor).round())}',
-        style: EText.caption,
+        style: point == null ? EText.caption : EText.caption.inChartFont,
       );
     },
   );
