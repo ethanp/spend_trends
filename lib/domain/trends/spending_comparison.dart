@@ -25,6 +25,8 @@ class SpendingComparison._({
   required final SpendingTotals earlier,
   required final SpendingTotals later,
   required final List<DailySpending> history,
+  required final List<DailyCashFlow> cashFlow,
+  required final List<PeriodCashFlow> periodsSideBySide,
   required final List<String> coverageWarnings,
   required final List<CategoryChange> categories,
 }) {
@@ -65,6 +67,8 @@ class SpendingComparison._({
       earlier: SpendingTotals._(history.earlier),
       later: SpendingTotals._(history.later),
       history: List.unmodifiable(history.lifestyle),
+      cashFlow: List.unmodifiable(history.cashFlow),
+      periodsSideBySide: history.sideBySide(canCompare: warnings.isEmpty),
       coverageWarnings: List.unmodifiable(warnings),
       categories: history.rankedCategories(canCompare: warnings.isEmpty),
     );
@@ -104,6 +108,17 @@ class SpendingComparison._({
   /// newest data is.
   CalendarDay? get staleSince =>
       historyEnd != null && historyEnd!.isBefore(asOf) ? historyEnd : null;
+
+  /// Every day history speaks for, oldest first. Empty without history.
+  List<DateTime> get historyDates {
+    final CalendarDay? start = historyStart;
+    final CalendarDay? end = historyEnd;
+    if (start == null || end == null || end.isBefore(start)) return const [];
+    return List.generate(
+      end.daysSince(start) + 1,
+      (index) => start.plusDays(index).localMidnight,
+    );
+  }
 
   bool get canCompare => coverageWarnings.isEmpty;
 
@@ -147,6 +162,11 @@ class SpendingTotals._(_PeriodActivity activity) {
   int get payCents => takeHomeCents + payrollContributionCents;
   int get lifestyleCents => spendingCents - excludedCents - principalCents;
   int get annualLifestyleCents => period.annualCents(lifestyleCents);
+
+  int get moneyInCents => payCents;
+
+  /// Spending less the principal that became home equity.
+  int get moneyOutCents => spendingCents - principalCents;
   int get savingsCents =>
       payCents - lifestyleCents - excludedCents - investmentCents;
 }

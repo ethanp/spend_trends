@@ -73,6 +73,20 @@ void main() {
     });
   });
 
+  test('daily money in and out add up to the period, principal kept', () {
+    final List<DailyCashFlow> flows = comparison.cashFlow
+        .where((flow) => recorded.period.contains(flow.day))
+        .toList();
+    expect(flows.fold<int>(0, (sum, flow) => sum + flow.inCents), 540000);
+    expect(flows.fold<int>(0, (sum, flow) => sum + flow.outCents), 237893);
+    expect(recorded.moneyInCents, 540000);
+    expect(recorded.moneyOutCents, 237893);
+    expect(
+      recorded.moneyInCents - recorded.moneyOutCents,
+      recorded.savingsCents + recorded.investmentCents,
+    );
+  });
+
   test('retirement starts with the same 365 days, omitting housing', () {
     expect(plan.nonHousingSpendingAnnual, 253.33);
     expect(plan.nonHousingCentsByCategoryId, {'cat_dining': 22000, null: 3333});

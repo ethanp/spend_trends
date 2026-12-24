@@ -1,21 +1,21 @@
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:ethan_utils/ethan_utils.dart';
 import 'package:finances/data/repositories/life_events_repository.dart';
-import 'package:finances/data/repositories/transactions_repository.dart';
-import 'package:finances/domain/retirement/life_event.dart';
+import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/domain/trends/spending_comparison.dart';
-import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/ui/retirement/fire_outlook_card.dart';
+import 'package:finances/ui/retirement/retirement_chart_card.dart';
+import 'package:finances/ui/retirement/retirement_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'comparison_category_breakdown.dart';
-import 'comparison_date_controls.dart';
 import 'explore_comparison_selection.dart';
-import 'lifestyle_history.dart';
+import 'left_over_by_period.dart';
+import 'money_flow_history.dart';
 import 'spending_comparison_provider.dart';
 
+/// Is money coming in well against money going out, and where does that leave
+/// the financial plan.
 class const OverviewScreen({required final VoidCallback onExploreSelected})
     extends ConsumerWidget {
   @override
@@ -27,8 +27,10 @@ class const OverviewScreen({required final VoidCallback onExploreSelected})
       backgroundColor: Colors.transparent,
       appBar: const EAppHeader(
         title: 'Overview',
+        extraActionLines: 1,
         leading: ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
+        actions: [FireOutlookCard()],
       ),
       body: comparison.when(
         data: (data) => _comparisonPage(context, ref, data),
@@ -47,145 +49,66 @@ class const OverviewScreen({required final VoidCallback onExploreSelected})
     WidgetRef ref,
     SpendingComparison comparison,
   ) {
-    final List<BankTransaction> transactions =
-        ref.watch(transactionsListProvider).value ?? const [];
-    final List<LifeEvent> events =
-        ref.watch(lifeEventsProvider).value ?? const [];
     final ExploreComparisonSelection selection = ref.read(
       exploreComparisonSelectionProvider.notifier,
     );
+    final Retirement? retirement = ref.watch(draftedRetirementProvider).value;
     return EPageList(
       key: const PageStorageKey('overview'),
       children: [
-        _LifestyleHeadline(comparison: comparison),
-        ELayout.vSpace.xl,
-        _historyAndCategories(
-          history: LifestyleHistory(
-            comparison: comparison,
-            transactions: transactions,
-            lifeEvents: events,
-            onLifeEventSelected: (event) {
-              selection.clearCategory();
-              selection.selectEvent(event);
-              onExploreSelected();
-            },
-          ),
-          breakdown: ComparisonCategoryBreakdown(
-            comparison: comparison,
-            maxCategories: 6,
-            onCategorySelected: (category) {
-              selection.selectCategory(category.categoryId);
-              onExploreSelected();
-            },
-          ),
-        ),
-        ELayout.vSpace.lg,
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            onPressed: () {
-              selection.clearCategory();
-              onExploreSelected();
-            },
-            child: const Text('Explore comparison'),
-          ),
-        ),
-        // Without any history the outlook would be a verdict on zeros.
+        LeftOverByPeriod(comparison: comparison),
+        // Without any history the chart is empty and the outlook would be a
+        // verdict on zeros.
         if (comparison.history.isNotEmpty) ...[
           ELayout.vSpace.xl,
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: FireOutlookCard(),
+          _flowAndPlan(
+            flow: (chartHeight) => MoneyFlowHistory(
+              comparison: comparison,
+              maxChartHeight: chartHeight,
+              lifeEvents: ref.watch(lifeEventsProvider).value ?? const [],
+              onLifeEventSelected: (event) {
+                selection.clearCategory();
+                selection.selectEvent(event);
+                onExploreSelected();
+              },
+            ),
+            plan: retirement == null ? null : _planCard(retirement),
           ),
         ],
       ],
     );
   }
 
-  Widget _historyAndCategories({
-    required Widget history,
-    required Widget breakdown,
+  /// Side by side the money chart grows to stand as tall as the plan card.
+  Widget _flowAndPlan({
+    required Widget Function(double chartHeight) flow,
+    required Widget? plan,
   }) => LayoutBuilder(
     builder: (context, constraints) {
-      if (constraints.maxWidth < 840) {
+      if (plan == null || constraints.maxWidth < 900) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [history, ELayout.vSpace.xl, breakdown],
+          spacing: ELayout.spaceLg,
+          children: [flow(320), ?plan],
         );
       }
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: ELayout.spaceLg,
         children: [
-          Expanded(flex: 3, child: history),
-          ELayout.hSpace.xl,
-          Expanded(flex: 2, child: breakdown),
+          Expanded(child: flow(430)),
+          Expanded(child: plan),
         ],
       );
     },
   );
-}
 
-class const _LifestyleHeadline({required final SpendingComparison comparison})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final int? change = comparison.lifestyleChangeCents;
-    final bool canCompare = comparison.canCompare;
-    final bool showAnnualRate =
-        canCompare &&
-        (comparison.usesAnnualRate || comparison.later.period.days == 365);
-    final int amount = showAnnualRate
-        ? comparison.later.period.annualCents(comparison.later.lifestyleCents)
-        : comparison.later.lifestyleCents;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          showAnnualRate ? 'Annual lifestyle cost' : 'Recorded lifestyle cost',
-          style: EText.cardTitle,
-        ),
-        ELayout.vSpace.xs,
-        if (comparison.history.isEmpty)
-          Text(
-            'Sync or import transactions to see your spending history.',
-            style: EText.caption,
-          )
-        else
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: ELayout.spaceMd,
-            runSpacing: ELayout.spaceXs,
-            children: [
-              Text(
-                ComparisonCategoryBreakdown.wholeDollars(amount),
-                style: EText.headline.large.copyWith(
-                  fontSize: ELayout.typeSize(42),
-                ),
-              ),
-              if (showAnnualRate)
-                Text(
-                  '${ComparisonCategoryBreakdown.wholeDollars((amount / 12).round())} / month',
-                  style: EText.body.large,
-                ),
-              if (change != null)
-                Text(
-                  change == 0
-                      ? 'No net change'
-                      : '${ComparisonCategoryBreakdown.signedAmount(change)} ${comparison.usesAnnualRate ? 'per year' : 'vs earlier'}',
-                  style: EText.label.medium,
-                ),
-            ],
-          ),
-        ELayout.vSpace.md,
-        ComparisonDates(periods: comparison.periods),
-        if (comparison.staleSince case final CalendarDay staleSince)
-          StaleHistoryCaption(staleSince: staleSince),
-        for (final String warning in comparison.coverageWarnings)
-          Padding(
-            padding: const EdgeInsets.only(top: ELayout.spaceXs),
-            child: Text(warning, style: EText.caption),
-          ),
-      ],
-    );
-  }
+  /// Null until there are simulated years to draw; the outlook in the top bar
+  /// says what is missing.
+  Widget? _planCard(Retirement retirement) => retirement.years.isEmpty
+      ? null
+      : RetirementChartCard(
+          retirement: retirement,
+          header: const ECardHeader(title: 'Financial plan (today’s dollars)'),
+        );
 }

@@ -172,12 +172,10 @@ class _NetWorthLegendTableState() extends State<NetWorthLegendTable> {
   Widget _amountText(int cents, {required bool isHidden}) {
     return Text(
       formatCentsWholeDollars(cents),
-      style: CategoryTrendLegendAmount.signedAmountStyle(
-        cents,
-        isHidden: isHidden,
-      ).inChartFont.copyWith(
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+      style:
+          CategoryTrendLegendAmount.signedAmountStyle(cents, isHidden: isHidden)
+              .inChartFont
+              .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
       textAlign: TextAlign.right,
     );
   }

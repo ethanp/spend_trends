@@ -114,6 +114,39 @@ void _diningStories() {
 }
 
 void _calendarPeriods() {
+  test('side-by-side years end on the compared period totals', () {
+    final SpendingComparison comparison = DiningHousehold.trip.comparison;
+    final columns = comparison.periodsSideBySide;
+    expect(columns.map((column) => column.period.lastDay.year), [2025, 2026]);
+    for (final (column, totals) in [
+      (columns.first, comparison.earlier),
+      (columns.last, comparison.later),
+    ]) {
+      expect(column.moneyInCents, totals.moneyInCents);
+      expect(column.moneyOutCents, totals.moneyOutCents);
+      expect(column.hasEmptyMonth, isFalse);
+    }
+  });
+
+  test('a year history only partly spans gets no column', () {
+    const household = DiningHousehold.trip;
+    final comparison = SpendingComparison.from(
+      today: household.today.calendarDay,
+      periods: ComparisonPeriods.endingOn(household.today.calendarDay),
+      transactions: household.transactions
+          .where(
+            (transaction) =>
+                transaction.postedDay.isAfter(CalendarDay.of(2025, 3, 1)),
+          )
+          .toList(),
+      categories: household.categories,
+      accounts: household.accounts,
+      balanceSnapshots: const [],
+      lifeEvents: household.lifeEvents,
+    );
+    expect(comparison.periodsSideBySide.single.period, comparison.later.period);
+  });
+
   test('last 365 days end today with no gap across leap day or DST', () {
     final periods = ComparisonPeriods.endingOn(CalendarDay.of(2024, 3, 10));
     expect(periods.earlier.firstDay.isoDate, '2022-03-12');

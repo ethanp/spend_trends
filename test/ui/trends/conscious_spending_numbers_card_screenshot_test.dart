@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
 import 'package:finances/domain/categories/conscious_spending_area.dart';
 import 'package:finances/domain/categories/conscious_spending_numbers.dart';
 import 'package:finances/domain/retirement/retirement.dart';
@@ -79,6 +80,7 @@ Widget _cardScreen(ConsciousSpendingNumbers numbers) {
   return ProviderScope(
     overrides: [
       retirementProvider.overrideWith((ref) => Completer<Retirement>().future),
+      categoriesListProvider.overrideWith((ref) async => const []),
     ],
     child: MaterialApp(
       theme: ETheme.material3Dark,

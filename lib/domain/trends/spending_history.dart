@@ -9,6 +9,27 @@ class const DailySpending({
   final String? transactionId,
 });
 
+/// What one posting brought in and took out: pay (take-home plus payroll
+/// contributions) and spending. A null [transactionId] is inferred principal,
+/// which stays yours as home equity and so comes back out of [outCents].
+class const DailyCashFlow({
+  required final CalendarDay day,
+  final int inCents = 0,
+  final int outCents = 0,
+  final String? transactionId,
+});
+
+/// Money in and out of one period shown beside others, in actual cents.
+class const PeriodCashFlow({
+  required final SpendingPeriod period,
+  required final int moneyInCents,
+  required final int moneyOutCents,
+
+  /// A whole month without transactions. Accounts that differ from year to
+  /// year are not marked: cards and jobs change.
+  required final bool hasEmptyMonth,
+});
+
 class _SpendingHistory({
   required final CalendarDay today,
   required final ComparisonPeriods periods,
@@ -17,6 +38,17 @@ class _SpendingHistory({
 }) {
   final _PeriodActivity earlier = _PeriodActivity(periods.earlier);
   final _PeriodActivity later = _PeriodActivity(periods.later);
+
+  /// The three years before [earlier], oldest first.
+  late final List<_PeriodActivity> _yearsBefore = [
+    for (var back = 3; back >= 1; back--)
+      _PeriodActivity(
+        SpendingPeriod(
+          firstDay: periods.earlier.firstDay.plusDays(-365 * back),
+          lastDay: periods.earlier.firstDay.plusDays(-365 * (back - 1) - 1),
+        ),
+      ),
+  ];
   final CashFlowBreakdown _breakdown = CashFlowBreakdown(
     categories: categories,
     accounts: accounts,
@@ -29,6 +61,7 @@ class _SpendingHistory({
     for (final category in categories) category.id: category.name,
   };
   final lifestyle = <DailySpending>[];
+  final cashFlow = <DailyCashFlow>[];
   final _transactions = <BankTransaction>[];
   CalendarDay? _firstDay;
 
@@ -46,6 +79,21 @@ class _SpendingHistory({
         transaction.accountId;
     earlier.include(transaction, contribution, accountId);
     later.include(transaction, contribution, accountId);
+    for (final year in _yearsBefore) {
+      year.include(transaction, contribution, accountId);
+    }
+    final int inCents =
+        contribution.takeHomeCents + contribution.payrollContributionCents;
+    if (inCents != 0 || contribution.spendingCents != 0) {
+      cashFlow.add(
+        DailyCashFlow(
+          day: day,
+          transactionId: transaction.id,
+          inCents: inCents,
+          outCents: contribution.spendingCents,
+        ),
+      );
+    }
     if (contribution.lifestyleSpendingCents == 0) return;
     lifestyle.add(
       DailySpending(
@@ -60,6 +108,10 @@ class _SpendingHistory({
   void recordPrincipal(MortgagePrincipalPayment payment) {
     earlier.includePrincipal(payment);
     later.includePrincipal(payment);
+    for (final year in _yearsBefore) {
+      year.includePrincipal(payment);
+    }
+    cashFlow.add(DailyCashFlow(day: payment.day, outCents: -payment.cents));
     if (payment.isHomeOverlap) return;
     lifestyle.add(
       DailySpending(
@@ -101,6 +153,38 @@ class _SpendingHistory({
           later.contributors.difference(earlier.contributors).isNotEmpty)
         'Different accounts contributed in each period. Check account coverage.',
     ];
+  }
+
+  /// Oldest first, ending on the later period. Older years join only when the
+  /// compared periods are themselves back-to-back years. A period that history
+  /// does not span is left out, except the later one.
+  List<PeriodCashFlow> sideBySide({required bool canCompare}) {
+    final CalendarDay? start = historyStart;
+    final CalendarDay? end = historyEnd;
+    bool spanned(_PeriodActivity activity) =>
+        start != null &&
+        end != null &&
+        !activity.period.firstDay.isBefore(start) &&
+        !activity.period.lastDay.isAfter(end) &&
+        activity.transactions.isNotEmpty;
+    // Without a comparison there is no yearly rate to even out lengths.
+    final bool showEarlier =
+        spanned(earlier) && (canCompare || !periods.usesAnnualRate);
+    return List.unmodifiable([
+      for (final activity in [
+        if (showEarlier) ...[
+          if (periods.areBackToBackYears) ..._yearsBefore.where(spanned),
+          earlier,
+        ],
+        later,
+      ])
+        PeriodCashFlow(
+          period: activity.period,
+          moneyInCents: SpendingTotals._(activity).moneyInCents,
+          moneyOutCents: SpendingTotals._(activity).moneyOutCents,
+          hasEmptyMonth: activity.hasMissingMonth,
+        ),
+    ]);
   }
 
   List<CategoryChange> rankedCategories({required bool canCompare}) {

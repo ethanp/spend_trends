@@ -4,6 +4,7 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:finances/domain/trends/category_trend_point.dart';
 import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/retirement/life_event.dart';
@@ -42,7 +43,6 @@ class const CategoryTrendChart({
   final String? titleHelp,
   final ValueChanged<LifeEvent>? onLifeEventSelected,
   final List<DateTimeRange> comparisonRanges = const [],
-  final Map<String, int>? contributorCents,
   final bool showLegend = true,
   final bool useSharedVisibleRange = true,
   final Set<String> initiallyHiddenSeriesIds = const {},
@@ -117,23 +117,7 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Flexible(child: Text(widget.title, style: EText.cardTitle)),
-              if (widget.titleHelp != null) ...[
-                ELayout.hSpace.xs,
-                HelpTooltip(message: widget.titleHelp!),
-              ],
-            ],
-          ),
-          if (widget.headlineFigures.isNotEmpty) ...[
-            ELayout.vSpace.sm,
-            _headlineFigures(widget.headlineFigures),
-          ],
-          if (widget.subtitle != null) ...[
-            ELayout.vSpace.xs,
-            Text(widget.subtitle!, style: EText.caption),
-          ],
+          _selectableHeading(),
           ELayout.vSpace.md,
           _chartArea(spendRate, visibleRange),
           if (widget.rangeScrubber != null) ...[
@@ -161,21 +145,75 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
     );
   }
 
+  /// The heading's text can be selected and copied. The plot stays outside,
+  /// so dragging on it is never taken as a text selection.
+  Widget _selectableHeading() => ESelectableLines(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Flexible(child: Text(widget.title, style: EText.cardTitle)),
+            if (widget.titleHelp != null) ...[
+              ELayout.hSpace.xs,
+              HelpTooltip(message: widget.titleHelp!),
+            ],
+          ],
+        ),
+        if (widget.headlineFigures.isNotEmpty) ...[
+          ELayout.vSpace.sm,
+          _headlineFigures(widget.headlineFigures),
+        ],
+        if (widget.subtitle != null) ...[
+          ELayout.vSpace.xs,
+          Text(widget.subtitle!, style: EText.caption),
+        ],
+      ],
+    ),
+  );
+
+  /// The key to the lines, with each one's value on the inspected day.
   Widget _inspectedValue(
     TrendSpendRate spendRate,
   ) => ValueListenableBuilder<CategoryTrendInspect?>(
     valueListenable: _inspect,
-    builder: (context, inspect, _) {
-      final CategoryTrendSeries? series = _visibleSeries.firstOrNull;
-      final point = inspect == null ? null : series?.nearestPoint(inspect.date);
-      return Text(
-        point == null
-            ? 'Tap the line to inspect its contributors'
-            : '${point.date.monthDayCaption} · ${formatCentsWholeDollars((point.smoothedCents / spendRate.annualDivisor).round())}',
-        style: point == null ? EText.caption : EText.caption.inChartFont,
-      );
-    },
+    builder: (context, inspect, _) => Wrap(
+      spacing: ELayout.spaceMd,
+      runSpacing: ELayout.spaceXs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final series in _visibleSeries)
+          _seriesValue(series, inspect?.date, spendRate),
+        if (inspect != null)
+          Text(inspect.date.monthDayCaption, style: EText.caption.inChartFont)
+        else if (widget.enableContributors)
+          Text('Tap a line to inspect its contributors', style: EText.caption),
+      ],
+    ),
   );
+
+  Widget _seriesValue(
+    CategoryTrendSeries series,
+    DateTime? inspectDate,
+    TrendSpendRate spendRate,
+  ) {
+    final CategoryTrendPoint? point = inspectDate == null
+        ? null
+        : series.nearestPoint(inspectDate);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: ELayout.spaceXs,
+      children: [
+        Container(width: 10, height: 10, color: series.lineColor),
+        Text(
+          point == null
+              ? series.name
+              : '${series.name} ${formatCentsWholeDollars((point.smoothedCents / spendRate.annualDivisor).round())}',
+          style: EText.caption.inChartFont,
+        ),
+      ],
+    );
+  }
 
   Widget _headlineFigures(List<ChartHeadlineFigure> figures) {
     return Row(
@@ -378,7 +416,7 @@ class _CategoryTrendChartState() extends ConsumerState<CategoryTrendChart> {
       transactions: widget.transactions,
       categories: widget.categories,
       accounts: widget.accounts,
-      signedCentsByTransaction: widget.contributorCents,
+      signedCentsByTransaction: series.contributorCents,
     );
     if (contributors.isEmpty) return;
 

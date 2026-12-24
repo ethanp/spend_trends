@@ -20,7 +20,7 @@ class _HelpTooltipState() extends State<HelpTooltip> {
       message: widget.message,
       constraints: const BoxConstraints(maxWidth: 320),
       waitDuration: const Duration(milliseconds: 250),
-      showDuration: const Duration(seconds: 8),
+      showDuration: const Duration(seconds: 30),
       triggerMode: TooltipTriggerMode.manual,
       child: MouseRegion(
         cursor: SystemMouseCursors.help,

@@ -38,7 +38,7 @@ class const LifestyleHistory({
       }
     }
     final String seriesName = categoryName ?? 'Lifestyle cost';
-    final List<DateTime> dates = _chartDates();
+    final List<DateTime> dates = comparison.historyDates;
     return CategoryTrendChart(
       key: ValueKey(
         selection == null ? 'all-lifestyle' : 'lifestyle:${selection!.id}',
@@ -65,23 +65,14 @@ class const LifestyleHistory({
             dailyCents: dailyCents,
             chartDates: dates,
             historyFloor: dates.first,
+            contributorCents: contributorCents,
           ),
       ],
       transactions: transactions,
       categories: const [],
       lifeEvents: lifeEvents,
       onLifeEventSelected: onLifeEventSelected,
-      comparisonRanges: [
-        for (final period in [
-          comparison.periods.earlier,
-          comparison.periods.later,
-        ])
-          DateTimeRange(
-            start: period.firstDay.localMidnight,
-            end: period.lastDay.localMidnight,
-          ),
-      ],
-      contributorCents: contributorCents,
+      comparisonRanges: comparison.periods.shadedRanges,
       showLegend: false,
       useSharedVisibleRange: false,
       // Shorter where the ranked changes stack under the chart, so they start
@@ -89,14 +80,15 @@ class const LifestyleHistory({
       maxChartHeight: MediaQuery.sizeOf(context).width < 840 ? 220 : 320,
     );
   }
+}
 
-  List<DateTime> _chartDates() {
-    final CalendarDay? start = comparison.historyStart;
-    final CalendarDay? end = comparison.historyEnd;
-    if (start == null || end == null || end.isBefore(start)) return const [];
-    return List.generate(
-      end.daysSince(start) + 1,
-      (index) => start.plusDays(index).localMidnight,
-    );
-  }
+extension ShadedComparisonPeriods on ComparisonPeriods {
+  /// Both periods as the date spans a trend chart shades.
+  List<DateTimeRange> get shadedRanges => [
+    for (final period in [earlier, later])
+      DateTimeRange(
+        start: period.firstDay.localMidnight,
+        end: period.lastDay.localMidnight,
+      ),
+  ];
 }

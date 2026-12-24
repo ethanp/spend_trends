@@ -112,7 +112,7 @@ class _ComparisonCashFlowState() extends State<ComparisonCashFlow> {
             later.lifestyleCents,
           ),
           ComparedFigure.money(
-            'Excluded costs',
+            'Left out of plan',
             earlier.excludedCents,
             later.excludedCents,
           ),
@@ -131,8 +131,9 @@ class _ComparisonCashFlowState() extends State<ComparisonCashFlow> {
       Align(
         alignment: Alignment.centerLeft,
         child: Text(
-          'Observed spending includes the three amounts above. Excluded costs '
-          'follow transaction rules. Mortgage principal converts cash to equity.',
+          'Observed spending includes the three amounts above. Rules decide '
+          'what is left out of the plan. Mortgage principal converts cash to '
+          'equity.',
           style: EText.caption,
         ),
       ),
@@ -154,11 +155,14 @@ class const _SpendingAdjustments({
     children: [
       if (totals.excludedTransactions.isEmpty &&
           totals.principalPayments.isEmpty)
-        Text('No excluded costs or principal payments.', style: EText.caption),
+        Text(
+          'Nothing left out and no principal payments.',
+          style: EText.caption,
+        ),
       for (final BankTransaction transaction in totals.excludedTransactions)
         _entry(
           transaction.merchantLabel,
-          '${transaction.postedDay.localMidnight.monthDayCaption} · Excluded',
+          '${transaction.postedDay.localMidnight.monthDayCaption} · Left out',
           -transaction.amountCents,
         ),
       for (final payment in totals.principalPayments)

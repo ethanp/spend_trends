@@ -3,12 +3,15 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:finances/data/repositories/categories_repository.dart';
+import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/categories/conscious_spending_area.dart';
 import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/ui/retirement/retirement_providers.dart';
 import 'package:finances/domain/categories/conscious_spending_numbers.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
 import 'package:finances/ui/trends/where_pay_went_tile.dart';
+import 'package:finances/ui/widgets/help_tooltip.dart';
 
 /// The three numbers over 2y · 1y · 6mo against their guidelines, dollars
 /// always as a month over a year. Investments' guideline is what retiring at
@@ -29,6 +32,8 @@ class const ConsciousSpendingNumbersCard({
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final List<SpendCategory> categories =
+        ref.watch(categoriesListProvider).value ?? const [];
     final RetirementSavingsTarget? retirementTarget = ref
         .watch(retirementProvider)
         .asData
@@ -57,7 +62,7 @@ class const ConsciousSpendingNumbersCard({
               WherePayWentTile(
                 consciousSpendingNumbers: consciousSpendingNumbers,
               ),
-              ..._numberTiles(retirementTarget),
+              ..._numberTiles(retirementTarget, categories),
             ],
             trailing: _captions(),
           ),
@@ -66,14 +71,18 @@ class const ConsciousSpendingNumbersCard({
     );
   }
 
-  /// One per area, then spending excluded from lifestyle costs, then Savings
-  /// (what is left).
-  List<Widget> _numberTiles(RetirementSavingsTarget? retirementTarget) {
+  /// One per area, then spending left out of the plan, then Savings (what is
+  /// left).
+  List<Widget> _numberTiles(
+    RetirementSavingsTarget? retirementTarget,
+    List<SpendCategory> categories,
+  ) {
     return [
       for (final area in ConsciousSpendingArea.values)
         _ConsciousSpendingNumberTile(
           consciousSpendingNumbers: consciousSpendingNumbers,
           name: area.displayName,
+          explanation: _areaExplanation(area, categories),
           color: area.color,
           guideline: ConsciousSpendingGuideline.forArea(
             area,
@@ -90,13 +99,23 @@ class const ConsciousSpendingNumbersCard({
         _ConsciousSpendingNumberTile(
           consciousSpendingNumbers: consciousSpendingNumbers,
           name: 'Unclassified',
+          explanation:
+              'Spending that belongs to no area yet, so the three areas '
+              'understate where pay went.\n\nUncategorized rows, and '
+              'categories with no area. Set areas on Categories.',
           color: EColors.textMuted,
           percentOfPay: (totals) => totals.unclassifiedPercentOfPay,
           annualCents: (totals) => totals.annualUnclassifiedCents,
         ),
       _ConsciousSpendingNumberTile(
         consciousSpendingNumbers: consciousSpendingNumbers,
-        name: 'Excluded from lifestyle',
+        name: 'Left out of plan',
+        explanation:
+            'Real money spent that is not part of what your life normally '
+            'costs, such as paying for two homes during a move, or closing '
+            'costs. It does not count toward lifestyle cost or the spending '
+            'your retirement plan assumes.\n\nRows whose rule has “Leave out '
+            'of plan” switched on.',
         color: FinanceColors.excludedFromLifestyleCosts,
         percentOfPay: (totals) => totals.excludedFromLifestylePercentOfPay,
         annualCents: (totals) => totals.annualExcludedFromLifestyleCents,
@@ -104,6 +123,11 @@ class const ConsciousSpendingNumbersCard({
       _ConsciousSpendingNumberTile(
         consciousSpendingNumbers: consciousSpendingNumbers,
         name: 'Savings',
+        explanation:
+            'Whether cash is piling up or draining. Investing is counted '
+            'separately, so near 0% means every dollar was given a job. '
+            'Negative means cash was drawn down.\n\nPay, less every card '
+            'beside this one.',
         color: FinanceColors.savings,
         guideline: ConsciousSpendingGuideline.savings,
         percentOfPay: (totals) => totals.savingsPercentOfPay,
@@ -134,13 +158,24 @@ class const ConsciousSpendingNumbersCard({
     consciousSpendingNumbers == null
         ? 'Computing.'
         : 'Through ${DateFormat.MMMd().format(consciousSpendingNumbers!.lastDay)}.',
+    'Shares are of pay: take-home plus payroll contributions.',
     'Percentages beside headings are guidelines. The plan sets the investment target when available.',
-    'Pay includes payroll contributions.',
-    'Mortgage principal counts as Investments.',
-    'Excluded spending stays out of lifestyle costs and '
-        'the retirement plan.',
-    'Savings is what is left; negative means cash was drawn down.',
   ];
+
+  /// The area's meaning, followed by the categories that fill it.
+  String _areaExplanation(
+    ConsciousSpendingArea area,
+    List<SpendCategory> categories,
+  ) {
+    final List<String> names = categories
+        .whereL(
+          (category) =>
+              !category.archived && category.consciousSpendingArea == area,
+        )
+        .mapL((category) => category.name);
+    if (names.isEmpty) return area.explanation;
+    return '${area.explanation}\n\nCategories: ${names.join(', ')}.';
+  }
 
   static String _perMonthPhrase(int annualCents) =>
       '${formatCentsWholeDollars((annualCents / 12).round())}/mo';
@@ -158,6 +193,7 @@ class const ConsciousSpendingNumbersCard({
 class const _ConsciousSpendingNumberTile({
   required final ConsciousSpendingNumbers? consciousSpendingNumbers,
   required final String name,
+  required final String explanation,
   required final Color color,
   final ConsciousSpendingGuideline? guideline,
   final bool isFirst = false,
@@ -186,7 +222,15 @@ class const _ConsciousSpendingNumberTile({
     );
   }
 
-  Widget _heading(_TileTypeRamp typeRamp) {
+  Widget _heading(_TileTypeRamp typeRamp) => Row(
+    spacing: ELayout.spaceXs,
+    children: [
+      Flexible(child: _nameAndGuideline(typeRamp)),
+      HelpTooltip(message: explanation),
+    ],
+  );
+
+  Widget _nameAndGuideline(_TileTypeRamp typeRamp) {
     return Text.rich(
       TextSpan(
         children: [

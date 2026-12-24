@@ -50,8 +50,14 @@ final _savingsHistoryProvider = FutureProvider<SavingsHistory>((ref) async {
 /// Liquid savings by tax type and home equity: actual month by month since
 /// Trends history begins, then simulated year by year, with today and the
 /// retirement age marked.
-class const RetirementChartCard({required final Retirement retirement})
-    extends ConsumerWidget {
+class const RetirementChartCard({
+  required final Retirement retirement,
+
+  /// What tops the card, above the chart.
+  final Widget header = const ECardHeader(
+    title: 'Account totals (today’s dollars)',
+  ),
+}) extends ConsumerWidget {
   static const _chartHeight = 320.0;
   static const _retirementColor = Color(0xFF94D5BD);
   static const _todayColor = Color(0xFF9CAEC6);
@@ -78,25 +84,26 @@ class const RetirementChartCard({required final Retirement retirement})
         _DatedSavings(date: _dateOfYear(year.year), savings: year),
     ];
     final lines = _lines();
+    final SavingsOnDay today = _savingsToday();
     return ECard(
       kind: ESurfaceKind.row,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ECardHeader(title: 'Account totals (today’s dollars)'),
+          header,
           ELayout.vSpace.md,
           SizedBox(height: _chartHeight, child: _chart(lines, points)),
           ELayout.vSpace.md,
-          EChartLegend(entries: lines.mapL(_legendEntry)),
+          EChartLegend(
+            entries: lines.mapL((line) => _legendEntry(line, today)),
+          ),
           ELayout.vSpace.xs,
           EBulletList(
             bullets: [
               'Actual through today, projected after.',
               if (!retirement.canRetire)
                 'Savings run out at every retirement age.',
-              retirement.canRetire
-                  ? 'Legend values are at retirement.'
-                  : 'Legend values are at ${retirement.assumptions.endAge}.',
+              'Legend values are today’s.',
             ],
           ),
         ],
@@ -231,26 +238,18 @@ class const RetirementChartCard({required final Retirement retirement})
   DateTime _dateAtAge(int age) =>
       _dateOfYear(retirement.assumptions.birthDate!.year + age);
 
-  EChartLegendEntry _legendEntry(_RetirementLine line) {
-    final RetirementYear? legendYear = retirement.canRetire
-        ? retirement.years
-              .where((year) => year.age == retirement.assumptions.retirementAge)
-              .firstOrNull
-        : retirement.years.lastOrNull;
-    return EChartLegendEntry(
-      swatch: Container(width: 10, height: 10, color: line.color),
-      label: line.label,
-      labelStyle: EText.caption.copyWith(
-        color: Color.lerp(line.color, EColors.textPrimary, 0.4),
-      ),
-      valueStyle: EText.caption.semibold.copyWith(
-        color: Color.lerp(line.color, EColors.textPrimary, 0.65),
-      ),
-      value: legendYear == null
-          ? null
-          : formatCentsWholeDollars((line.valueOf(legendYear) * 100).round()),
-    );
-  }
+  EChartLegendEntry _legendEntry(_RetirementLine line, SavingsOnDay today) =>
+      EChartLegendEntry(
+        swatch: Container(width: 10, height: 10, color: line.color),
+        label: line.label,
+        labelStyle: EText.caption.copyWith(
+          color: Color.lerp(line.color, EColors.textPrimary, 0.4),
+        ),
+        valueStyle: EText.caption.semibold.copyWith(
+          color: Color.lerp(line.color, EColors.textPrimary, 0.65),
+        ),
+        value: formatCentsWholeDollars((line.valueOf(today) * 100).round()),
+      );
 }
 
 class const _RetirementLine({
@@ -289,11 +288,13 @@ class _YearMarker({
     final labelPainter = TextPainter(
       text: TextSpan(
         text: label,
-        style: EText.label.small.copyWith(
-          color: color,
-          fontSize: ELayout.typeSize(10),
-          fontWeight: FontWeight.w300,
-        ).inChartFont,
+        style: EText.label.small
+            .copyWith(
+              color: color,
+              fontSize: ELayout.typeSize(10),
+              fontWeight: FontWeight.w300,
+            )
+            .inChartFont,
       ),
       textDirection: TextDirection.ltr,
     )..layout();

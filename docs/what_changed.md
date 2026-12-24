@@ -1,6 +1,6 @@
 # What changed
 
-The category list on Overview and Explore, and the detail behind each row.
+The category list on Explore, and the detail behind each row.
 
 ## The question it answers
 

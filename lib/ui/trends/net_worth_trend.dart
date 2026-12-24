@@ -3,8 +3,7 @@ import 'dart:math' as math;
 import 'package:finances/ui/theme/owned_asset_kind_color.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/accounts/account_balance_snapshot.dart';
-import 'package:finances/domain/accounts/account_kind.dart'
-    show AccountKind;
+import 'package:finances/domain/accounts/account_kind.dart' show AccountKind;
 import 'package:finances/domain/accounts/imported_net_worth_day.dart';
 import 'package:finances/domain/accounts/owned_asset.dart';
 import 'package:finances/domain/categories/special_category.dart';

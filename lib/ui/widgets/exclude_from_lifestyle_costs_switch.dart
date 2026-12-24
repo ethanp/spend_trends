@@ -20,11 +20,13 @@ class const ExcludeFromLifestyleCostsSwitch({
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Exclude from lifestyle costs', style: EText.body.medium),
+              Text('Leave out of plan', style: EText.body.medium),
               ELayout.vSpace.xs,
               Text(
-                'Keeps the category but leaves its rows out of Fixed costs, '
-                'Discretionary, and the FIRE baseline.',
+                'For costs that are not part of normal life, like a home '
+                'overlap or a closing. Rows keep their category but leave '
+                'lifestyle cost, Fixed costs, Discretionary and the FIRE '
+                'baseline.',
                 style: EText.caption,
               ),
             ],

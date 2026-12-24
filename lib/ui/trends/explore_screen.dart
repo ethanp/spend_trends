@@ -184,7 +184,7 @@ class const ExploreScreen({
     if (wide) return;
     Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => _CategoryComparisonScreen(
+        builder: (_) => CategoryComparisonScreen(
           selection: SelectedSpendingCategory(category.categoryId),
           title: category.name,
           onActivitySelected: onActivitySelected,
@@ -194,7 +194,7 @@ class const ExploreScreen({
   }
 }
 
-class const _CategoryComparisonScreen({
+class const CategoryComparisonScreen({
   required final SelectedSpendingCategory selection,
   required final String title,
   required final ValueChanged<SelectedSpendingCategory?> onActivitySelected,

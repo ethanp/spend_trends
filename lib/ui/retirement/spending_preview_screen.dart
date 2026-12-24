@@ -324,7 +324,7 @@ class _BudgetChoicesState() extends ConsumerState<_BudgetChoices> {
         Text('What Plan includes', style: EText.section),
         Text(
           'Non-housing costs over 365 days total $live, including unclassified spending, '
-          'net of refunds. Excluded costs, transfers and investments stay out. '
+          'net of refunds. Left-out costs, transfers and investments stay out. '
           '${override == null ? 'This is the annual base.' : 'The saved override replaces this entire amount with ${formatCents((override * 100).round())} a year.'}',
           style: EText.body.small,
         ),

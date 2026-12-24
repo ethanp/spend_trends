@@ -72,12 +72,14 @@ class TrendOverlayLane._(
     final titlePainter = TextPainter(
       text: TextSpan(
         text: lifeEventLane.title,
-        style: EText.label.medium.copyWith(
-          color: lifeEventLane.color,
-          fontSize: _titleFontSize,
-          fontWeight: FontWeight.w700,
-          height: 1,
-        ).inChartFont,
+        style: EText.label.medium
+            .copyWith(
+              color: lifeEventLane.color,
+              fontSize: _titleFontSize,
+              fontWeight: FontWeight.w700,
+              height: 1,
+            )
+            .inChartFont,
       ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
@@ -107,12 +109,14 @@ class TrendOverlayLane._(
         TextPainter(
           text: TextSpan(
             text: lifeEvent.title,
-            style: EText.label.medium.copyWith(
-              color: lifeEventLane.eraAccent(eraIndex),
-              fontSize: _labelFontSize,
-              fontWeight: FontWeight.w600,
-              height: 1,
-            ).inChartFont,
+            style: EText.label.medium
+                .copyWith(
+                  color: lifeEventLane.eraAccent(eraIndex),
+                  fontSize: _labelFontSize,
+                  fontWeight: FontWeight.w600,
+                  height: 1,
+                )
+                .inChartFont,
           ),
           textDirection: TextDirection.ltr,
           maxLines: 1,

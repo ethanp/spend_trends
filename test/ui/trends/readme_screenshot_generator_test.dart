@@ -15,8 +15,11 @@ import 'package:finances/domain/retirement/retirement_assumptions.dart';
 import 'package:finances/domain/trends/spending_comparison.dart';
 import 'package:finances/ui/activity/activity_browse_data_provider.dart';
 import 'package:finances/ui/finance_navigation.dart';
+import 'package:finances/ui/life_events/life_event_comparison_screen.dart';
+import 'package:finances/ui/life_events/life_timeline_down.dart';
 import 'package:finances/ui/activity/activity_screen.dart';
 import 'package:finances/ui/trends/category_comparison_detail.dart';
+import 'package:finances/ui/retirement/retirement_chart_card.dart';
 import 'package:finances/ui/retirement/spending_preview_screen.dart';
 import 'package:finances/domain/retirement/spending_preview.dart';
 import 'package:finances/ui/retirement/retirement_providers.dart';
@@ -45,12 +48,7 @@ void main() {
           const _HouseholdApp(household: DiningHousehold.trip),
         );
         await tester.pumpAndSettle();
-        final dining = find.text('Dining').first;
-        if (dining.hitTestable().evaluate().isEmpty) {
-          await tester.drag(find.byType(ListView).last, const Offset(0, -310));
-        }
-        await tester.pumpAndSettle();
-        await tester.tap(dining);
+        await _openDining(tester);
         await tester.pumpAndSettle();
         final container = ProviderScope.containerOf(
           tester.element(find.byType(FinanceNavigation)),
@@ -76,10 +74,7 @@ void main() {
         await tester.tap(find.byType(BackButton).first);
         await tester.pumpAndSettle();
         final preview = find.text('Preview in Plan').first;
-        await Scrollable.ensureVisible(
-          tester.element(preview),
-          alignment: 0.4,
-        );
+        await Scrollable.ensureVisible(tester.element(preview), alignment: 0.4);
         await tester.pumpAndSettle();
         await tester.tap(preview);
         await tester.pumpAndSettle();
@@ -110,14 +105,22 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Life Events'));
         await tester.pumpAndSettle();
-        final compare = find.widgetWithText(TextButton, 'Compare').first;
-        await Scrollable.ensureVisible(tester.element(compare), alignment: 0.4);
-        await tester.tap(compare);
+        await Scrollable.ensureVisible(
+          tester.element(find.text('City apartment')),
+          alignment: 0.4,
+        );
         await tester.pumpAndSettle();
-        expect(find.textContaining('Before '), findsWidgets);
-        await tester.tap(find.byType(BackButton).first);
+        // The name sits over its bar, which takes the tap.
+        await tester.tap(find.text('City apartment'), warnIfMissed: false);
         await tester.pumpAndSettle();
-        expect(find.text('City apartment'), findsOneWidget);
+        await tester.tap(find.widgetWithText(TextButton, 'Compare'));
+        await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
+        expect(find.byType(LifeEventComparisonScreen), findsOneWidget);
+        expect(find.text('Cash flow on these dates'), findsOneWidget);
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        expect(find.byType(LifeTimelineDown), findsOneWidget);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
@@ -153,8 +156,9 @@ void main() {
         try {
           await tester.pumpWidget(_HouseholdApp(household: household));
           await tester.pumpAndSettle();
-          expect(find.text('What changed'), findsOneWidget);
-          expect(find.text('Dining'), findsWidgets);
+          expect(find.text('What each year left you'), findsOneWidget);
+          expect(find.text('Money in and out over time'), findsOneWidget);
+          expect(find.byType(RetirementChartCard), findsOneWidget);
           if (household == DiningHousehold.trip) {
             await expectLater(
               find.byType(MaterialApp),
@@ -163,30 +167,42 @@ void main() {
               ),
             );
           }
-          final dining = find.text('Dining').first;
-          if (dining.hitTestable().evaluate().isEmpty) {
-            await tester.drag(
-              find.byType(ListView).last,
-              const Offset(0, -310),
+          for (final heading in ['Money out', 'Money in and out over time']) {
+            expect(
+              find.ancestor(
+                of: find.text(heading),
+                matching: find.byType(SelectionArea),
+              ),
+              findsOneWidget,
+              reason: '$heading can be selected and copied',
             );
           }
-          await tester.pumpAndSettle();
-          await tester.tap(dining);
-          await tester.pumpAndSettle();
+          await _openDining(tester);
           expect(find.text('Explore'), findsWidgets);
           await expectLater(
             find.byType(MaterialApp),
             matchesGoldenFile('../../../screenshots/explore_$name.png'),
           );
-          await tester.tap(find.byType(BackButton).first);
+          await tester.tap(find.text('Overview').hitTestable().first);
           await tester.pumpAndSettle();
-          expect(find.text('What changed'), findsOneWidget);
+          expect(find.text('What each year left you'), findsOneWidget);
         } finally {
           debugDefaultTargetPlatformOverride = null;
         }
       }, tags: 'readme-screenshot');
     }
   }
+}
+
+/// From Overview, into Explore's ranked changes, then into Dining.
+Future<void> _openDining(WidgetTester tester) async {
+  await tester.tap(find.text('Explore').hitTestable().first);
+  await tester.pumpAndSettle();
+  final dining = find.text('Dining').first;
+  await Scrollable.ensureVisible(tester.element(dining), alignment: 0.4);
+  await tester.pumpAndSettle();
+  await tester.tap(dining);
+  await tester.pumpAndSettle();
 }
 
 class const _HouseholdApp({required final DiningHousehold household})

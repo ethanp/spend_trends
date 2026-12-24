@@ -165,6 +165,27 @@ sealed class const LifeEvent({
     return !start.isAfter(maxDate) && !end.isBefore(minDate);
   }
 
+  /// How long it has run ("2 yr 8 mo"), to [endedOn] or else [today]. One that
+  /// has not started says how far off it is ("in 5 mo"). Whole months only.
+  String durationCaption(DateTime today) {
+    if (startedOn.startOfDay.isAfter(today.startOfDay)) {
+      return 'in ${_monthSpan(today, startedOn)}';
+    }
+    return _monthSpan(startedOn, isClosedRange ? endedOn! : today);
+  }
+
+  static String _monthSpan(DateTime from, DateTime to) {
+    final int months =
+        (to.year - from.year) * 12 +
+        to.month -
+        from.month -
+        (to.day < from.day ? 1 : 0);
+    if (months < 1) return 'under 1 mo';
+    if (months < 12) return '$months mo';
+    if (months % 12 == 0) return '${months ~/ 12} yr';
+    return '${months ~/ 12} yr ${months % 12} mo';
+  }
+
   String get dateCaption {
     final formatter = DateFormat.yMMMd();
     final startLabel = formatter.format(startedOn);

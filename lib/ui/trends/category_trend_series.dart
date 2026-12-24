@@ -20,6 +20,10 @@ class const CategoryTrendSeries({
   /// Fill under the line; opacity encodes each point's percentile in the series.
   final bool percentileAreaFill = false,
 
+  /// What each transaction adds to this line, by id, when the line's id does
+  /// not already say which transactions make it up.
+  final Map<String, int>? contributorCents,
+
   /// Optional legend section header (e.g. bank institution for net worth).
   final String? legendGroup,
   final String? legendCaption,

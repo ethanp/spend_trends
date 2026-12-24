@@ -2,7 +2,7 @@
 
 ## Why
 
-**I want to understand how the cost of living my life changes over time so I can choose where my money buys me more enjoyment and more freedom.** I want to enjoy the years I spend working toward financial independence, too.
+**I want to use money thoughtfully to maximize life.** That means making sure the money coming in holds up against the money going out, judged against a financial plan, and understanding how the cost of living my life changes so I can choose where money buys me more enjoyment and more freedom. I want to enjoy the years I spend working toward financial independence, too.
 
 Suppose I spent $2,400 more on dining out this year. Was it one memorable trip, or has dinner out become a weekly ritual? Only one of those changes what an ordinary year costs me. And if that weekly dinner is the time I most look forward to with my wife, I might happily spend the money again.
 
@@ -10,7 +10,8 @@ Finances should make it easy to see what changed, understand why, and decide for
 
 ## How that guides design
 
-- **Start with what changed over years.** Give sustained shifts in the cost of an ordinary year more prominence than this month’s total. Keep one-off purchases visible and make it easy to tell them apart from recurring costs.
+- **Start with money in against money out, beside the plan.** Neither number means much alone: what matters is whether the gap between them gets the plan where it needs to go. Judge it over years, not this month.
+- **Explain what changed.** Keep one-off purchases visible and make it easy to tell them apart from recurring costs.
 - **Make it inviting to follow a question.** Let me go from a change in total spending to the category behind it and the individual purchases that explain it, without losing the original comparison.
 - **Leave the judgment to me.** Show the size and direction of a change. Coloring every increase red or celebrating every decrease would answer a question only I can answer.
 - **Keep upkeep small.** Automate imports and reuse categorization decisions. Ask for my attention when a correction would change what I take away from a trend.
@@ -21,10 +22,13 @@ When deciding what to add, emphasize, or remove, ask **what will I understand ab
 
 Keep these true when changing Overview, Explore or Plan.
 
+- Money in is take-home pay plus payroll contributions. Money out is spending, costs left out of the plan included, less the mortgage principal that becomes home equity. What is left over is what went to investments, equity and cash.
+- The money in and out chart smooths both lines with a centered kernel, because pay and spending are spiky. A posting counts in full on the day it lands, so the newest values move with today's money. The headline stays on actual postings.
 - Totals and category changes come from the same entries and reconcile to the cent.
 - Lifestyle costs, excluded costs, principal paid into home equity, investments, transfers and savings stay distinct. An excluded cost is not assumed to be a home improvement. Unclassified spending still counts.
 - Actual postings stay apart from smoothed estimates. Unequal periods show a common annual rate, labeled, beside actual totals.
-- Incomplete history or a change in which accounts contributed is flagged, and no change is claimed.
+- Incomplete history or a change in which accounts contributed is flagged, and no change is claimed. The Overview's
+  year columns mark only an empty month, since cards and jobs change over years.
 - Charges show what was paid, not a visit count, a permanent habit or how much something was enjoyed.
 - Inflation adjustment uses only a published price series with a stated base date, never a forecast, and nominal dollars stay available.
 - A Plan preview never changes the saved plan.
@@ -36,9 +40,9 @@ The acceptance example is a household whose dining rises $2,400, once from a sin
 
 Finances is a personal spending analysis app for macOS and iPhone.
 
-- **Overview** shows the cost of an ordinary year and the categories whose repeating costs changed most. The default comparison uses the last 365 days of bank history and the 365 days before them, and says so when that history stops short of today.
-- **What changed** splits each category into what repeats and what was one-off, and lists the one-off charges by name ([how](docs/what_changed.md)).
-- **Explore** follows a change down to charges and refunds. Choose dates, compare life chapters, or select an event on the chart. The history line estimates a smoothed pace. The comparison uses actual postings, with a common annual rate for periods of different lengths.
+- **Overview** shows a column for each year, what was left over above the axis and what was spent below it, how money in and out moved over time, and the retirement plan chart, with the FIRE age in the top bar. The default comparison uses the last 365 days of bank history and the 365 days before them, and says so when that history stops short of today.
+- **What changed**, on Explore, splits each category into what repeats and what was one-off, and lists the one-off charges by name ([how](docs/what_changed.md)).
+- **Explore** ranks what changed and follows a change down to charges and refunds. Choose dates, compare life chapters, or select an event on the chart. The history line estimates a smoothed pace. The comparison uses actual postings, with a common annual rate for periods of different lengths.
 - **Plan** shows how a temporary expense, a lasting change in spending, or two more working years would affect the retirement projection. Previewing a choice leaves the saved plan intact.
 - **Activity** lets you check and correct transactions. Open it from a comparison to stay within those dates, or use the main tab for the full history.
 - **Keep history categorized without babysitting every swipe** — assign a merchant once, add “contains” rules, merge duplicate categories, and optionally let the home-server LLM suggest labels for unknowns.

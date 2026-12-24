@@ -8,21 +8,37 @@ import 'package:finances/domain/retirement/retirement.dart';
 /// its middle (50–60% → 55%, 20–35% → 30%).
 enum ConsciousSpendingArea({
   required final ConsciousSpendingGuideline ramitGuideline,
+
+  /// What the area's share of pay says, and what makes it up.
+  required final String explanation,
   final String? _displayName,
 }) {
   fixedCosts(
+    explanation:
+        'What it takes to keep life running. The lower it is, the more of each '
+        'paycheck you get to choose what to do with.\n\nPurchases less refunds '
+        'in the categories below. Mortgage principal is moved to Investments.',
     ramitGuideline: ConsciousSpendingGuideline(
       targetPercent: 55,
       betterSide: GuidelineBetterSide.lower,
     ),
   ),
   investments(
+    explanation:
+        'What buys future freedom. Higher brings financial independence '
+        'sooner.\n\nNet money put into investment accounts (deposits less '
+        'withdrawals), 401(k) and HSA payroll contributions, and mortgage '
+        'principal.',
     ramitGuideline: ConsciousSpendingGuideline(
       targetPercent: 10,
       betterSide: GuidelineBetterSide.higher,
     ),
   ),
   guiltFree(
+    explanation:
+        'What you spend to enjoy life now. It is there to be spent; the '
+        'question is whether it bought what you care about.\n\nPurchases less '
+        'refunds in the categories below.',
     ramitGuideline: ConsciousSpendingGuideline(
       targetPercent: 30,
       betterSide: GuidelineBetterSide.lower,

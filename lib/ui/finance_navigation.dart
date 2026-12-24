@@ -80,9 +80,7 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
     _Destination.plan => const RetirementScreen(),
     _Destination.activity => const ActivityScreen(),
     _Destination.banks => const BanksScreen(),
-    _Destination.events => LifeEventsScreen(
-      onExploreSelected: _exploreSelection,
-    ),
+    _Destination.events => const LifeEventsScreen(),
     _Destination.categories => const CategoriesScreen(),
     _Destination.settings => const SettingsScreen(),
   };

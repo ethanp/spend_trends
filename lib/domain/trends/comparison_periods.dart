@@ -76,6 +76,12 @@ class const ComparisonPeriods({
     return last.isBefore(first) ? 0 : last.daysSince(first) + 1;
   }
 
+  /// Two 365-day periods, the later starting the day after the earlier ends.
+  bool get areBackToBackYears =>
+      earlier.days == 365 &&
+      later.days == 365 &&
+      later.firstDay.daysSince(earlier.lastDay) == 1;
+
   bool get usesAnnualRate => earlier.days != later.days;
 
   int _change(int earlierCents, int laterCents) => usesAnnualRate

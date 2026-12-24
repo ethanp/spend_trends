@@ -101,7 +101,7 @@ void main() {
     addTearDown(view.reset);
   });
 
-  testWidgets('categorizing with Exclude from lifestyle costs on saves the '
+  testWidgets('categorizing with Leave out of plan on saves the '
       'rule excluded', (tester) async {
     final categorizer = _RecordingCategorizer();
     String? completedCategoryId;
@@ -129,7 +129,7 @@ void main() {
     expect(completedCategoryId, 'groceries');
   });
 
-  testWidgets('Exclude from lifestyle costs starts from the rule the pattern '
+  testWidgets('Leave out of plan starts from the rule the pattern '
       'updates and keeps it when untouched', (tester) async {
     final categorizer = _RecordingCategorizer();
     await tester.pumpWidget(
@@ -239,6 +239,6 @@ void main() {
       ),
     );
 
-    expect(find.text('excluded'), findsOneWidget);
+    expect(find.text('left out'), findsOneWidget);
   });
 }

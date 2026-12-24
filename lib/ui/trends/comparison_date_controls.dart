@@ -61,7 +61,16 @@ class const ComparisonDateControls({required final ComparisonPeriods periods})
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ComparisonDates(periods: periods),
+        Wrap(
+          spacing: ELayout.spaceSm,
+          runSpacing: ELayout.spaceXs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _periodButton(context, ref, 'Earlier', periods.earlier),
+            Text('vs', style: EText.caption),
+            _periodButton(context, ref, 'Later', periods.later),
+          ],
+        ),
         if (periods.overlapDays > 0)
           Text(
             '${periods.overlapDays} overlapping days count in both periods.',
@@ -72,11 +81,6 @@ class const ComparisonDateControls({required final ComparisonPeriods periods})
           spacing: ELayout.spaceSm,
           runSpacing: ELayout.spaceXs,
           children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.date_range_outlined, size: 16),
-              label: const Text('Custom dates'),
-              onPressed: () => _showCustomDates(context, ref),
-            ),
             if (events.isNotEmpty) ...[
               OutlinedButton(
                 onPressed: () => _showEventComparison(context, ref, events),
@@ -96,6 +100,34 @@ class const ComparisonDateControls({required final ComparisonPeriods periods})
       ],
     );
   }
+
+  /// One side of the comparison; choosing it edits the dates.
+  Widget _periodButton(
+    BuildContext context,
+    WidgetRef ref,
+    String label,
+    SpendingPeriod period,
+  ) => OutlinedButton(
+    onPressed: () => _showCustomDates(context, ref),
+    style: OutlinedButton.styleFrom(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ELayout.spaceMd,
+        vertical: ELayout.spaceSm,
+      ),
+      shape: const RoundedRectangleBorder(borderRadius: ELayout.borderRadiusMd),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          period.title == null ? label : '$label · ${period.title}',
+          style: EText.label.small,
+        ),
+        Text(ComparisonDates.caption(period), style: EText.label.medium),
+      ],
+    ),
+  );
 
   Future<void> _showCustomDates(BuildContext context, WidgetRef ref) async {
     final void Function(ComparisonPeriods) select = ref

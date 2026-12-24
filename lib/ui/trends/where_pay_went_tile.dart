@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:finances/domain/categories/conscious_spending_area.dart';
 import 'package:finances/domain/categories/conscious_spending_numbers.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
+import 'package:finances/ui/widgets/help_tooltip.dart';
 
 /// Where pay went over 2y · 1y · 6mo, one donut per window, sliced by the
 /// three areas, excluded spending, and what was saved. A window that drew
@@ -23,11 +24,24 @@ class const WherePayWentTile({
       mainAxisSize: MainAxisSize.min,
       spacing: ELayout.spaceSm,
       children: [
-        Text(
-          'Monthly pay',
-          style: typeScale.apply(
-            EText.body.medium.copyWith(fontWeight: FontWeight.w700),
-          ),
+        Row(
+          spacing: ELayout.spaceXs,
+          children: [
+            Text(
+              'Monthly pay',
+              style: typeScale.apply(
+                EText.body.medium.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const HelpTooltip(
+              message:
+                  'How each paycheck was split, over the last 2 years, 1 year '
+                  'and 6 months, so a drift shows as rings that differ.\n\n'
+                  'Pay is take-home plus payroll contributions. Ring colors '
+                  'match the card headings. A ring with no savings slice drew '
+                  'cash down.',
+            ),
+          ],
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
