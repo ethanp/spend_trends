@@ -1,3 +1,4 @@
+import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/use_cases/categories/categorizer.dart';
 import 'package:finances/domain/categories/rule_change_plan.dart';
 import 'package:finances/ui/activity/rule_impact_confirm_sheet.dart';
-import 'package:finances/data/llm/llm_errors.dart';
 import 'package:finances/use_cases/categories/suggest_merchant_categories.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
 import 'package:finances/ui/widgets/app_sheet_panel.dart';

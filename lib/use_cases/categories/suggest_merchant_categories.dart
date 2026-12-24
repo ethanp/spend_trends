@@ -5,12 +5,10 @@ import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/categories/special_category.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/data/llm/category_suggest_prompt.dart';
-import 'package:finances/data/llm/llm_errors.dart';
 import 'package:finances/data/repositories/accounts_repository.dart';
 import 'package:finances/data/repositories/categories_repository.dart';
 import 'package:finances/data/repositories/transactions_repository.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:http/http.dart' as http;
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,16 +46,11 @@ class const CategorySuggestion({
 }
 
 class SuggestMerchantCategories({
-  required final String proxyUrl,
-  required final String appName,
-  required final String appSecret,
-  required final String clientId,
+  required final LlmProxy _llmProxy,
   required final AccountsRepository _accountsRepository,
   required final CategoriesRepository _categoriesRepository,
   required final TransactionsRepository _transactionsRepository,
-  http.Client? httpClient,
 }) {
-  final http.Client _httpClient = httpClient ?? http.Client();
   final _prompt = const CategorySuggestPrompt();
 
   Future<List<CategorySuggestion>> forUncategorizedMerchants({
@@ -76,13 +69,15 @@ class SuggestMerchantCategories({
     final merchants = await _uncategorizedMerchants(limit: limit);
     if (merchants.isEmpty) return const [];
 
-    final response = await _requestCategorySuggestions(
-      categories: suggestableCategories,
-      merchants: merchants,
+    final String reply = await _llmProxy.askForJson(
+      systemPrompt: _prompt.buildSystemPrompt(),
+      userPrompt: _prompt.buildUserPrompt(
+        categoryNames: suggestableCategories.mapL((category) => category.name),
+        merchants: merchants,
+      ),
+      maxCompletionTokens: 1500,
     );
-    _ensureSuccessfulChatResponse(response);
-
-    final parsed = _parseSuggestions(response.body, categoryByName);
+    final parsed = _parseSuggestions(reply, categoryByName);
     return _attachTransactionAmounts(parsed);
   }
 
@@ -162,69 +157,11 @@ class SuggestMerchantCategories({
     ];
   }
 
-  Future<http.Response> _requestCategorySuggestions({
-    required List<SpendCategory> categories,
-    required List<String> merchants,
-  }) {
-    return _postChatCompletions([
-      {'role': 'system', 'content': _prompt.buildSystemPrompt()},
-      {
-        'role': 'user',
-        'content': _prompt.buildUserPrompt(
-          categoryNames: categories.map((category) => category.name).toList(),
-          merchants: merchants,
-        ),
-      },
-    ]);
-  }
-
-  void _ensureSuccessfulChatResponse(http.Response response) {
-    if (response.statusCode == 429) throw RateLimitedException();
-    if (response.statusCode == 401) {
-      throw LlmException('LLM authentication failed.');
-    }
-    if (response.statusCode != 200) {
-      throw LlmException(
-        'Category suggestion failed (${response.statusCode}).',
-      );
-    }
-  }
-
-  Future<http.Response> _postChatCompletions(
-    List<Map<String, String>> messages,
-  ) async {
-    final url = Uri.parse('$proxyUrl/v1/chat/completions');
-    _logger.log('Calling LLM proxy at $url');
-    return _httpClient
-        .post(
-          url,
-          headers: {
-            'Content-Type': 'application/json',
-            'X-App-Name': appName,
-            'X-App-Token': appSecret,
-            'X-Client-ID': clientId,
-          },
-          body: jsonEncode({
-            'model': 'gpt-6-luna',
-            'reasoning_effort': 'none',
-            'messages': messages,
-            'response_format': {'type': 'json_object'},
-            'max_completion_tokens': 1500,
-          }),
-        )
-        .timeout(const Duration(seconds: 60));
-  }
-
   List<CategorySuggestion> _parseSuggestions(
-    String body,
+    String reply,
     Map<String, SpendCategory> categoryByName,
   ) {
-    final decoded = jsonDecode(body) as Map<String, dynamic>;
-    final content = decoded['choices']?[0]?['message']?['content'] as String?;
-    if (content == null || content.isEmpty) {
-      throw LlmException('Empty LLM response.');
-    }
-    final payload = jsonDecode(content) as Map<String, dynamic>;
+    final payload = jsonDecode(reply) as Map<String, dynamic>;
     final suggestions = payload['suggestions'] as List<dynamic>? ?? [];
     final results = <CategorySuggestion>[];
     for (final item in suggestions.whereType<Map<String, dynamic>>()) {
@@ -279,36 +216,19 @@ class SuggestMerchantCategories({
         })
         .join(' ');
   }
-
-  void close() => _httpClient.close();
 }
 
 final suggestMerchantCategoriesProvider =
     FutureProvider<SuggestMerchantCategories?>((ref) async {
-      final secret = dotenv.env['LLM_APP_SECRET']?.trim();
-      if (secret == null || secret.isEmpty) return null;
+      if (dotenv.env['LLM_APP_SECRET'].trimmedOrEmpty.isEmpty) return null;
 
-      String? proxyUrl;
-      if (DotEnvSyncBootstrap.isConfigured()) {
-        try {
-          proxyUrl = ref.watch(backendEndpointsProvider).llmProxyUrl;
-        } catch (error) {
-          // Backend endpoints may be unresolvable; fall back to SERVER_HOST_LAN below.
-          _logger.warn('Backend LLM proxy URL unavailable: $error');
-        }
-      }
-      proxyUrl ??= () {
-        final host = dotenv.env['SERVER_HOST_LAN']?.trim();
-        if (host == null || host.isEmpty) return null;
-        return 'http://$host:3002';
-      }();
-      if (proxyUrl == null) return null;
-
-      final suggest = SuggestMerchantCategories(
-        proxyUrl: proxyUrl,
-        appName: dotenv.env['LLM_APP_NAME']?.trim() ?? 'spend_trends',
-        appSecret: secret,
-        clientId: 'budgets-device',
+      final llmProxy = LlmProxy.fromEnv(
+        appName: 'spend_trends',
+        resolveBaseUrl: _syncedLlmProxyUrl(ref),
+      );
+      ref.onDispose(llmProxy.close);
+      return SuggestMerchantCategories(
+        llmProxy: llmProxy,
         accountsRepository: await ref.watch(accountsRepositoryProvider.future),
         categoriesRepository: await ref.watch(
           categoriesRepositoryProvider.future,
@@ -317,6 +237,17 @@ final suggestMerchantCategoriesProvider =
           transactionsRepositoryProvider.future,
         ),
       );
-      ref.onDispose(suggest.close);
-      return suggest;
     });
+
+/// The proxy on the backend host sync is using; null when sync has none, so
+/// that [LlmProxy] looks for the home server itself.
+Future<String> Function()? _syncedLlmProxyUrl(Ref ref) {
+  if (!DotEnvSyncBootstrap.isConfigured()) return null;
+  try {
+    final String proxyUrl = ref.watch(backendEndpointsProvider).llmProxyUrl;
+    return () async => proxyUrl;
+  } catch (error) {
+    _logger.warn('Backend LLM proxy URL unavailable: $error');
+    return null;
+  }
+}
