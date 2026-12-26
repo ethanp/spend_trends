@@ -66,7 +66,7 @@ user_code:
   Let Claude Code use the app:
     - lib/agent_api
     - scripts/agent_api
-    - scripts/agent_api_mcp_server.mjs
+    - scripts/finances_mcp.mjs
   Saved data and sync:
     - lib/data
     - db

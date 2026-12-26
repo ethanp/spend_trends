@@ -153,7 +153,7 @@ categorization. A hot restart can leave that port stuck on a dead listener;
 the app then binds a free port and writes the one it serves on to
 `~/Library/Application Support/com.ethan.spend_trends/agent_api_port`, which
 `scripts/agent_api` and the `finances` MCP server
-(`scripts/agent_api_mcp_server.mjs`, registered in the workspace `.mcp.json`)
+(`scripts/finances_mcp.mjs`, registered in the workspace `.mcp.json`)
 read. Agents use the MCP tools (`get_context`, `get_retirement`,
 `plan_rules`, `apply_rules`, `request`, …). Routes call the same repositories and `Categorizer` the UI
 uses; writes go through PowerSync and sync to other devices. Every route

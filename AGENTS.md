@@ -37,7 +37,7 @@ patch_retirement_assumptions {"assumptions": {"retirementAge": 50}}
 request {"method": "GET", "path": "/transactions?category=none&limit=50"}
 ```
 
-The server is `Flutter/finances/scripts/agent_api_mcp_server.mjs`. When
+The server is `Flutter/finances/scripts/finances_mcp.mjs`. When
 the MCP tools are not loaded in a session (server not approved yet, or a
 non-Claude agent), fall back to `scripts/agent_api`, which follows the same
 port rules:

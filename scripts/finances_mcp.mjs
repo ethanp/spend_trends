@@ -19,6 +19,10 @@ function withQuery(path, queryParameters) {
   return searchText ? `${path}?${searchText}` : path;
 }
 
+const object = (properties, required = []) => ({
+  type: 'object', properties, required, additionalProperties: false,
+});
+
 const transactionFilterProperties = {
   ids: { type: 'string', description: 'Comma-separated transaction ids' },
   category: {
@@ -70,56 +74,54 @@ const ruleObjectSchema = {
   required: ['categoryId'],
 };
 
-const ruleChangesSchema = {
-  type: 'object',
-  properties: {
-    rules: { type: 'array', items: ruleObjectSchema },
-    deleteRuleIds: { type: 'array', items: { type: 'string' } },
-  },
-};
+const ruleChangesSchema = object({
+  rules: { type: 'array', items: ruleObjectSchema },
+  deleteRuleIds: { type: 'array', items: { type: 'string' } },
+});
 
 const tools = [
   {
     name: 'get_context',
     description:
       'GET /context: the categorization guide (read first), conscious spending areas, counts, categories, and rules.',
-    inputSchema: { type: 'object', properties: {} },
+    inputSchema: object({}),
+    annotations: { readOnlyHint: true, openWorldHint: false },
     toRequest: () => ['GET', '/context'],
   },
   {
     name: 'get_retirement',
     description:
       'GET /retirement: the Retirement tab retirement (earliest retirement / FIRE age, savings target, assumptions, Roth conversion comparison, every year in today\'s dollars).',
-    inputSchema: { type: 'object', properties: {} },
+    inputSchema: object({}),
+    annotations: { readOnlyHint: true, openWorldHint: false },
     toRequest: () => ['GET', '/retirement'],
   },
   {
     name: 'patch_retirement_assumptions',
     description:
       'PATCH /retirement/assumptions: change retirement assumptions. Pass only the fields to change, using the keys from get_retirement\' "assumptions" (e.g. {"retirementAge": 50}).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        assumptions: {
-          type: 'object',
-          description: 'Partial assumptions object',
-          additionalProperties: true,
-        },
+    inputSchema: object({
+      assumptions: {
+        type: 'object',
+        description: 'Partial assumptions object',
+        additionalProperties: true,
       },
-      required: ['assumptions'],
-    },
+    }, ['assumptions']),
+    annotations: { idempotentHint: true, openWorldHint: false },
     toRequest: ({ assumptions }) => ['PATCH', '/retirement/assumptions', assumptions],
   },
   {
     name: 'get_transactions',
     description: 'GET /transactions filtered by the shared transaction query.',
-    inputSchema: { type: 'object', properties: transactionFilterProperties },
+    inputSchema: object(transactionFilterProperties),
+    annotations: { readOnlyHint: true, openWorldHint: false },
     toRequest: (filters) => ['GET', withQuery('/transactions', filters)],
   },
   {
     name: 'get_transaction_totals',
     description: 'GET /transactions/totals for the shared transaction query.',
-    inputSchema: { type: 'object', properties: transactionFilterProperties },
+    inputSchema: object(transactionFilterProperties),
+    annotations: { readOnlyHint: true, openWorldHint: false },
     toRequest: (filters) => ['GET', withQuery('/transactions/totals', filters)],
   },
   {
@@ -127,6 +129,7 @@ const tools = [
     description:
       'POST /rules/plan: dry run of rule upserts/deletions. Reports each rule, how many transactions it takes, and every category move (from -> to, with samples). Nothing is written.',
     inputSchema: ruleChangesSchema,
+    annotations: { readOnlyHint: true, openWorldHint: false },
     toRequest: (ruleChanges) => ['POST', '/rules/plan', ruleChanges],
   },
   {
@@ -134,21 +137,19 @@ const tools = [
     description:
       'POST /rules: apply rule upserts/deletions (writes to PowerSync, syncs to other devices). Same body and report as plan_rules; run plan_rules first.',
     inputSchema: ruleChangesSchema,
+    annotations: { destructiveHint: true, openWorldHint: false },
     toRequest: (ruleChanges) => ['POST', '/rules', ruleChanges],
   },
   {
     name: 'request',
     description:
       'Any agent API route, for the long tail (e.g. GET /categories, GET /accounts, GET /merchants, GET /cash-flow, GET /duplicates, PATCH /transactions/<id> {"note"}, POST /categories, GET /life-events, GET /owned-assets, POST /banks/pull). Path includes any query string.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        method: { type: 'string', enum: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'] },
-        path: { type: 'string', description: 'Starts with /, e.g. /rules?limit=20' },
-        body: { type: 'object', additionalProperties: true },
-      },
-      required: ['method', 'path'],
-    },
+    inputSchema: object({
+      method: { type: 'string', enum: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'] },
+      path: { type: 'string', description: 'Starts with /, e.g. /rules?limit=20' },
+      body: { type: 'object', additionalProperties: true },
+    }, ['method', 'path']),
+    annotations: { destructiveHint: true },
     toRequest: ({ method, path, body }) => {
       if (!path?.startsWith('/')) throw new Error('path must start with /');
       return [method, path, body];
