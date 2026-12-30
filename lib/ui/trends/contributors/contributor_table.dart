@@ -8,6 +8,11 @@ import 'package:finances/ui/trends/trend_point_contributors.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
 import 'package:finances/ui/widgets/app_spreadsheet.dart';
 
+enum _MoneyColumn() {
+  pace,
+  amount,
+}
+
 class const ContributorColumnWidths({
   required final double rank,
   required final double date,
@@ -16,6 +21,11 @@ class const ContributorColumnWidths({
   required final double amount,
   required final double category,
 }) {
+  EAlignedColumns<_MoneyColumn> get _moneyColumns => EAlignedColumns(
+    widths: {_MoneyColumn.pace: pace, _MoneyColumn.amount: amount},
+    gap: ELayout.spaceMd,
+  );
+
   static const paceHeader = 'Pace';
   static const amountHeader = 'Amount';
 
@@ -160,27 +170,12 @@ class const ContributorHeaderRow({
             ),
           ),
           ELayout.hSpace.md,
-          AppSpreadsheetCell(
-            width: columnWidths.pace,
-            alignment: Alignment.centerRight,
-            child: Text(
-              ContributorColumnWidths.paceHeader,
-              style: EText.caption,
-              maxLines: 1,
-              textAlign: TextAlign.right,
-            ),
-          ),
-          ELayout.hSpace.md,
-          AppSpreadsheetCell(
-            width: columnWidths.amount,
-            alignment: Alignment.centerRight,
-            child: Text(
+          ...columnWidths._moneyColumns.line(_MoneyColumn.values, {
+            _MoneyColumn.pace: _moneyHeader(ContributorColumnWidths.paceHeader),
+            _MoneyColumn.amount: _moneyHeader(
               ContributorColumnWidths.amountHeader,
-              style: EText.caption,
-              maxLines: 1,
-              textAlign: TextAlign.right,
             ),
-          ),
+          }),
           ELayout.hSpace.sm,
           AppSpreadsheetCell(
             width: columnWidths.category,
@@ -190,6 +185,16 @@ class const ContributorHeaderRow({
       ),
     );
   }
+
+  Widget _moneyHeader(String label) => Align(
+    alignment: Alignment.centerRight,
+    child: Text(
+      label,
+      style: EText.caption,
+      maxLines: 1,
+      textAlign: TextAlign.right,
+    ),
+  );
 }
 
 class const ContributorRow({
@@ -232,9 +237,13 @@ class const ContributorRow({
         ELayout.hSpace.sm,
         _merchantTitle(),
         ELayout.hSpace.md,
-        _paceLabel(),
-        ELayout.hSpace.md,
-        _amountLabel(),
+        ...columnWidths._moneyColumns.line(_MoneyColumn.values, {
+          _MoneyColumn.pace: Align(
+            alignment: Alignment.centerRight,
+            child: _paceText(),
+          ),
+          _MoneyColumn.amount: _amountText(),
+        }),
         ELayout.hSpace.sm,
         _categoryColumn(),
       ],
@@ -334,14 +343,6 @@ class const ContributorRow({
     );
   }
 
-  Widget _paceLabel() {
-    return AppSpreadsheetCell(
-      width: columnWidths.pace,
-      alignment: Alignment.centerRight,
-      child: _paceText(),
-    );
-  }
-
   Widget _paceText() {
     return Text(
       _pace,
@@ -352,8 +353,11 @@ class const ContributorRow({
   }
 
   Widget _amountLabel() {
-    return AppSpreadsheetCell(
-      width: columnWidths.amount,
+    return AppSpreadsheetCell(width: columnWidths.amount, child: _amountText());
+  }
+
+  Widget _amountText() {
+    return Align(
       alignment: Alignment.centerRight,
       child: Text(
         formatCents(contributor.transaction.amountCents),
