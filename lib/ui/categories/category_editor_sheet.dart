@@ -7,7 +7,6 @@ import 'package:finances/domain/categories/category_spend_pace.dart';
 import 'package:finances/domain/categories/special_category.dart';
 import 'package:finances/data/repositories/categories_repository.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 import 'categories_providers.dart';
 import 'category_editor_identity.dart';
@@ -62,7 +61,7 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
   @override
   Widget build(BuildContext context) {
     if (_isImmutableBuiltin) {
-      return AppSheetPanel.compact(
+      return ESheetPanel.compact(
         child: Padding(
           padding: const EdgeInsets.all(ELayout.spaceLg),
           child: _immutableBuiltinBody(),
@@ -70,14 +69,14 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
       );
     }
     if (!_isEditing) {
-      return AppSheetPanel.compact(
+      return ESheetPanel.compact(
         child: Padding(
           padding: const EdgeInsets.all(ELayout.spaceLg),
           child: _createBody(),
         ),
       );
     }
-    return AppSheetPanel(
+    return ESheetPanel(
       heightFraction: 0.72,
       child: Padding(
         padding: const EdgeInsets.all(ELayout.spaceLg),

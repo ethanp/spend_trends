@@ -1,7 +1,6 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:finances/domain/categories/category.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 class const CategoryEditorRetireSection({
   required final VoidCallback? onMergeStarted,
@@ -42,7 +41,7 @@ class const CategoryMergeTargetPicker({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return AppSheetPanel(
+    return ESheetPanel(
       heightFraction: 0.5,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,33 +83,18 @@ class const CategoryMergeTargetPicker({
 }
 
 class CategoryMergeConfirmation() {
-  static Future<bool?> show({
+  static Future<bool> show({
     required BuildContext context,
     required SpendCategory category,
     required SpendCategory target,
   }) {
-    return showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text('Retire ${category.name} into ${target.name}?'),
-          content: Text(
-            'Retire ${category.name} into ${target.name} · moves transactions '
-            'and rules. ${category.name} is then deleted.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              style: TextButton.styleFrom(foregroundColor: EColors.danger),
-              child: const Text('Merge & delete'),
-            ),
-          ],
-        );
-      },
+    return context.confirm(
+      title: 'Retire ${category.name} into ${target.name}?',
+      message:
+          'Retire ${category.name} into ${target.name} · moves transactions '
+          'and rules. ${category.name} is then deleted.',
+      actionLabel: 'Merge & delete',
+      isDestructive: true,
     );
   }
 }

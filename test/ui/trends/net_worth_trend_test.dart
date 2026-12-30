@@ -7,7 +7,6 @@ import 'package:finances/domain/accounts/owned_asset.dart';
 import 'package:finances/domain/accounts/owned_asset_kind.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/ui/trends/build_trends_charts.dart';
-import 'package:finances/domain/trends/centered_moving_average.dart';
 import 'package:finances/domain/trends/net_worth_component_history.dart';
 import 'package:finances/ui/trends/net_worth_trend.dart';
 import 'package:material_ui/material_ui.dart';
@@ -857,7 +856,7 @@ void main() {
         transactions: transactions,
         chartDates: chartDates,
       );
-      final expectedSmoothed = CenteredMovingAverage.standard.smoothValues(
+      final expectedSmoothed = NetWorthComponentHistory.smoother.smoothValues(
         rawDaily,
       );
 

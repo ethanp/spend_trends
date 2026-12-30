@@ -6,7 +6,6 @@ import 'package:finances/domain/retirement/life_timeline.dart';
 import 'package:finances/ui/trends/explore_comparison_selection.dart';
 import 'package:finances/ui/trends/spending_comparison_provider.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -160,7 +159,7 @@ class _LifeEventTimelinePageState()
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (sheetContext) => AppSheetPanel.compact(
+        builder: (sheetContext) => ESheetPanel.compact(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(ELayout.spaceLg),
             child: LifeEventDetailPanel(

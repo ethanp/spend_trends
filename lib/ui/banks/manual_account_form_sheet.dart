@@ -8,7 +8,6 @@ import 'package:finances/use_cases/accounts/manual_accounts.dart';
 import 'package:finances/ui/widgets/app_date_field.dart';
 import 'package:finances/ui/widgets/app_date_picker.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 /// Adds a manual account, or records a new balance on [account].
 class const ManualAccountFormSheet({final Account? account})
@@ -49,7 +48,7 @@ class _ManualAccountFormSheetState()
 
   @override
   Widget build(BuildContext context) {
-    return AppSheetPanel.compact(
+    return ESheetPanel.compact(
       child: Padding(
         padding: const EdgeInsets.all(ELayout.spaceLg),
         child: SingleChildScrollView(

@@ -13,7 +13,6 @@ import 'package:finances/data/repositories/categories_repository.dart';
 import 'package:finances/use_cases/categories/categorizer.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 import 'package:finances/ui/widgets/category_picker.dart';
 import 'package:finances/ui/widgets/exclude_from_lifestyle_costs_switch.dart';
 
@@ -156,7 +155,7 @@ class _RuleImpactConfirmSheetState()
       for (final category in categories) category.id: category.name,
     };
 
-    return AppSheetPanel(
+    return ESheetPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -427,7 +426,7 @@ class const _TargetCategoryPickerSheet({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return AppSheetPanel(
+    return ESheetPanel(
       heightFraction: 0.55,
       padForKeyboard: false,
       child: Column(

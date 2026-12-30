@@ -11,7 +11,6 @@ import 'package:finances/data/repositories/categories_repository.dart';
 import 'package:finances/use_cases/categories/categorizer.dart';
 import 'package:finances/data/repositories/transactions_repository.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 import 'package:finances/ui/widgets/category_picker.dart';
 import 'package:finances/ui/widgets/exclude_from_lifestyle_costs_switch.dart';
 
@@ -78,7 +77,7 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
     final categoryName =
         categoryNameById[_rule.categoryId] ?? 'Unknown category';
 
-    return AppSheetPanel(
+    return ESheetPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -274,30 +273,16 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
     if (selected.id == _rule.categoryId) return;
 
     final matchCount = _primaryMatches?.length ?? 0;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Change rule category?'),
-        content: Text(
-          matchCount == 0
-              ? 'Points this rule at ${selected.name}. No transactions '
-                    'currently use it as primary.'
-              : 'Points this rule at ${selected.name} and updates $matchCount '
-                    '${matchCount == 1 ? 'transaction' : 'transactions'}.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Change'),
-          ),
-        ],
-      ),
+    final confirmed = await context.confirm(
+      title: 'Change rule category?',
+      message: matchCount == 0
+          ? 'Points this rule at ${selected.name}. No transactions '
+                'currently use it as primary.'
+          : 'Points this rule at ${selected.name} and updates $matchCount '
+                '${matchCount == 1 ? 'transaction' : 'transactions'}.',
+      actionLabel: 'Change',
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _busy = true);
     try {
@@ -348,38 +333,20 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
   }
 
   Future<void> _confirmRemove() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        final matchCount = _primaryMatches?.length ?? 0;
-        return AlertDialog(
-          title: const Text('Remove this rule?'),
-          content: Text(
-            matchCount == 0
-                ? 'The rule will be deleted. It categorizes no transactions '
-                      'right now.'
-                : 'Deletes the rule. Its $matchCount '
-                      '${matchCount == 1 ? 'transaction goes' : 'transactions go'} '
-                      'to the next most specific matching rule, or become '
-                      'uncategorized.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text(
-                'Remove',
-                style: TextStyle(color: EColors.danger),
-              ),
-            ),
-          ],
-        );
-      },
+    final matchCount = _primaryMatches?.length ?? 0;
+    final confirmed = await context.confirm(
+      title: 'Remove this rule?',
+      message: matchCount == 0
+          ? 'The rule will be deleted. It categorizes no transactions '
+                'right now.'
+          : 'Deletes the rule. Its $matchCount '
+                '${matchCount == 1 ? 'transaction goes' : 'transactions go'} '
+                'to the next most specific matching rule, or become '
+                'uncategorized.',
+      actionLabel: 'Remove',
+      isDestructive: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _busy = true);
     try {
@@ -430,7 +397,7 @@ class const _TargetCategoryPickerSheet({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return AppSheetPanel(
+    return ESheetPanel(
       heightFraction: 0.55,
       padForKeyboard: false,
       child: Column(

@@ -7,7 +7,6 @@ import 'package:finances/domain/accounts/owned_asset.dart';
 import 'package:finances/ui/owned_assets/owned_asset_form_sheet.dart';
 import 'package:finances/data/repositories/owned_assets_repository.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 /// Owned-asset detail: current value, valuation history, edit / update / delete.
 class const OwnedAssetDetailPane({required final String ownedAssetId})
@@ -20,9 +19,8 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => AppSheetPanel(
-        child: OwnedAssetDetailPane(ownedAssetId: ownedAssetId),
-      ),
+      builder: (_) =>
+          ESheetPanel(child: OwnedAssetDetailPane(ownedAssetId: ownedAssetId)),
     );
   }
 
@@ -197,25 +195,13 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
     WidgetRef ref,
     OwnedAssetWithValuations ownedAsset,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete owned asset?'),
-        content: Text('“${ownedAsset.asset.name}” will be removed.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: EColors.danger),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    final confirmed = await context.confirm(
+      title: 'Delete owned asset?',
+      message: '“${ownedAsset.asset.name}” will be removed.',
+      actionLabel: 'Delete',
+      isDestructive: true,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final repository = await ref.read(ownedAssetsRepositoryProvider.future);
     await repository.deleteAsset(ownedAsset.asset.id);
     if (context.mounted && Navigator.of(context).canPop()) {

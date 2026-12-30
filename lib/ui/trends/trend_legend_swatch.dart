@@ -1,3 +1,4 @@
+import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:finances/ui/trends/category_trend_series.dart';
 
@@ -29,14 +30,7 @@ class const TrendLegendSwatch({
         ),
       );
     }
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(
-        color: series.lineColor,
-        borderRadius: BorderRadius.circular(2),
-      ),
-    );
+    return EChartLegendSwatch(series.lineColor);
   }
 }
 

@@ -9,7 +9,6 @@ import 'package:finances/domain/trends/trend_spend_rate.dart';
 import 'package:finances/ui/activity/recategorize_sheet.dart';
 import 'package:finances/ui/trends/trend_point_contributors.dart';
 import 'package:finances/data/repositories/categories_repository.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 import 'contributors/contributor_table.dart';
 import 'trends_providers.dart';
@@ -57,7 +56,7 @@ class _TrendPointContributorsSheetState()
     extends ConsumerState<TrendPointContributorsSheet> {
   @override
   Widget build(BuildContext context) {
-    return AppSheetPanel(
+    return ESheetPanel(
       heightFraction: 0.55,
       padForKeyboard: false,
       child: Column(

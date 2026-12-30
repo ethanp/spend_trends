@@ -122,36 +122,27 @@ class const AgentApiBankRoutes({required final ProviderContainer container}) {
     if (body.containsKey('kind')) {
       await accountsRepository.updateKind(
         accountId: accountId,
-        kind: _requiredKind(body),
+        kind: body.requiredValue('kind').oneOf(AccountKind.values),
       );
     }
     if (body.containsKey('taxTreatment')) {
       await accountsRepository.updateTaxTreatment(
         accountId: accountId,
-        taxTreatment: _optionalTaxTreatment(body['taxTreatment']),
+        taxTreatment: body
+            .optionalValue('taxTreatment')
+            ?.oneOf(AccountTaxTreatment.values),
       );
     }
     if (body.containsKey('taxBasisCents')) {
       await accountsRepository.updateTaxBasis(
         accountId: accountId,
-        taxBasis: switch (body['taxBasisCents']) {
+        taxBasis: switch (body.optionalValue('taxBasisCents')?.wholeNumber) {
           null => null,
           final int cents => TaxBasis(cents: cents, asOf: DateTime.now()),
-          _ => throw ArgumentError('taxBasisCents must be an int or null.'),
         },
       );
     }
     return _accountResponse(accountId);
-  }
-
-  static AccountTaxTreatment? _optionalTaxTreatment(Object? value) {
-    if (value == null) return null;
-    final treatment = AccountTaxTreatment.tryFromStorage(value as String);
-    if (treatment != null) return treatment;
-    throw ArgumentError(
-      'taxTreatment must be null or one of '
-      '${AccountTaxTreatment.values.map((option) => option.name).join(', ')}.',
-    );
   }
 
   /// `{name, kind, institution?, fromHistoryAccountId?, balanceCents?,
@@ -164,11 +155,12 @@ class const AgentApiBankRoutes({required final ProviderContainer container}) {
     );
     final account = await manualAccounts.create(
       name: body.requiredString('name'),
-      kind: _requiredKind(body),
+      kind: body.requiredValue('kind').oneOf(AccountKind.values),
       institution: body['institution'] as String?,
       fromHistoryAccountId: body['fromHistoryAccountId'] as String?,
     );
-    if (body['balanceCents'] case final int balanceCents) {
+    if (body.optionalValue('balanceCents')?.wholeNumber
+        case final int balanceCents) {
       await manualAccounts.recordBalance(
         account: account,
         balanceCents: balanceCents,
@@ -184,10 +176,7 @@ class const AgentApiBankRoutes({required final ProviderContainer container}) {
     String accountId,
   ) async {
     final body = await request.readJsonObject();
-    final balanceCents = body['balanceCents'];
-    if (balanceCents is! int) {
-      throw ArgumentError('"balanceCents" is required.');
-    }
+    final int balanceCents = body.requiredValue('balanceCents').wholeNumber;
     final AccountsRepository accountsRepository = await container.read(
       accountsRepositoryProvider.future,
     );
@@ -215,18 +204,6 @@ class const AgentApiBankRoutes({required final ProviderContainer container}) {
     return jsonOk(snapshot.accountJson(account));
   }
 
-  static AccountKind _requiredKind(Map<String, dynamic> body) {
-    final kind = AccountKind.tryFromStorage(body.requiredString('kind'));
-    if (kind != null) return kind;
-    throw ArgumentError(
-      'kind must be one of '
-      '${AccountKind.values.map((kind) => kind.name).join(', ')}.',
-    );
-  }
-
   static CalendarDay _recordedDay(Map<String, dynamic> body) =>
-      switch (body['recordedOn']) {
-        final String day => DateTime.parse(day).calendarDay,
-        _ => CalendarDay.today(),
-      };
+      body.optionalValue('recordedOn')?.day ?? CalendarDay.today();
 }

@@ -8,7 +8,6 @@ import 'package:finances/data/repositories/life_events_repository.dart';
 import 'package:finances/ui/widgets/app_date_field.dart';
 import 'package:finances/ui/widgets/app_date_picker.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 enum _LifeEventDateMode() {
   day,
@@ -84,7 +83,7 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return AppSheetPanel(
+    return ESheetPanel(
       child: Padding(
         padding: const EdgeInsets.all(ELayout.spaceLg),
         child: SingleChildScrollView(
@@ -307,25 +306,13 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
   }
 
   Future<void> _confirmDelete() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete life event?'),
-        content: Text('“${widget.lifeEvent!.title}” will be removed.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: EColors.danger),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    final confirmed = await context.confirm(
+      title: 'Delete life event?',
+      message: '“${widget.lifeEvent!.title}” will be removed.',
+      actionLabel: 'Delete',
+      isDestructive: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     setState(() {
       _busy = true;

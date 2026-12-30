@@ -5,7 +5,6 @@ import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/accounts/account_kind.dart';
 import 'package:finances/domain/accounts/account_tax_treatment.dart';
 import 'package:finances/data/repositories/accounts_repository.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 import 'package:finances/ui/widgets/help_tooltip.dart';
 
 /// Kind and prior-account editors for the Banks account detail pane.
@@ -115,7 +114,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => AppSheetPanel.compact(
+      builder: (sheetContext) => ESheetPanel.compact(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -173,7 +172,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => AppSheetPanel.compact(
+      builder: (sheetContext) => ESheetPanel.compact(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -263,7 +262,7 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => AppSheetPanel.compact(
+      builder: (sheetContext) => ESheetPanel.compact(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -8,7 +8,6 @@ import 'package:finances/domain/categories/rule_change_plan.dart';
 import 'package:finances/ui/activity/rule_impact_confirm_sheet.dart';
 import 'package:finances/use_cases/categories/suggest_merchant_categories.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 class const SuggestCategoriesSheet() extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context) {
@@ -76,7 +75,7 @@ class _SuggestCategoriesSheetState()
 
   @override
   Widget build(BuildContext context) {
-    return AppSheetPanel(
+    return ESheetPanel(
       heightFraction: 0.7,
       padForKeyboard: false,
       child: Column(

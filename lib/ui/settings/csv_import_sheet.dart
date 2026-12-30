@@ -8,7 +8,6 @@ import 'package:finances/data/repositories/accounts_repository.dart';
 import 'package:finances/data/repositories/transactions_repository.dart';
 import 'package:finances/use_cases/csv_import/csv_importer.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 class const CsvImportSheet() extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context) {
@@ -39,7 +38,7 @@ class _CsvImportSheetState() extends ConsumerState<CsvImportSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return AppSheetPanel.compact(
+    return ESheetPanel.compact(
       child: Padding(
         padding: const EdgeInsets.all(ELayout.spaceLg),
         child: SingleChildScrollView(

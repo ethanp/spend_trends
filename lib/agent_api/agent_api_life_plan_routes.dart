@@ -44,16 +44,13 @@ class const AgentApiLifePlanRoutes({
   Future<Response> _saveLifeEvent(Request request) async {
     final body = await request.readJsonObject();
     final repository = await _lifeEventsRepository();
-    final kind = LifeEventKind.values.byName(body.requiredString('kind'));
+    final kind = body.requiredValue('kind').oneOf(LifeEventKind.values);
     final event = LifeEvent.fromStorage(
       id: body['id'] as String? ?? repository.newId(),
       kind: kind,
       title: body.requiredString('title'),
-      startedOn: DateTime.parse(body.requiredString('startedOn')),
-      endedOn: switch (body['endedOn']) {
-        final String endedOn => DateTime.parse(endedOn),
-        _ => null,
-      },
+      startedOn: body.requiredValue('startedOn').day.localMidnight,
+      endedOn: body.optionalValue('endedOn')?.day.localMidnight,
       note: body['note'] as String?,
       details: body['details'] as Map<String, dynamic>? ?? const {},
     );
@@ -104,8 +101,8 @@ class const AgentApiLifePlanRoutes({
     await _requireAsset(repository, assetId);
     await repository.appendValuation(
       ownedAssetId: assetId,
-      valueCents: _requiredCents(body),
-      valuedOn: DateTime.parse(body.requiredString('valuedOn')).calendarDay,
+      valueCents: body.requiredValue('valueCents').wholeNumber,
+      valuedOn: body.requiredValue('valuedOn').day,
     );
     container.read(spendDataChangedProvider.notifier).notify();
     return _ownedAssets(request);
@@ -132,13 +129,10 @@ class const AgentApiLifePlanRoutes({
       OwnedAssetValuation(
         id: valuation.id,
         ownedAssetId: assetId,
-        valueCents: body['valueCents'] == null
-            ? valuation.valueCents
-            : _requiredCents(body),
-        valuedOn: switch (body['valuedOn']) {
-          final String valuedOn => DateTime.parse(valuedOn).calendarDay,
-          _ => valuation.valuedOn,
-        },
+        valueCents:
+            body.optionalValue('valueCents')?.wholeNumber ??
+            valuation.valueCents,
+        valuedOn: body.optionalValue('valuedOn')?.day ?? valuation.valuedOn,
       ),
     );
     container.read(spendDataChangedProvider.notifier).notify();
@@ -153,12 +147,6 @@ class const AgentApiLifePlanRoutes({
           .where((ownedAsset) => ownedAsset.asset.id == assetId)
           .firstOrNull ??
       (throw ArgumentError('No owned asset $assetId.'));
-
-  static int _requiredCents(Map<String, dynamic> body) =>
-      switch (body['valueCents']) {
-        final int cents => cents,
-        _ => throw ArgumentError('valueCents must be an integer.'),
-      };
 
   static Map<String, Object?> _lifeEventJson(LifeEvent event) => {
     'id': event.id,

@@ -146,31 +146,16 @@ class _OverlappingRuleChipState() extends ConsumerState<_OverlappingRuleChip> {
   }
 
   Future<void> _confirmDelete() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete this rule?'),
-        content: Text(
+    final confirmed = await context.confirm(
+      title: 'Delete this rule?',
+      message:
           'Removes “${widget.entry.rule.pattern}” → '
           '${widget.entry.categoryName}. Transactions it currently '
           'categorizes can be reclaimed by remaining rules.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: EColors.danger),
-            ),
-          ),
-        ],
-      ),
+      actionLabel: 'Delete',
+      isDestructive: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     await _deleteRule();
   }
 

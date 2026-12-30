@@ -159,30 +159,12 @@ Future<void> promptPersistAccessUrl(BuildContext context, Uri accessUrl) async {
   );
 }
 
-Future<bool> confirmDisconnectAndErase(BuildContext context) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        title: const Text('Disconnect & erase local data?'),
-        content: const Text(
-          'Removes the SimpleFIN connection and deletes all local accounts '
-          'and transactions. If device sync is enabled, those deletes can '
-          'propagate to your server. Reconnect later with a new Setup Token.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: EColors.danger),
-            child: const Text('Disconnect & erase'),
-          ),
-        ],
-      );
-    },
-  );
-  return confirmed == true;
-}
+Future<bool> confirmDisconnectAndErase(BuildContext context) => context.confirm(
+  title: 'Disconnect & erase local data?',
+  message:
+      'Removes the SimpleFIN connection and deletes all local accounts '
+      'and transactions. If device sync is enabled, those deletes can '
+      'propagate to your server. Reconnect later with a new Setup Token.',
+  actionLabel: 'Disconnect & erase',
+  isDestructive: true,
+);

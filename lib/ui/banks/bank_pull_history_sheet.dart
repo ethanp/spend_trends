@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:finances/data/repositories/simplefin_pull_history.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 /// Browse recent SimpleFIN pulls and per-account outage outcomes.
 class const BankPullHistorySheet() extends ConsumerStatefulWidget {
@@ -28,7 +27,7 @@ class _BankPullHistorySheetState() extends ConsumerState<BankPullHistorySheet> {
   Widget build(BuildContext context) {
     final pullsAsync = ref.watch(simpleFinPullHistoryListProvider);
 
-    return AppSheetPanel(
+    return ESheetPanel(
       heightFraction: 0.72,
       padForKeyboard: false,
       child: pullsAsync.when(

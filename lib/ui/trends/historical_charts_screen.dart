@@ -8,7 +8,7 @@ import 'package:finances/domain/accounts/owned_asset.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/domain/trends/trend_spend_rate.dart';
 import 'package:finances/ui/trends/category_trend_chart.dart';
-import 'package:finances/domain/trends/centered_moving_average.dart';
+import 'package:finances/domain/trends/net_worth_component_history.dart';
 import 'package:finances/ui/trends/category_trend_series.dart';
 import 'package:finances/ui/trends/net_worth_trend.dart';
 import 'package:finances/ui/trends/trend_chart_catalog.dart';
@@ -106,7 +106,7 @@ class const HistoricalChartsScreen() extends ConsumerWidget {
       ),
       subtitle:
           'Accounts plus owned assets. The line averages '
-          '±${CenteredMovingAverage.standard.halfWindowDays ~/ 7} weeks; '
+          '±${NetWorthComponentHistory.smoother.halfWindow ~/ 7} weeks; '
           'debts plot above zero as dashed lines.',
       seriesList: bundle?.netWorth ?? const [],
       seriesStillComputing: bundle == null,

@@ -9,7 +9,6 @@ import 'package:finances/data/repositories/owned_assets_repository.dart';
 import 'package:finances/ui/widgets/app_date_field.dart';
 import 'package:finances/ui/widgets/app_date_picker.dart';
 import 'package:finances/ui/widgets/app_primary_button.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 class const OwnedAssetFormSheet({
   final OwnedAssetWithValuations? ownedAsset,
@@ -80,7 +79,7 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return AppSheetPanel.compact(
+    return ESheetPanel.compact(
       child: Padding(
         padding: const EdgeInsets.all(ELayout.spaceLg),
         child: SingleChildScrollView(

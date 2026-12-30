@@ -33,12 +33,9 @@ class const AgentApiImportRoutes({required final ProviderContainer container}) {
   /// Re-sending the same historyKey updates it.
   Future<Response> _upsertHistoryAccount(Request request) async {
     final body = await request.readJsonObject();
-    final kind = AccountKind.tryFromStorage(body.requiredString('kind'));
-    if (kind == null) {
-      throw ArgumentError(
-        'kind must be one of ${AccountKind.values.map((kind) => kind.name).join(', ')}.',
-      );
-    }
+    final AccountKind kind = body
+        .requiredValue('kind')
+        .oneOf(AccountKind.values);
     final AccountsRepository accountsRepository = await container.read(
       accountsRepositoryProvider.future,
     );
@@ -139,10 +136,7 @@ class const AgentApiImportRoutes({required final ProviderContainer container}) {
     if (!snapshot.accountsById.containsKey(accountId)) {
       throw ArgumentError('No account $accountId.');
     }
-    final amountCents = row['amountCents'];
-    if (amountCents is! int) {
-      throw ArgumentError('amountCents must be an integer.');
-    }
+    final int amountCents = row.requiredValue('amountCents').wholeNumber;
     final description = row.requiredString('description');
     return BankTransaction(
       id: const Uuid().v4(),

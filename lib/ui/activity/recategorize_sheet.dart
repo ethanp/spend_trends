@@ -1,8 +1,8 @@
+import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/ui/activity/recategorize_form.dart';
-import 'package:finances/ui/widgets/app_sheet_panel.dart';
 
 /// Modal wrapper around [RecategorizeForm] for narrow / non-split layouts.
 class const RecategorizeSheet({required final BankTransaction transaction})
@@ -23,7 +23,7 @@ class const RecategorizeSheet({required final BankTransaction transaction})
 
   @override
   Widget build(BuildContext context) {
-    return AppSheetPanel(
+    return ESheetPanel(
       child: RecategorizeForm(
         transaction: transaction,
         onCompleted: (categoryId) => Navigator.of(context).pop(categoryId),
