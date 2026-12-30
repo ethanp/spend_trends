@@ -10,6 +10,7 @@ import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/ui/retirement/retirement_providers.dart';
 import 'package:finances/domain/categories/conscious_spending_numbers.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
+import 'package:finances/ui/trends/trends_providers.dart';
 import 'package:finances/ui/trends/where_pay_went_tile.dart';
 import 'package:finances/ui/widgets/help_tooltip.dart';
 
@@ -398,4 +399,24 @@ class _TileTypeRamp(final EWidthTypeScale typeScale) {
       fontFeatures: _tabularFigures,
     ),
   );
+}
+
+/// The card on live numbers, for a page that only has to place it.
+class const IncomeAllocation() extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<ConsciousSpendingNumbers> numbers = ref.watch(
+      consciousSpendingNumbersProvider,
+    );
+    if (numbers.hasError && !numbers.hasValue) {
+      return ELoadErrorView(
+        screenName: 'Where my income goes',
+        error: numbers.error!,
+        stackTrace: numbers.stackTrace,
+      );
+    }
+    return ConsciousSpendingNumbersCard(
+      consciousSpendingNumbers: numbers.value,
+    );
+  }
 }

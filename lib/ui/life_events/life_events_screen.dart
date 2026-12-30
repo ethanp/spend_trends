@@ -1,6 +1,5 @@
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:finances/app_identity.dart';
 import 'package:finances/data/repositories/life_events_repository.dart';
 import 'package:finances/domain/retirement/life_event.dart';
 import 'package:finances/domain/retirement/life_timeline.dart';
@@ -23,13 +22,13 @@ class const LifeEventsScreen() extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: EAppHeader(
-        eyebrow: AppIdentity.displayName,
         title: 'Life Events',
         leading: const ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
         actions: [
-          IconButton(
+          FilledButton.icon(
             icon: const Icon(Icons.add),
+            label: const Text('Add event'),
             onPressed: () => LifeEventFormSheet.show(context, ref: ref),
           ),
         ],

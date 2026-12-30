@@ -16,6 +16,7 @@ import 'package:finances/domain/retirement/retirement_starting_point.dart';
 import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/domain/retirement/retirement_scenario.dart';
 import 'package:finances/domain/retirement/roth_conversion_comparison.dart';
+import 'package:finances/domain/retirement/year_in_plan.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/data/repositories/transactions_repository.dart';
 import 'package:finances/data/repositories/accounts_repository.dart';
@@ -314,4 +315,31 @@ final retirementScenariosProvider = StreamProvider<List<RetirementScenario>>((
     retirementScenariosRepositoryProvider.future,
   );
   yield* repository.watchScenarios();
+});
+
+/// Null until a retirement age can be solved. Follows saves, not drags.
+final yearInPlanProvider = FutureProvider<YearInPlan?>((ref) async {
+  final Retirement saved = await ref.watch(retirementProvider.future);
+  final List<BankTransaction> transactions = await ref.watch(
+    transactionsListProvider.future,
+  );
+  final List<SpendCategory> categories = await ref.watch(
+    categoriesListProvider.future,
+  );
+  final Map<String, Account> accounts = await ref.watch(
+    accountsMapProvider.future,
+  );
+  // Only the inputs cross to the isolate, not the simulated years the
+  // saved retirement has already filled in.
+  final RetirementStartingPoint start = saved.start;
+  final LifePlan lifePlan = saved.lifePlan;
+  final RetirementAssumptions assumptions = saved.assumptions;
+  return Isolate.run(
+    () => YearInPlan.of(
+      Retirement(start: start, lifePlan: lifePlan, assumptions: assumptions),
+      transactions: transactions,
+      categories: categories,
+      accounts: accounts.values.toList(),
+    ),
+  );
 });

@@ -103,6 +103,13 @@ const Schema financesSchema = Schema([
     Column.text('assumptions_json'),
     Column.integer('saved_on'),
   ]),
+  Table('spending_verdicts', [
+    Column.text('category_id'),
+    Column.text('worth'),
+    Column.text('note'),
+    Column.integer('yearly_cents'),
+    Column.integer('answered_on'),
+  ]),
   Table('account_balance_snapshots', [
     Column.text('account_id'),
     Column.integer('balance_cents'),

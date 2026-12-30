@@ -120,3 +120,25 @@ These are model assumptions. The output describes one simulated path.
 7. A path lasts if every projected year has nonnegative liquid savings. The wider FIRE search considers the calendar-year age through end age minus one and can return no age. The search assumes delaying retirement cannot hurt solvency. A positive final net worth alone is insufficient.
 
 **Previewing Dining.** Suppose live non-housing cost is $40,000 including $3,600 Dining. Treating the increase as temporary gives $40,000 − $3,600 + $1,200 = $37,600. Keeping it gives $40,000. A separate $200/month travel experiment instead adds $2,400 next year alone or every year. See [saving and recall](WORKFLOWS.md#try-a-plan).
+
+## What this year means for the plan
+
+Uses today's balances and saved assumptions. Spending means non-housing
+spending a year in today's dollars.
+
+- The **FIRE age** is the one in the top bar.
+- **Against the year before** reruns the plan with the take-home, payroll
+  contributions and spending of the 365 days before the last 365. It is left
+  out without history that far back. A job in Life Events still sets
+  take-home.
+- **More spending at the same age** is the largest budget that still retires at
+  that age, less the current one.
+- **A year sooner** is the current budget less the largest one that retires a
+  year earlier. It is left out when no budget does.
+
+## Was it worth it?
+
+Offered for a category when both periods can be compared. One answer per
+category per day, so changing it the same day replaces it. It is kept with the
+later period's yearly lifestyle cost and syncs across devices. It changes no
+total and no plan.

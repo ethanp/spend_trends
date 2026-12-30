@@ -2,7 +2,6 @@ import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:finances/app_identity.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/ui/banks/banks_net_worth_pane.dart';
@@ -40,7 +39,6 @@ class _BanksScreenState() extends ConsumerState<BanksScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: const EAppHeader(
-        eyebrow: AppIdentity.displayName,
         title: 'Banks',
         leading: ESyncPhaseIcon(),
         automaticallyImplyLeading: false,

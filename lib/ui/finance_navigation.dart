@@ -15,17 +15,34 @@ import 'trends/overview_screen.dart';
 enum _Destination(
   final String label,
   final IconData icon, {
-  final bool management = false,
+  final bool onPhoneBar = true,
+  final String? phoneLabel,
+
+  /// Widest the screen grows before it sits centered beside the sidebar.
+  final double columnWidth = 1280,
 }) {
   overview('Overview', Icons.insights),
   explore('Explore', Icons.travel_explore),
   plan('Plan', Icons.trending_up),
+  events('Life Events', Icons.flag_outlined, phoneLabel: 'Events'),
   activity('Activity', Icons.receipt_long_outlined),
-  recurring('Recurring', Icons.event_repeat_outlined),
-  banks('Banks', Icons.account_balance_outlined, management: true),
-  categories('Categories', Icons.label_outline, management: true),
-  events('Life Events', Icons.flag_outlined, management: true),
-  settings('Settings', Icons.settings_outlined, management: true),
+  recurring(
+    'Recurring',
+    Icons.event_repeat_outlined,
+    onPhoneBar: false,
+    columnWidth: _Destination.readingColumnWidth,
+  ),
+  banks('Banks', Icons.account_balance_outlined, onPhoneBar: false),
+  categories('Categories', Icons.label_outline, onPhoneBar: false),
+  settings(
+    'Settings',
+    Icons.settings_outlined,
+    onPhoneBar: false,
+    columnWidth: _Destination.readingColumnWidth,
+  );
+
+  static const readingColumnWidth =
+      ELayout.contentMaxWidth + 2 * ELayout.spaceLg;
 }
 
 class const FinanceNavigation({super.key}) extends StatefulWidget {
@@ -108,8 +125,18 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
     index: _active.index,
     children: [
       for (final destination in _Destination.values)
-        TickerMode(enabled: _active == destination, child: _stack(destination)),
+        TickerMode(
+          enabled: _active == destination,
+          child: _centeredColumn(destination),
+        ),
     ],
+  );
+
+  Widget _centeredColumn(_Destination destination) => Center(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: destination.columnWidth),
+      child: _stack(destination),
+    ),
   );
 
   Widget _stack(_Destination destination) {
@@ -126,20 +153,17 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
 
   Widget _phoneTabs() {
     final List<_Destination> primary = _Destination.values
-        .where((item) => !item.management)
+        .where((item) => item.onPhoneBar)
         .toList();
     return ETabBar(
       tabs: [
         for (final item in primary)
-          ETab(
-            icon: item.icon,
-            label: item == _Destination.recurring ? 'Bills' : item.label,
-          ),
+          ETab(icon: item.icon, label: item.phoneLabel ?? item.label),
         const ETab(icon: Icons.more_horiz, label: 'More'),
       ],
-      selectedIndex: _active.management
-          ? primary.length
-          : primary.indexOf(_active),
+      selectedIndex: _active.onPhoneBar
+          ? primary.indexOf(_active)
+          : primary.length,
       onSelected: (index) {
         if (index == primary.length) {
           _showManagementMenu();
@@ -160,7 +184,7 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final item in _Destination.values.where(
-                (item) => item.management,
+                (item) => !item.onPhoneBar,
               ))
                 ListTile(
                   leading: Icon(item.icon),

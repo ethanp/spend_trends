@@ -2,7 +2,6 @@ import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:finances/app_identity.dart';
 import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/ui/retirement/retirement_assumptions_card.dart';
 import 'package:finances/ui/retirement/retirement_chart_card.dart';
@@ -11,6 +10,9 @@ import 'package:finances/ui/retirement/retirement_starting_point_card.dart';
 import 'package:finances/ui/retirement/fire_outlook_card.dart';
 import 'package:finances/ui/retirement/retirement_providers.dart';
 import 'package:finances/ui/retirement/roth_conversion_card.dart';
+import 'package:finances/ui/retirement/spending_preview_screen.dart';
+import 'package:finances/ui/trends/conscious_spending_numbers_card.dart';
+import 'package:finances/ui/trends/historical_charts_screen.dart';
 
 /// Retirement from live balances and last year's flows, with the
 /// assumptions that drive it.
@@ -23,7 +25,6 @@ class const RetirementScreen() extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: const EAppHeader(
-        eyebrow: AppIdentity.displayName,
         title: 'Plan',
         extraActionLines: 1,
         leading: ESyncPhaseIcon(),
@@ -54,7 +55,7 @@ class const RetirementScreen() extends ConsumerWidget {
       initialSizedWidth: _assumptionsPaneWidth * ELayout.typeScale,
       maxSizedWidth: _assumptionsPaneMaxWidth * ELayout.typeScale,
       columnPadding: ELayout.pagePadding.plusBottomInset(context),
-      left: _results(retirement),
+      left: _results(context, retirement),
       right: RetirementAssumptionsCard(retirement: retirement),
     );
   }
@@ -63,14 +64,19 @@ class const RetirementScreen() extends ConsumerWidget {
   static const _assumptionsPaneMaxWidth = 720.0;
 
   /// The chart, then Roth conversions beside the starting point when there
-  /// is room.
-  Widget _results(Retirement retirement) {
+  /// is room, then where things stand today.
+  Widget _results(BuildContext context, Retirement retirement) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: ELayout.spaceLg,
       children: [
-        if (retirement.years.isNotEmpty)
+        if (retirement.years.isNotEmpty) ...[
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: PreviewSpendingChangeButton(),
+          ),
           RetirementChartCard(retirement: retirement),
+        ],
         EBalancedRowsTileGrid(
           minTileWidth: 400,
           tiles: [
@@ -80,6 +86,16 @@ class const RetirementScreen() extends ConsumerWidget {
           ],
         ),
         RetirementScenariosCard(retirement: retirement),
+        const IncomeAllocation(),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(builder: (_) => const HistoricalChartsScreen()),
+            ),
+            child: const Text('Net worth and other charts'),
+          ),
+        ),
       ],
     );
   }

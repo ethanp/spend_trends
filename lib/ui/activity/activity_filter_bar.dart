@@ -23,70 +23,64 @@ class const ActivityFilterBar({
           ELayout.spaceLg,
           ELayout.spaceSm,
         ),
-        child: Column(
-          children: [
-            TextField(
-              controller: searchController,
-              onChanged: onSearchChanged,
-              decoration: EInput.filledMd(
-                hintText: 'Search description, category, account…',
-                prefixIcon: const Icon(Icons.search),
-              ),
-            ),
-            ELayout.vSpace.sm,
-            _UncategorizedOnlyToggle(
-              uncategorizedOnly: uncategorizedOnly,
-              hiddenCount: searchMatchCount - visibleCount,
-              visibleCount: visibleCount,
-              onChanged: onUncategorizedOnlyChanged,
-            ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < _sideBySideMinWidth) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _searchField(),
+                  ELayout.vSpace.xs,
+                  _uncategorizedOnlyToggle(),
+                ],
+              );
+            }
+            return Row(
+              spacing: ELayout.spaceLg,
+              children: [
+                Expanded(child: _searchField()),
+                _uncategorizedOnlyToggle(),
+              ],
+            );
+          },
         ),
       ),
     );
   }
-}
 
-class const _UncategorizedOnlyToggle({
-  required final bool uncategorizedOnly,
-  required final int hiddenCount,
-  required final int visibleCount,
-  required final ValueChanged<bool> onChanged,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return ECard(
-      kind: ESurfaceKind.row,
-      padding: const EdgeInsets.symmetric(
-        horizontal: ELayout.spaceMd,
-        vertical: ELayout.spaceSm,
-      ),
-      child: Row(
+  static const _sideBySideMinWidth = 600.0;
+
+  Widget _searchField() => TextField(
+    controller: searchController,
+    onChanged: onSearchChanged,
+    decoration: EInput.filledMd(
+      hintText: 'Search description, category, account…',
+      prefixIcon: const Icon(Icons.search),
+    ),
+  );
+
+  Widget _uncategorizedOnlyToggle() => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: ELayout.spaceSm,
+    children: [
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Uncategorized only',
-                  style: EText.body.medium.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  uncategorizedOnly
-                      ? '$visibleCount need a rule · $hiddenCount categorized'
-                      : 'Showing all loaded transactions',
-                  style: EText.caption,
-                ),
-              ],
-            ),
+          Text(
+            'Uncategorized only',
+            style: EText.body.medium.copyWith(fontWeight: FontWeight.w600),
           ),
-          Switch(value: uncategorizedOnly, onChanged: onChanged),
+          if (uncategorizedOnly)
+            Text(
+              '$visibleCount need a rule · '
+              '${searchMatchCount - visibleCount} categorized',
+              style: EText.caption,
+            ),
         ],
       ),
-    );
-  }
+      Switch(value: uncategorizedOnly, onChanged: onUncategorizedOnlyChanged),
+    ],
+  );
 }
 
 /// Sum of the currently visible Activity list (right-pane chrome).

@@ -22,15 +22,16 @@
 
 ### Recurring payments
 
-Open **Recurring** in the sidebar or **Bills** on the phone. See subscriptions, rent, changing utility bills, loan payments and other regular outflows together. Inspect the estimated monthly and annual commitment, upcoming payment dates and the postings behind each estimate. [Detection and limits](RULES.md#recurring-payments) · [Before and after](DECISIONS.md#recurring-payments)
+Open **Recurring** in the sidebar, or under **More** on the phone. See subscriptions, rent, changing utility bills, loan payments and other regular outflows together. Inspect the estimated monthly and annual commitment, upcoming payment dates and the postings behind each estimate. [Detection and limits](RULES.md#recurring-payments) · [Before and after](DECISIONS.md#recurring-payments)
 
 ## 3. Explain a change
 
-- **Overview** compares annual money out and left over, plots money in and out alongside life events, and shows the projection and FIRE estimate.
+- **Overview** compares annual money out and left over, says what the year means for the plan, plots money in and out alongside life events, and shows the projection and FIRE estimate.
 - **Explore**
   - Change dates, compare chapters or choose an event. Inspect actual and normalized amounts, coverage warnings, purchasing power where supported, and spending adjustments.
+  - Answer **Was it worth it?** for a category and see the earlier answer.
   - Rank categories by repeating change. Open a category for one-offs, monthly postings, counts, averages and merchants. Continue to Activity or preview spending.
-  - Historical charts cover category spending, income, spending, savings and net worth. Inspect dates, series, contributors and account or asset components. The housing and savings guide lines use 30% and 25% of income respectively.
+  - From Plan, historical charts cover category spending, income, spending, savings and net worth. Inspect dates, series, contributors and account or asset components. The housing and savings guide lines use 30% and 25% of income respectively.
 - **Life Events** records dated milestones and changing circumstances, places them on a timeline, and opens before/after comparisons.
 
 ## 4. Try a different future

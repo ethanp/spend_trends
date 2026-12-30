@@ -13,22 +13,22 @@ import 'trend_chart_catalog.dart';
 
 /// One column a period, what was left over above the axis and what went out
 /// below it.
-class const LeftOverByPeriod({required final SpendingComparison comparison})
-    extends StatelessWidget {
+class const LeftOverByPeriod({
+  required final SpendingComparison comparison,
+  required final VoidCallback onColumnsSelected,
+}) extends StatelessWidget {
   static const _barsHeight = 180.0;
   static const _amountHeight = 26.0;
   static const _barGap = EdgeInsets.symmetric(horizontal: ELayout.spaceXs);
-  static const _widestColumn = 150.0;
+  static const _widestColumn = 200.0;
 
   bool get _isPerYear =>
       comparison.canCompare &&
       (comparison.usesAnnualRate || comparison.later.period.days == 365);
 
   @override
-  Widget build(BuildContext context) {
-    // Only an ECard makes its own text selectable, and this sits on the page.
-    return ESelectableLines(child: _summary());
-  }
+  Widget build(BuildContext context) =>
+      ECard(kind: ESurfaceKind.row, child: _summary());
 
   Widget _summary() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,8 +40,11 @@ class const LeftOverByPeriod({required final SpendingComparison comparison})
           'Sync or import transactions to see your money in and out.',
           style: EText.caption,
         )
-      else
-        _columns(),
+      else ...[
+        _openableColumns(),
+        ELayout.vSpace.sm,
+        Text('Select a column to see what changed.', style: EText.caption),
+      ],
       ELayout.vSpace.md,
       _dates(),
       if (comparison.staleSince case final CalendarDay staleSince)
@@ -83,6 +86,17 @@ class const LeftOverByPeriod({required final SpendingComparison comparison})
       SizedBox.square(dimension: 9, child: ColoredBox(color: color)),
       Text(label, style: EText.caption),
     ],
+  );
+
+  Widget _openableColumns() => Center(
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onColumnsSelected,
+        child: _columns(),
+      ),
+    ),
   );
 
   /// What was left over stands on a shared axis and what went out hangs

@@ -65,6 +65,7 @@ class const RecurringPaymentsScreen() extends ConsumerWidget {
                 _estimate(schedule, bills.length)
               else
                 ECard(
+                  kind: ESurfaceKind.row,
                   child: Text(
                     schedule.through == null
                         ? 'No payment history yet. Connect an account in Banks or import transactions in Settings.'
@@ -82,6 +83,7 @@ class const RecurringPaymentsScreen() extends ConsumerWidget {
   }
 
   Widget _estimate(RecurringPayments schedule, int count) => ECard(
+    kind: ESurfaceKind.row,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: ELayout.spaceSm,
@@ -138,6 +140,7 @@ class const RecurringPaymentsScreen() extends ConsumerWidget {
           style: EText.caption,
         ),
       ECard(
+        kind: ESurfaceKind.row,
         padding: EdgeInsets.zero,
         child: Column(
           children: [

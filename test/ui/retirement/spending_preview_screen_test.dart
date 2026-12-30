@@ -56,7 +56,12 @@ void main() {
       screen(
         Scaffold(
           body: SingleChildScrollView(
-            child: RetirementScenariosCard(retirement: plan),
+            child: Column(
+              children: [
+                const PreviewSpendingChangeButton(),
+                RetirementScenariosCard(retirement: plan),
+              ],
+            ),
           ),
         ),
       ),

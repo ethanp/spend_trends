@@ -19,6 +19,8 @@ Rent, utilities and loan payments belong alongside subscriptions because they al
 | Choice | Recorded reason |
 | --- | --- |
 | Pair money in and money out with a projection | The gap matters in relation to the life it can fund |
+| Measure "enough" as the FIRE age and the spending that moves it | No target age is set by hand, so the price of a year is the honest yardstick |
+| Keep the answer to "was it worth it?" | A cost kept on purpose should be checkable later |
 | Show amounts and direction neutrally | Only the owner can decide whether a change improved life |
 | Preserve the comparison through drill-down | Following a question should retain its original context |
 | Smooth the chart and preserve actual totals | Large infrequent deposits and payments obscure the underlying pace |

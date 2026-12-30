@@ -19,6 +19,14 @@ flutter test --no-pub test/domain/transactions/recurring_payments_test.dart test
 flutter test --no-pub --run-skipped test/ui/trends/readme_screenshot_generator_test.dart
 ```
 
+The December 29, 2026 revision of the [reading guide](product/PRODUCT.md) and the Life Events screen notes was checked against the screen source and the fixture Overview screenshot. No test run or device check was done for it.
+
+The later change the same day (year in plan, worth-it answers, navigation) is
+covered by [year in plan](../test/domain/retirement/year_in_plan_test.dart),
+the dining detail test and regenerated screenshots. Migration 042 was applied to the
+home server and PowerSync began replicating the table. Saving an answer in the
+running app was not exercised.
+
 ## Open checks
 
 Live token claims, partial outages, suggestion service availability, simultaneous edits, scheduled execution and native device appearance remain unverified. Disconnect and erase was not exercised. Its effect on other devices is unresolved.

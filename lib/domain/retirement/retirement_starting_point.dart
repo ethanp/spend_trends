@@ -133,6 +133,23 @@ class const RetirementStartingPoint({
     );
   }
 
+  /// These balances and homes with [other]'s take-home, payroll
+  /// contributions, and spending.
+  RetirementStartingPoint withFlowsOf(RetirementStartingPoint other) =>
+      RetirementStartingPoint(
+        today: today,
+        balanceByTreatment: balanceByTreatment,
+        taxBasisByTreatment: taxBasisByTreatment,
+        balanceWithoutTaxBasisByTreatment: balanceWithoutTaxBasisByTreatment,
+        treatmentByAccountId: treatmentByAccountId,
+        homeValue: homeValue,
+        mortgageBalance: mortgageBalance,
+        takeHomeAnnual: other.takeHomeAnnual,
+        nonHousingSpendingAnnual: other.nonHousingSpendingAnnual,
+        nonHousingCentsByCategoryId: other.nonHousingCentsByCategoryId,
+        payrollContributionsAnnual: other.payrollContributionsAnnual,
+      );
+
   double balanceFor(AccountTaxTreatment treatment) =>
       balanceByTreatment[treatment] ?? 0;
 

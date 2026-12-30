@@ -8,6 +8,8 @@ import 'package:finances/data/repositories/categories_repository.dart';
 import 'package:finances/data/repositories/imported_net_worth_days_repository.dart';
 import 'package:finances/data/repositories/life_events_repository.dart';
 import 'package:finances/data/repositories/owned_assets_repository.dart';
+import 'package:finances/data/repositories/spending_verdicts_repository.dart';
+import 'package:finances/domain/retirement/year_in_plan.dart';
 import 'package:finances/data/repositories/transactions_repository.dart';
 import 'package:finances/domain/categories/conscious_spending_numbers.dart';
 import 'package:finances/domain/retirement/retirement.dart';
@@ -101,9 +103,7 @@ void main() {
           const _HouseholdApp(household: DiningHousehold.trip),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('More'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Life Events'));
+        await tester.tap(find.text('Events'));
         await tester.pumpAndSettle();
         await Scrollable.ensureVisible(
           tester.element(find.text('City apartment')),
@@ -113,7 +113,7 @@ void main() {
         // The name sits over its bar, which takes the tap.
         await tester.tap(find.text('City apartment'), warnIfMissed: false);
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(TextButton, 'Compare'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Compare'));
         await tester.pumpAndSettle();
         await tester.pumpAndSettle();
         expect(find.byType(LifeEventComparisonScreen), findsOneWidget);
@@ -126,6 +126,21 @@ void main() {
       }
     },
   );
+
+  testWidgets('The year columns open what changed', (tester) async {
+    EScreenFixture.ethansIphone.apply(tester);
+    try {
+      await tester.pumpWidget(
+        const _HouseholdApp(household: DiningHousehold.trip),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2026'));
+      await tester.pumpAndSettle();
+      expect(find.text('What changed'), findsOneWidget);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
 
   testWidgets('Overview scrolls its last card clear of the phone tab bar', (
     tester,
@@ -166,10 +181,11 @@ void main() {
                 '../../../screenshots/overview_${screen.logicalSize.width.round()}.png',
               ),
             );
-            final String tab = screen.logicalSize.width < 720
-                ? 'Bills'
-                : 'Recurring';
-            await tester.tap(find.text(tab).hitTestable().first);
+            if (screen.logicalSize.width < 720) {
+              await tester.tap(find.text('More'));
+              await tester.pumpAndSettle();
+            }
+            await tester.tap(find.text('Recurring').hitTestable().first);
             await tester.pumpAndSettle();
             expect(find.text('Recurring payments'), findsOneWidget);
             expect(find.text('Monthly rent'), findsOneWidget);
@@ -263,6 +279,17 @@ class const _HouseholdApp({required final DiningHousehold household})
         retirementStartingPointProvider.overrideWith(
           (ref) async => retirement.start,
         ),
+        yearInPlanProvider.overrideWith(
+          (ref) async => YearInPlan.of(
+            retirement,
+            transactions: household.transactions,
+            categories: household.categories,
+            accounts: household.accounts,
+          ),
+        ),
+        spendingVerdictsProvider.overrideWith((ref) async* {
+          yield const [];
+        }),
         retirementScenariosProvider.overrideWith((ref) async* {
           yield const [];
         }),

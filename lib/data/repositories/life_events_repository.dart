@@ -54,7 +54,9 @@ class LifeEventsRepository(final SqliteConnection _localDatabase) {
   }
 
   Future<void> delete(String eventId) async {
-    await _localDatabase.execute('DELETE FROM life_events WHERE id = ?', [eventId]);
+    await _localDatabase.execute('DELETE FROM life_events WHERE id = ?', [
+      eventId,
+    ]);
   }
 
   static String? _normalizedNote(String? note) {

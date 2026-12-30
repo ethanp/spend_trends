@@ -13,6 +13,7 @@ import 'explore_comparison_selection.dart';
 import 'left_over_by_period.dart';
 import 'money_flow_history.dart';
 import 'spending_comparison_provider.dart';
+import 'year_in_plan_card.dart';
 
 /// Is money coming in well against money going out, and where does that leave
 /// the financial plan.
@@ -56,10 +57,17 @@ class const OverviewScreen({required final VoidCallback onExploreSelected})
     return EPageList(
       key: const PageStorageKey('overview'),
       children: [
-        LeftOverByPeriod(comparison: comparison),
+        LeftOverByPeriod(
+          comparison: comparison,
+          onColumnsSelected: () {
+            selection.clearCategory();
+            onExploreSelected();
+          },
+        ),
         // Without any history the chart is empty and the outlook would be a
         // verdict on zeros.
         if (comparison.history.isNotEmpty) ...[
+          const YearInPlanCard(),
           ELayout.vSpace.xl,
           _flowAndPlan(
             flow: (chartHeight) => MoneyFlowHistory(

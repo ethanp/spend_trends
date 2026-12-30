@@ -42,17 +42,17 @@ The acceptance example is a household whose dining rises $2,400, once from a sin
 
 Finances is a personal spending analysis app for macOS and iPhone.
 
-- **Overview** shows a column for each year, what was left over above the axis and what was spent below it, how money in and out moved over time, and the retirement plan chart, with the FIRE age in the top bar. The default comparison uses the last 365 days of bank history and the 365 days before them, and says so when that history stops short of today.
+- **Overview** shows a column for each year, what was left over above the axis and what was spent below it, what the year means for the plan, how money in and out moved over time, and the retirement plan chart, with the FIRE age in the top bar. The default comparison uses the last 365 days of bank history and the 365 days before them, and says so when that history stops short of today.
 - **What changed**, on Explore, splits each category into what repeats and what was one-off, and lists the one-off charges by name ([how](docs/what_changed.md)).
-- **Explore** ranks what changed and follows a change down to charges and refunds. Choose dates, compare life chapters, or select an event on the chart. The history line estimates a smoothed pace. The comparison uses actual postings, with a common annual rate for periods of different lengths.
+- **Explore** ranks what changed follows a change down to charges and refunds, and keeps your answer to whether it was worth it. Choose dates, compare life chapters, or select an event on the chart. The history line estimates a smoothed pace. The comparison uses actual postings, with a common annual rate for periods of different lengths.
 - **Plan** shows how a temporary expense, a lasting change in spending, or two more working years would affect the retirement projection. Previewing a choice leaves the saved plan intact.
 - **Activity** lets you check and correct transactions. Open it from a comparison to stay within those dates, or use the main tab for the full history.
-- **Recurring** (**Bills** on iPhone) lists likely recurring payments across accounts, including rent, subscriptions, utilities and loan payments. Expand a row to check the charges behind the estimate.
+- **Recurring** lists likely recurring payments across accounts, including rent, subscriptions, utilities and loan payments. Expand a row to check the charges behind the estimate.
 - **Keep history categorized without babysitting every swipe** — assign a merchant once, add “contains” rules, merge duplicate categories, and optionally let the home-server LLM suggest labels for unknowns.
 - **Pull in real bank activity** — connect via [SimpleFIN Bridge](https://beta-bridge.simplefin.org/) for ongoing sync, or load past exports (Copilot CSV / generic CSV) when you need history a bank connection doesn’t cover.
 - **Use the same picture on Mac and iPhone** — local PowerSync store syncs to home-server Postgres so categorization and trends stay shared across devices.
 
-Use **More** on iPhone or the sidebar on Mac for Banks, Categories, Life Events and Settings.
+Use **More** on iPhone or the sidebar on Mac for Recurring, Banks, Categories and Settings.
 
 Historical purchasing power uses the [BLS monthly US CPI-U, all items, via FRED](https://fred.stlouisfed.org/series/CPIAUCNS). The bundled series spans January 2021 through November 2026. October 2025 has no observation. Comparisons without full price coverage retain nominal dollars.
 

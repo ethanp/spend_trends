@@ -12,6 +12,7 @@ import 'comparison_category_breakdown.dart';
 import 'comparison_date_controls.dart';
 import 'merchant_comparison.dart';
 import 'monthly_posted_bars.dart';
+import 'worth_it_question.dart';
 
 class const CategoryComparisonDetail({
   required final CategoryChange category,
@@ -45,6 +46,16 @@ class const CategoryComparisonDetail({
         ],
         if (showDates) ComparisonDates(periods: comparison.periods),
         if (change != null) ..._repeatingAndOneOff(change),
+        ELayout.vSpace.md,
+        _categoryActions(context),
+        if (comparison.canCompare)
+          if (category.categoryId case final String categoryId)
+            WorthItQuestion(
+              categoryId: categoryId,
+              yearlyCents: category.later.period.annualCents(
+                category.later.lifestyleCents,
+              ),
+            ),
         if (!comparison.canCompare)
           Text(
             'Some history is incomplete. These are recorded amounts.',
@@ -68,8 +79,6 @@ class const CategoryComparisonDetail({
         ),
         ELayout.vSpace.md,
         MerchantComparison(category: category, lifestyleCents: lifestyleCents),
-        ELayout.vSpace.md,
-        _categoryActions(context),
         if (!comparison.canCompare) ...[
           ELayout.vSpace.md,
           _purchaseBreakdown(earlier, later, lifestyleCents),
@@ -170,7 +179,7 @@ class const CategoryComparisonDetail({
     spacing: ELayout.spaceSm,
     runSpacing: ELayout.spaceXs,
     children: [
-      OutlinedButton(
+      FilledButton(
         onPressed: onActivitySelected,
         child: const Text('View in Activity'),
       ),

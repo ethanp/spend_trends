@@ -21,31 +21,34 @@ import 'package:finances/data/repositories/owned_assets_repository.dart';
 import 'package:finances/ui/retirement/savings_history.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
 
-final _savingsHistoryProvider = FutureProvider<SavingsHistory>((ref) async {
-  final Map<String, Account> accounts = await ref.watch(
-    accountsMapProvider.future,
-  );
-  final List<BankTransaction> transactions = await ref.watch(
-    transactionsListProvider.future,
-  );
-  final List<AccountBalanceSnapshot> balanceSnapshots = await ref.watch(
-    accountBalanceSnapshotsProvider.future,
-  );
-  final List<OwnedAssetWithValuations> ownedAssets = await ref.watch(
-    ownedAssetsListProvider.future,
-  );
-  final List<Account> accountList = accounts.values.toList();
-  final DateTime today = DateTime.now();
-  return Isolate.run(
-    () => SavingsHistory.reconstruct(
-      today: today,
-      accounts: accountList,
-      transactions: transactions,
-      balanceSnapshots: balanceSnapshots,
-      ownedAssets: ownedAssets,
-    ),
-  );
-});
+/// History through the plan's own "today", so the actual and simulated halves
+/// of the chart meet on the same day.
+final _savingsHistoryProvider = FutureProvider.family<SavingsHistory, DateTime>(
+  (ref, today) async {
+    final Map<String, Account> accounts = await ref.watch(
+      accountsMapProvider.future,
+    );
+    final List<BankTransaction> transactions = await ref.watch(
+      transactionsListProvider.future,
+    );
+    final List<AccountBalanceSnapshot> balanceSnapshots = await ref.watch(
+      accountBalanceSnapshotsProvider.future,
+    );
+    final List<OwnedAssetWithValuations> ownedAssets = await ref.watch(
+      ownedAssetsListProvider.future,
+    );
+    final List<Account> accountList = accounts.values.toList();
+    return Isolate.run(
+      () => SavingsHistory.reconstruct(
+        today: today,
+        accounts: accountList,
+        transactions: transactions,
+        balanceSnapshots: balanceSnapshots,
+        ownedAssets: ownedAssets,
+      ),
+    );
+  },
+);
 
 /// Liquid savings by tax type and home equity: actual month by month since
 /// Trends history begins, then simulated year by year, with today and the
@@ -69,7 +72,7 @@ class const RetirementChartCard({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final SavingsHistory? savingsHistory = ref
-        .watch(_savingsHistoryProvider)
+        .watch(_savingsHistoryProvider(retirement.start.today.startOfDay))
         .asData
         ?.value;
     final List<_DatedSavings> points = [

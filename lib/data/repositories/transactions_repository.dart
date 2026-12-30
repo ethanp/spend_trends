@@ -238,10 +238,10 @@ class TransactionsRepository(final SqliteConnection _localDatabase) {
     required String transactionId,
     required String? note,
   }) async {
-    await _localDatabase.execute('UPDATE transactions SET note = ? WHERE id = ?', [
-      _normalizedNote(note),
-      transactionId,
-    ]);
+    await _localDatabase.execute(
+      'UPDATE transactions SET note = ? WHERE id = ?',
+      [_normalizedNote(note), transactionId],
+    );
   }
 
   /// Applies many note updates in one write transaction.

@@ -341,3 +341,12 @@ class _BudgetChoicesState() extends ConsumerState<_BudgetChoices> {
     );
   }
 }
+
+/// Plan's main action: try a change to spending before saving anything.
+class const PreviewSpendingChangeButton() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: () => SpendingPreviewScreen.show(context, label: 'Travel'),
+    child: const Text('Preview a spending change'),
+  );
+}

@@ -3,7 +3,6 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/data/repositories/categories_repository.dart';
-import 'package:finances/app_identity.dart';
 import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/categories/category_spend_pace.dart';
 import 'package:finances/ui/categories/categories_spending_pane.dart';
@@ -26,7 +25,6 @@ class const CategoriesScreen() extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: EAppHeader(
-        eyebrow: AppIdentity.displayName,
         title: 'Categories',
         leading: const ESyncPhaseIcon(),
         automaticallyImplyLeading: false,

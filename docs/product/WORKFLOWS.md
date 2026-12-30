@@ -4,7 +4,7 @@
 
 ## Review upcoming payments
 
-1. Open **Recurring** in the Mac sidebar or **Bills** on the phone. Check the history date. If it lags, refresh in Banks. The page reads the full history even after a custom Explore comparison.
+1. Open **Recurring** in the Mac sidebar, or under **More** on the phone. Check the history date. If it lags, refresh in Banks. The page reads the full history even after a custom Explore comparison.
 2. Compare the estimated monthly and annual amounts. Read the list in expected date order. The last charge is the basis for the estimate. Variable bills can change.
 3. Expand a payment. Compare dates, descriptions and amounts against what you know about the agreement. A date marked **Check** has passed. The app cannot confirm a cancellation.
 4. Review transfers and imported series with insufficient history separately. No estimate creates a future transaction. With no ledger, connect or import. With no current patterns, the app shows the coverage date instead of asserting a zero obligation.

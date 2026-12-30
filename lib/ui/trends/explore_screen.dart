@@ -3,7 +3,6 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:finances/data/repositories/life_events_repository.dart';
 import 'package:finances/data/repositories/transactions_repository.dart';
-import 'package:finances/domain/categories/conscious_spending_numbers.dart';
 import 'package:finances/domain/retirement/life_event.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/domain/trends/spending_comparison.dart';
@@ -15,12 +14,9 @@ import 'category_comparison_detail.dart';
 import 'comparison_cash_flow.dart';
 import 'comparison_category_breakdown.dart';
 import 'comparison_date_controls.dart';
-import 'conscious_spending_numbers_card.dart';
 import 'explore_comparison_selection.dart';
 import 'lifestyle_history.dart';
 import 'spending_comparison_provider.dart';
-import 'trends_providers.dart';
-import 'historical_charts_screen.dart';
 
 class const ExploreScreen({
   required final ValueChanged<SelectedSpendingCategory?> onActivitySelected,
@@ -120,8 +116,6 @@ class const ExploreScreen({
             ComparisonCashFlow(comparison: comparison),
             ELayout.vSpace.md,
             _comparisonActions(context),
-            ELayout.vSpace.xl,
-            const _IncomeAllocation(),
           ],
         );
       },
@@ -162,12 +156,6 @@ class const ExploreScreen({
       OutlinedButton(
         onPressed: () => SpendingPreviewScreen.show(context, label: 'Travel'),
         child: const Text('Preview spending in Plan'),
-      ),
-      TextButton(
-        onPressed: () => Navigator.of(context).push<void>(
-          MaterialPageRoute(builder: (_) => const HistoricalChartsScreen()),
-        ),
-        child: const Text('Net worth and other charts'),
       ),
     ],
   );
@@ -268,25 +256,6 @@ class const _ExploreHistory({
       onLifeEventSelected: ref
           .read(exploreComparisonSelectionProvider.notifier)
           .selectEvent,
-    );
-  }
-}
-
-class const _IncomeAllocation() extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<ConsciousSpendingNumbers> numbers = ref.watch(
-      consciousSpendingNumbersProvider,
-    );
-    if (numbers.hasError && !numbers.hasValue) {
-      return ELoadErrorView(
-        screenName: 'Where my income goes',
-        error: numbers.error!,
-        stackTrace: numbers.stackTrace,
-      );
-    }
-    return ConsciousSpendingNumbersCard(
-      consciousSpendingNumbers: numbers.value,
     );
   }
 }

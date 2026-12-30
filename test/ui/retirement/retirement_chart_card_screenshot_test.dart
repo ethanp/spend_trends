@@ -17,7 +17,10 @@ import 'package:finances/ui/retirement/retirement_chart_card.dart';
 
 /// The retirement chart at an iPhone 14 Pro Max and at a quarter of a 3840 pt
 /// monitor, with no account history so only the simulated years draw.
-/// Goldens double as the screenshots to judge the layout by:
+///
+/// A normal run checks what the chart says, not its pixels: the chart is drawn
+/// by ethan_ui, whose axis and type changes would fail an image comparison with
+/// nothing wrong here. To write the images and judge the layout by eye:
 /// `flutter test --update-goldens test/ui/retirement/retirement_chart_card_screenshot_test.dart`
 class const _Screen({
   required final String name,
@@ -47,11 +50,15 @@ void main() {
         await tester.pumpWidget(_chartScreen(_fixtureRetirement()));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-
-        await expectLater(
-          find.byKey(_goldenKey),
-          matchesGoldenFile('goldens/retirement_chart_${screen.name}.png'),
+        _expectPlotRunsFromToday(tester);
+        expect(find.text(r'$1.4M'), findsOneWidget);
+        expect(find.text(r'$26.5k'), findsOneWidget);
+        expect(
+          find.text('Savings run out at every retirement age.'),
+          findsNothing,
         );
+
+        await _writeImageWhenUpdating('retirement_chart_${screen.name}');
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
@@ -66,22 +73,42 @@ void main() {
       await tester.pumpWidget(_chartScreen(broke));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-
-      await expectLater(
-        find.byKey(_goldenKey),
-        matchesGoldenFile('goldens/retirement_chart_no_age_lasts.png'),
+      _expectPlotRunsFromToday(tester);
+      expect(
+        find.text('Savings run out at every retirement age.'),
+        findsOneWidget,
       );
+
+      await _writeImageWhenUpdating('retirement_chart_no_age_lasts');
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
   });
 }
 
+final _fixtureToday = DateTime(2026, 11, 20);
+
+/// With no account history the plot opens on the plan's today, whatever day
+/// the test runs, and reaches decades ahead.
+void _expectPlotRunsFromToday(WidgetTester tester) {
+  final EChart<int> chart = tester.widget(find.byType(EChart<int>));
+  expect(chart.start, _fixtureToday);
+  expect(chart.end.year, greaterThan(_fixtureToday.year + 30));
+}
+
+Future<void> _writeImageWhenUpdating(String name) async {
+  if (!autoUpdateGoldenFiles) return;
+  await expectLater(
+    find.byKey(_goldenKey),
+    matchesGoldenFile('goldens/$name.png'),
+  );
+}
+
 /// Spending far over take-home: savings run out at every retirement age, so
 /// the chart shows no retirement line.
 Retirement _brokeFixture() => Retirement(
   start: RetirementStartingPoint(
-    today: DateTime(2026, 11, 20),
+    today: _fixtureToday,
     balanceByTreatment: const {AccountTaxTreatment.taxable: 200000},
     treatmentByAccountId: const {},
     homeValue: 0,
@@ -124,7 +151,7 @@ Widget _chartScreen(Retirement retirement) {
 Retirement _fixtureRetirement() {
   return Retirement(
     start: RetirementStartingPoint(
-      today: DateTime(2026, 11, 20),
+      today: _fixtureToday,
       balanceByTreatment: const {
         AccountTaxTreatment.taxable: 1400000,
         AccountTaxTreatment.roth: 380000,

@@ -6,7 +6,6 @@ import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:finances/app_identity.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/transactions/transaction.dart';
@@ -65,10 +64,10 @@ class const ActivityScreen({
 
 class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
   /// Left pane comfort width before the right pane starts growing.
-  static const _leftComfortWidth = 1200.0;
+  static const _leftComfortWidth = 880.0;
 
-  /// After left hits comfort, grow right until 2/3 of that left width.
-  static const _rightComfortWidth = _leftComfortWidth * 2 / 3;
+  /// After left hits comfort, grow right until the sum reads on one line each.
+  static const _rightComfortWidth = 360.0;
 
   final _searchController = TextEditingController();
   String _searchQuery = '';
@@ -94,7 +93,6 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: EAppHeader(
-        eyebrow: AppIdentity.displayName,
         title: 'Activity',
         leading: widget.comparison
             ? const BackButton()
@@ -107,7 +105,7 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
               onPressed: () => SuggestCategoriesSheet.show(context),
               child: const Text('Suggest categories'),
             ),
-            TextButton(
+            FilledButton(
               onPressed: () => ActivityScreen.refresh(context, ref),
               child: const Text('Pull bank transactions'),
             ),

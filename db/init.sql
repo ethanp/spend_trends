@@ -132,6 +132,15 @@ CREATE TABLE IF NOT EXISTS retirement_scenarios (
     saved_on BIGINT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS spending_verdicts (
+    id TEXT PRIMARY KEY,
+    category_id TEXT NOT NULL,
+    worth TEXT NOT NULL CHECK (worth IN ('worthIt', 'notWorthIt', 'unsure')),
+    note TEXT,
+    yearly_cents BIGINT NOT NULL,
+    answered_on BIGINT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS account_balance_snapshots (
     id TEXT PRIMARY KEY,
     account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,

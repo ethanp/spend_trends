@@ -63,7 +63,8 @@ class const LifeEventDetailPanel({
     mainAxisSize: MainAxisSize.min,
     spacing: ELayout.spaceLg,
     children: [
-      if (lifeEvent.startedOn.isBefore(today)) _action('Compare', onCompared),
+      if (lifeEvent.startedOn.isBefore(today))
+        FilledButton(onPressed: onCompared, child: const Text('Compare')),
       _action('Edit', onEditSelected),
       if (lifeEvent.note case final String note)
         _action('Notes', () => _showNote(context, note)),

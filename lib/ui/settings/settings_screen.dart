@@ -15,7 +15,6 @@ class const SettingsScreen() extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: const EAppHeader(
-        eyebrow: AppIdentity.displayName,
         title: 'Settings',
         leading: ESyncPhaseIcon(),
         automaticallyImplyLeading: false,
