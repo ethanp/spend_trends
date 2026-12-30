@@ -168,40 +168,17 @@ class CategoriesRepository(final SqliteConnection _localDatabase) {
   }) async {
     await _localDatabase.writeTransaction((tx) async {
       for (final rule in upserts) {
-        final ruleColumns = [
-          rule.matchType.storageValue,
-          rule.pattern,
-          rule.categoryId,
-          rule.accountId,
-          rule.note,
-          rule.excludesFromLifestyleCosts ? 1 : 0,
-        ];
-        final existingRow = await tx.getOptional(
-          'SELECT id FROM categorization_rules WHERE id = ?',
-          [rule.id],
-        );
-        // UPDATE vs INSERT (not REPLACE) so PowerSync uploads the right op.
-        if (existingRow != null) {
-          await tx.execute(
-            '''
-            UPDATE categorization_rules
-            SET match_type = ?, pattern = ?, category_id = ?, account_id = ?,
-                note = ?, excludes_from_lifestyle_costs = ?
-            WHERE id = ?
-            ''',
-            [...ruleColumns, rule.id],
-          );
-          continue;
-        }
-        await tx.execute(
-          '''
-          INSERT INTO categorization_rules
-            (id, match_type, pattern, category_id, account_id, note,
-             excludes_from_lifestyle_costs)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-          ''',
-          [rule.id, ...ruleColumns],
-        );
+        await tx.upsert('categorization_rules', {
+          'id': rule.id,
+          'match_type': rule.matchType.storageValue,
+          'pattern': rule.pattern,
+          'category_id': rule.categoryId,
+          'account_id': rule.accountId,
+          'note': rule.note,
+          'excludes_from_lifestyle_costs': rule.excludesFromLifestyleCosts
+              ? 1
+              : 0,
+        });
       }
       for (final ruleId in deletedRuleIds) {
         await tx.execute('DELETE FROM categorization_rules WHERE id = ?', [
