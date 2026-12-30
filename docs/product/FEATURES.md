@@ -15,7 +15,7 @@
 
 ## 2. Explain individual postings
 
-- **Activity** groups transactions by day. Search across fields, narrow to uncategorized items, inspect a charge, annotate it, and review the rule that assigned it. A comparison can supply the dates and category.
+- **Activity** and a bank pull's transaction list group postings by day, then by category under its name and color. A category's own page lists them by day only. Search across fields, narrow to uncategorized items, inspect a charge, annotate it, and review the rule that assigned it. A comparison can supply the dates and category.
   - Refine a contains phrase, inspect overlapping rules and affected transactions, change or remove a rule, or select **Leave out of plan**.
   - Request optional merchant suggestions for unknowns. Accepted suggestions can introduce categories.
 - **Categories** groups categories, shows spending pace and associated rules, and supports adding, renaming, assigning spending areas, consolidating duplicates and managing rule destinations.

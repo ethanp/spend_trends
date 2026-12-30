@@ -7,6 +7,7 @@ import 'package:finances/domain/categories/category.dart';
 import 'package:finances/domain/categories/rule_match_index.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/ui/activity/activity_column_widths.dart';
+import 'package:finances/ui/theme/category_color.dart';
 import 'package:finances/ui/activity/activity_transaction_tile.dart';
 
 /// Day-grouped Activity transaction list (sliver).
@@ -20,11 +21,14 @@ class const ActivityDayListSliver({
   required final void Function(BankTransaction transaction)
   onTransactionSelected,
   required final void Function(CategorizationRule rule) onRuleSelected,
-  final bool showsCategory = true,
+
+  /// False on a list where every row shares one category, so naming it over
+  /// each day would only repeat it.
+  final bool groupsByCategory = true,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final listItems = ActivityDayGrouping.items(transactions);
+    final listItems = ActivityDayGrouping.items(transactions, categories);
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(
         ELayout.spaceLg,
@@ -35,56 +39,88 @@ class const ActivityDayListSliver({
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate((context, index) {
           final listItem = listItems[index];
-          if (listItem is ActivityDayHeader) {
-            return _ActivityDayHeaderTile(
+          return switch (listItem) {
+            ActivityDayHeader() => ActivityDayHeaderTile(
               label: listItem.label,
               isFirst: index == 0,
-            );
-          }
-          final transaction =
-              (listItem as ActivityDayTransactionItem).transaction;
-          final account = accounts[transaction.accountId];
-          final category = categories[transaction.categoryId];
-          final CategorizationRule? categorizingRule =
-              ruleMatchIndex.rulesById[transaction.categoryRuleId];
-          return Padding(
-            padding: const EdgeInsets.only(bottom: ELayout.spaceSm),
-            child: ActivityTransactionTile(
-              transaction: transaction,
-              account: account,
-              category: category,
-              selected: selectedTransactionId == transaction.id,
-              columnWidths: columnWidths,
-              showsCategory: showsCategory,
-              onActivated: () => onTransactionSelected(transaction),
-              onRuleSelected: categorizingRule == null
-                  ? null
-                  : () => onRuleSelected(categorizingRule),
             ),
-          );
+            ActivityDayCategoryGroup() => Padding(
+              padding: const EdgeInsets.only(bottom: ELayout.spaceSm),
+              child: groupsByCategory
+                  ? ActivityCategoryCard(
+                      category: listItem.category,
+                      rows: [
+                        for (final transaction in listItem.transactions)
+                          _tile(transaction),
+                      ],
+                    )
+                  : Column(
+                      spacing: ELayout.spaceSm,
+                      children: [
+                        for (final transaction in listItem.transactions)
+                          _tile(transaction),
+                      ],
+                    ),
+            ),
+          };
         }, childCount: listItems.length),
       ),
     );
   }
+
+  Widget _tile(BankTransaction transaction) {
+    final CategorizationRule? categorizingRule =
+        ruleMatchIndex.rulesById[transaction.categoryRuleId];
+    return ActivityTransactionTile(
+      transaction: transaction,
+      account: accounts[transaction.accountId],
+      category: categories[transaction.categoryId],
+      selected: selectedTransactionId == transaction.id,
+      columnWidths: columnWidths,
+      inCategoryGroup: groupsByCategory,
+      onActivated: () => onTransactionSelected(transaction),
+      onRuleSelected: categorizingRule == null
+          ? null
+          : () => onRuleSelected(categorizingRule),
+    );
+  }
 }
 
-/// Groups transactions under Today / Yesterday / weekday headers.
+/// Groups transactions under Today / Yesterday / weekday headers, and within
+/// each day by category. A day's categories come in the order each first
+/// appears in [transactions], which must already be sorted by day.
 class ActivityDayGrouping._() {
-  static List<ActivityDayListItem> items(List<BankTransaction> transactions) {
+  static List<ActivityDayListItem> items(
+    List<BankTransaction> transactions,
+    Map<String, SpendCategory> categories,
+  ) {
     final today = CalendarDay.today();
     final yesterday = today.plusDays(-1);
     final listItems = <ActivityDayListItem>[];
     CalendarDay? currentDay;
+    final groupsOfCurrentDay = <String?, ActivityDayCategoryGroup>{};
 
     for (final transaction in transactions) {
       final CalendarDay day = transaction.postedDay;
       if (currentDay != day) {
         currentDay = day;
+        groupsOfCurrentDay.clear();
         listItems.add(
           ActivityDayHeader(label: _dayHeaderLabel(day, today, yesterday)),
         );
       }
-      listItems.add(ActivityDayTransactionItem(transaction: transaction));
+      final SpendCategory? category = categories[transaction.categoryId];
+      groupsOfCurrentDay
+          .putIfAbsent(category?.id, () {
+            final group = ActivityDayCategoryGroup(
+              category: category,
+              transactions: [],
+            );
+            listItems.add(group);
+            return group;
+          })
+          .transactions
+          .add(transaction);
     }
     return listItems;
   }
@@ -109,11 +145,83 @@ sealed class const ActivityDayListItem();
 class const ActivityDayHeader({required final String label})
     extends ActivityDayListItem;
 
-class const ActivityDayTransactionItem({
-  required final BankTransaction transaction,
+/// One day's transactions in one category; a null [category] is uncategorized.
+class const ActivityDayCategoryGroup({
+  required final SpendCategory? category,
+  required final List<BankTransaction> transactions,
 }) extends ActivityDayListItem;
 
-class const _ActivityDayHeaderTile({
+/// One card in the category's color, naming it over its [rows].
+class const ActivityCategoryCard({
+  required final SpendCategory? category,
+  required final List<Widget> rows,
+}) extends StatelessWidget {
+  static const _colorBarWidth = 5.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color categoryColor = CategoryColor.forCategoryId(
+      category?.id,
+      categoryName: category?.name,
+    );
+    return ESurface(
+      kind: ESurfaceKind.row,
+      borderRadius: ELayout.borderRadiusMd,
+      child: ClipRRect(
+        borderRadius: ELayout.borderRadiusMd,
+        child: Stack(
+          children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: _colorBarWidth,
+              child: ColoredBox(color: categoryColor),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: _colorBarWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _categoryName(categoryColor),
+                  for (var index = 0; index < rows.length; index++) ...[
+                    if (index > 0)
+                      const Divider(
+                        height: 1,
+                        indent: ELayout.spaceMd,
+                        color: EColors.border,
+                      ),
+                    rows[index],
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _categoryName(Color categoryColor) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        ELayout.spaceMd,
+        ELayout.spaceSm,
+        ELayout.spaceMd,
+        0,
+      ),
+      child: Text(
+        category?.name ?? 'Uncategorized',
+        style: EText.caption.copyWith(
+          fontWeight: FontWeight.w700,
+          color: categoryColor,
+        ),
+      ),
+    );
+  }
+}
+
+class const ActivityDayHeaderTile({
   required final String label,
   required final bool isFirst,
 }) extends StatelessWidget {

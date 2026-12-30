@@ -100,8 +100,7 @@ class const CategoryDetailScreen({required final String categoryId})
           context,
           transactions: categoryTransactions.visible,
           accounts: browseData.accounts,
-          categories: browseData.categories,
-        ).withoutCategory().allocate(constraints.maxWidth);
+        ).allocate(constraints.maxWidth);
         return ECopyableRowsSelectionArea(
           headerCells: ActivityTransactionTile.copiedHeaderCellsWithoutCategory,
           child: EPageSliverScrollView(
@@ -117,7 +116,7 @@ class const CategoryDetailScreen({required final String categoryId})
                   ruleMatchIndex: categoryTransactions.ruleMatchIndex,
                   selectedTransactionId: null,
                   columnWidths: columnWidths,
-                  showsCategory: false,
+                  groupsByCategory: false,
                   onTransactionSelected: (transaction) =>
                       RecategorizeSheet.show(
                         context,

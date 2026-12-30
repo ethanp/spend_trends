@@ -264,7 +264,6 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
         context,
         transactions: filtered.visible,
         accounts: browseData.accounts,
-        categories: browseData.categories,
       ),
       selectedTransaction: _transactionById(
         _selectedTransactionId,

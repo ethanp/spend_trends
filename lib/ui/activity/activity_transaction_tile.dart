@@ -12,7 +12,7 @@ import 'package:finances/ui/theme/category_color.dart';
 import 'package:finances/ui/widgets/excluded_from_lifestyle_costs_word.dart';
 import 'package:finances/ui/widgets/transaction_list_row.dart';
 
-/// One Activity row: [category | account | title | amount].
+/// One Activity row: [account | title | amount].
 class const ActivityTransactionTile({
   required final BankTransaction transaction,
   required final Account? account,
@@ -22,11 +22,15 @@ class const ActivityTransactionTile({
   final VoidCallback? onRuleSelected,
   final bool selected = false,
   final Widget? extraTrailing,
-  final String? categoryCaption,
 
-  /// False on a list where every row shares one category, so the column
-  /// would only repeat its name.
-  final bool showsCategory = true,
+  /// Which rule categorized the transaction; shown on the rule button's
+  /// tooltip.
+  final String? ruleSummary,
+
+  /// True inside a card that names and colors the category. False on a list
+  /// where every row shares one category: the row then stands alone, and
+  /// copying it leaves the category out.
+  final bool inCategoryGroup = true,
 }) extends StatelessWidget {
   static const copiedHeaderCells = [
     'Date',
@@ -45,58 +49,56 @@ class const ActivityTransactionTile({
 
   @override
   Widget build(BuildContext context) {
-    final categoryColor = CategoryColor.forCategoryId(
-      category?.id,
-      categoryName: category?.name,
-    );
     final merchantName = transaction.rawDescription.isEmpty
         ? transaction.normalizedMerchant
         : transaction.rawDescription;
-
-    final categoryLabel = categoryCaption ?? category?.name ?? 'Uncategorized';
     final accountLabel = account?.displayNameWithInstitution ?? '—';
+    // A pane too narrow for the account column drops it, gap included, so the
+    // title lines up under the category name.
+    final List<Widget> accountCells = [
+      if (columnWidths.account > 0)
+        SizedBox(
+          width: columnWidths.account,
+          child: Text(
+            accountLabel,
+            style: EText.caption.copyWith(color: EColors.textMuted),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+    ];
 
     return ECopyableRow(
       cells: [
         DateFormat.yMMMd().format(transaction.postedDay.localMidnight),
-        if (showsCategory) categoryLabel,
+        if (inCategoryGroup) category?.name ?? 'Uncategorized',
         accountLabel,
         merchantName,
         formatCents(transaction.amountCents),
       ],
-      child: TransactionListRow(
-        categoryColor: categoryColor,
-        title: merchantName,
-        amountCents: transaction.amountCents,
-        amountColor: _amountColor,
-        selected: selected,
-        onActivated: onActivated,
-        leadingCells: [
-          if (showsCategory)
-            SizedBox(
-              width: columnWidths.category,
-              child: Text(
-                categoryLabel,
-                style: EText.caption.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: categoryColor,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+      child: inCategoryGroup
+          ? TransactionListRow.inCategoryGroup(
+              title: merchantName,
+              amountCents: transaction.amountCents,
+              amountColor: _amountColor,
+              selected: selected,
+              onActivated: onActivated,
+              leadingCells: accountCells,
+              trailing: _trailing(),
+            )
+          : TransactionListRow(
+              categoryColor: CategoryColor.forCategoryId(
+                category?.id,
+                categoryName: category?.name,
               ),
+              title: merchantName,
+              amountCents: transaction.amountCents,
+              amountColor: _amountColor,
+              selected: selected,
+              onActivated: onActivated,
+              leadingCells: accountCells,
+              trailing: _trailing(),
             ),
-          SizedBox(
-            width: columnWidths.account,
-            child: Text(
-              accountLabel,
-              style: EText.caption.copyWith(color: EColors.textMuted),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-        trailing: _trailing(),
-      ),
     );
   }
 
@@ -105,7 +107,9 @@ class const ActivityTransactionTile({
     final ruleButton = onRuleSelected == null
         ? null
         : Tooltip(
-            message: 'Manage categorization rule',
+            message: ruleSummary == null
+                ? 'Manage categorization rule'
+                : 'Manage categorization rule: $ruleSummary',
             child: TextButton(
               onPressed: onRuleSelected,
               style: TextButton.styleFrom(

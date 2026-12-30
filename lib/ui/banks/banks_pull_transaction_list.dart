@@ -71,7 +71,6 @@ class _BanksPullTransactionListState()
       context,
       transactions: visible,
       accounts: accounts,
-      categories: categories,
     );
 
     return Column(
@@ -107,19 +106,34 @@ class _BanksPullTransactionListState()
               final allocatedWidths = columnWidths.allocate(
                 constraints.maxWidth,
               );
-              final listItems = ActivityDayGrouping.items(visible);
+              final listItems = ActivityDayGrouping.items(visible, categories);
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var index = 0; index < listItems.length; index++) ...[
-                    if (index > 0) ELayout.vSpace.sm,
-                    _listItem(
-                      listItem: listItems[index],
-                      accounts: accounts,
-                      categories: categories,
-                      columnWidths: allocatedWidths,
-                      ruleMatchIndex: ruleMatchIndex,
-                      offsettingIds: offsettingIds,
-                    ),
+                    switch (listItems[index]) {
+                      ActivityDayHeader(:final label) => ActivityDayHeaderTile(
+                        label: label,
+                        isFirst: index == 0,
+                      ),
+                      final ActivityDayCategoryGroup group => Padding(
+                        padding: const EdgeInsets.only(bottom: ELayout.spaceSm),
+                        child: ActivityCategoryCard(
+                          category: group.category,
+                          rows: [
+                            for (final transaction in group.transactions)
+                              _transactionTile(
+                                transaction: transaction,
+                                accounts: accounts,
+                                categories: categories,
+                                columnWidths: allocatedWidths,
+                                ruleMatchIndex: ruleMatchIndex,
+                                offsettingIds: offsettingIds,
+                              ),
+                          ],
+                        ),
+                      ),
+                    },
                   ],
                 ],
               );
@@ -184,34 +198,20 @@ class _BanksPullTransactionListState()
     );
   }
 
-  Widget _listItem({
-    required ActivityDayListItem listItem,
+  Widget _transactionTile({
+    required BankTransaction transaction,
     required Map<String, Account> accounts,
     required Map<String, SpendCategory> categories,
     required ActivityColumnWidths columnWidths,
     required RuleMatchIndex ruleMatchIndex,
     required Set<String> offsettingIds,
   }) {
-    if (listItem is ActivityDayHeader) {
-      return Padding(
-        padding: const EdgeInsets.only(top: ELayout.spaceSm),
-        child: Text(
-          listItem.label,
-          style: EText.body.medium.copyWith(
-            fontWeight: FontWeight.w600,
-            color: EColors.textSecondary,
-          ),
-        ),
-      );
-    }
-
-    final transaction = (listItem as ActivityDayTransactionItem).transaction;
     final account = accounts[transaction.accountId];
     final category = categories[transaction.categoryId];
     final CategorizationRule? categorizingRule =
         ruleMatchIndex.rulesById[transaction.categoryRuleId];
     final isOffsetting = offsettingIds.contains(transaction.id);
-    final String? categoryCaption = categorizingRule != null && category != null
+    final String? ruleSummary = categorizingRule != null && category != null
         ? '${categorizingRule.pattern} → ${category.name}'
         : null;
 
@@ -219,7 +219,7 @@ class _BanksPullTransactionListState()
       transaction: transaction,
       account: account,
       category: category,
-      categoryCaption: categoryCaption,
+      ruleSummary: ruleSummary,
       selected: widget.selectedTransactionId == transaction.id,
       columnWidths: columnWidths,
       onActivated: () => _selectTransaction(transaction),

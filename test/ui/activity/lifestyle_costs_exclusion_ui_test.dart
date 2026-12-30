@@ -229,7 +229,6 @@ void main() {
             category: _groceries,
             onActivated: () {},
             columnWidths: const ActivityColumnWidths(
-              category: 120,
               account: 120,
               title: 300,
               amount: 100,
