@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,7 +64,7 @@ class const ActivityDetailPane({
   }
 
   Widget _uncategorizedOverview() {
-    final yearMonth = DateTime.now().yearMonthKey;
+    final yearMonth = clock.now().yearMonthKey;
     var thisMonthCount = 0;
     var thisMonthCents = 0;
     var earlierCount = 0;

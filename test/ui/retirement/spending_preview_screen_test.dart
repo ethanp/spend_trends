@@ -49,7 +49,7 @@ void main() {
     ),
   );
 
-  testWidgets('cancel discards edits and an explicit save waits for restore', (
+  testWidgetsAtScreenshotMoment('cancel discards edits and an explicit save waits for restore', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -101,7 +101,7 @@ void main() {
     'narrow': EScreenFixture.macWindow(width: 640, height: 720),
     'wide': EScreenFixture.macWindow(width: 1440, height: 900),
   }.entries) {
-    testWidgets('Plan spending preview at ${screenSize.key}', (tester) async {
+    testWidgetsAtScreenshotMoment('Plan spending preview at ${screenSize.key}', (tester) async {
       screenSize.value.apply(tester);
       const boundary = ValueKey('plan-preview');
       await tester.pumpWidget(

@@ -44,7 +44,7 @@ void main() {
   setUpAll(ETheme.loadAssetsForWidgetTests);
 
   for (final screen in _screens) {
-    testWidgets('retirement chart at ${screen.name}', (tester) async {
+    testWidgetsAtScreenshotMoment('retirement chart at ${screen.name}', (tester) async {
       screen.fixture.apply(tester);
       try {
         await tester.pumpWidget(_chartScreen(_fixtureRetirement()));
@@ -65,7 +65,7 @@ void main() {
     });
   }
 
-  testWidgets('retirement chart when no retirement age lasts', (tester) async {
+  testWidgetsAtScreenshotMoment('retirement chart when no retirement age lasts', (tester) async {
     EScreenFixture.ethansIphone.apply(tester);
     try {
       final Retirement broke = _brokeFixture();
@@ -86,7 +86,7 @@ void main() {
   });
 }
 
-final _fixtureToday = DateTime(2026, 11, 20);
+final DateTime _fixtureToday = DateUtils.dateOnly(screenshotMoment);
 
 /// With no account history the plot opens on the plan's today, whatever day
 /// the test runs, and reaches decades ahead.

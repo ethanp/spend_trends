@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/accounts/account_balance_snapshot.dart';
@@ -28,7 +29,7 @@ final categorySpendPacesProvider = FutureProvider<CategorySpendPaces>((
   );
   final List<LifeEvent> lifeEvents = await ref.watch(lifeEventsProvider.future);
   return CategorySpendPaces.forCategories(
-    now: DateTime.now(),
+    now: clock.now(),
     transactions: transactions,
     categories: categories,
     accounts: accounts,

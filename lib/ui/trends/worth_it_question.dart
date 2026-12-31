@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:finances/data/repositories/spending_verdicts_repository.dart';
@@ -34,7 +35,7 @@ class _WorthItQuestionState() extends ConsumerState<WorthItQuestion> {
               const <SpendingVerdict>[])
         if (verdict.categoryId == widget.categoryId) verdict,
     ];
-    final CalendarDay today = DateTime.now().calendarDay;
+    final CalendarDay today = clock.now().calendarDay;
     final SpendingVerdict? todays = answers
         .where((verdict) => verdict.answeredOn.calendarDay == today)
         .firstOrNull;
@@ -96,7 +97,7 @@ class _WorthItQuestionState() extends ConsumerState<WorthItQuestion> {
       worth: worth,
       note: note,
       yearlyCents: widget.yearlyCents,
-      answeredOn: DateTime.now(),
+      answeredOn: clock.now(),
     );
     final SpendingVerdictsRepository repository = await ref.read(
       spendingVerdictsRepositoryProvider.future,

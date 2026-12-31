@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:isolate';
 
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:finances/data/repositories/account_balance_snapshots_repository.dart';
 import 'package:finances/data/repositories/accounts_repository.dart';
@@ -16,7 +17,7 @@ import 'package:finances/domain/trends/spending_comparison.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final comparisonTodayProvider = Provider<CalendarDay>((ref) {
-  final DateTime now = DateTime.now();
+  final DateTime now = clock.now();
   final CalendarDay today = now.calendarDay;
   final timer = Timer(
     today.plusDays(1).localMidnight.difference(now),

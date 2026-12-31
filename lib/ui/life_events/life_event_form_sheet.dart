@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +61,7 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
     _noteController = TextEditingController(
       text: existingLifeEvent?.note ?? '',
     );
-    _startedOn = (existingLifeEvent?.startedOn ?? DateTime.now()).startOfDay;
+    _startedOn = (existingLifeEvent?.startedOn ?? clock.now()).startOfDay;
     _endedOn = (existingLifeEvent?.endedOn ?? _startedOn).startOfDay;
     if (existingLifeEvent == null) {
       _dateMode = _LifeEventDateMode.day;

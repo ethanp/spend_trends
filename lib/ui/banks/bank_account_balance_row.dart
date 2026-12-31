@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -115,7 +116,7 @@ class const BankAccountBalanceRow({
 
   static String? _exceptionLabel(Account account) {
     return switch (account.status) {
-      AccountStatus.ok when account.isManualBalanceStale(DateTime.now()) =>
+      AccountStatus.ok when account.isManualBalanceStale(clock.now()) =>
         account.balanceAsOf == null
             ? 'No balance recorded'
             : 'Balance as of ${DateFormat.yMMMd().format(account.balanceAsOf!)}',

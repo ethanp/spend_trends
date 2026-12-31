@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,7 +62,7 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
     _soldOn = existingOwnedAsset?.asset.soldOn?.localMidnight;
     _valuedOn =
         existingOwnedAsset?.latestValuedOn?.localMidnight ??
-        DateTime.now().startOfDay;
+        clock.now().startOfDay;
     _valueController = TextEditingController(
       text: existingOwnedAsset == null
           ? ''
@@ -248,7 +249,7 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
   Future<void> _pickSoldOn() async {
     final picked = await pickAppDate(
       context,
-      initialDate: _soldOn ?? DateTime.now(),
+      initialDate: _soldOn ?? clock.now(),
     );
     if (picked == null || !mounted) return;
     setState(() => _soldOn = picked.startOfDay);

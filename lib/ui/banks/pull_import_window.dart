@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/data/sync/spend_data_changed.dart';
@@ -25,6 +26,6 @@ final pullImportedTransactionsProvider =
     ) async {
       ref.watch(spendDataChangedProvider);
       final repository = await ref.watch(transactionsRepositoryProvider.future);
-      final end = window.finishedAt ?? DateTime.now().toUtc();
+      final end = window.finishedAt ?? clock.now().toUtc();
       return repository.listImportedBetween(window.startedAt, end);
     });

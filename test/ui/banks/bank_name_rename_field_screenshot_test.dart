@@ -11,7 +11,7 @@ void main() {
     await ETheme.loadAssetsForWidgetTests();
   });
 
-  testWidgets('renaming a long bank name on iPhone', (tester) async {
+  testWidgetsAtScreenshotMoment('renaming a long bank name on iPhone', (tester) async {
     EScreenFixture.ethansIphone.apply(tester);
     try {
       await tester.pumpWidget(

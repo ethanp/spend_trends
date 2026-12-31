@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,7 +71,7 @@ class const BankAccountDetailPane({required final Account account})
                 : 'Manual · balance as of '
                       '${DateFormat.yMMMd().format(account.balanceAsOf!)}',
             style: EText.caption.copyWith(
-              color: account.isManualBalanceStale(DateTime.now())
+              color: account.isManualBalanceStale(clock.now())
                   ? EColors.warning
                   : null,
             ),

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -131,9 +132,9 @@ class const RetirementAssumptionsCard({required final Retirement retirement})
     );
     final DateTime? picked = await pickAppDate(
       context,
-      initialDate: birthDate ?? DateTime(DateTime.now().year - 35),
+      initialDate: birthDate ?? DateTime(clock.now().year - 35),
       minimumDate: DateTime(1920),
-      maximumDate: DateTime.now(),
+      maximumDate: clock.now(),
       initialMode: DatePickerMode.year,
     );
     if (picked == null || picked == birthDate) return;

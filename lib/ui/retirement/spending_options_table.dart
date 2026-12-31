@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:finances/data/repositories/retirement_scenarios_repository.dart';
@@ -172,7 +173,7 @@ class _SpendingOptionsTableState() extends ConsumerState<SpendingOptionsTable> {
             ? '$name · ${widget.preview.label} · ${formatCents((option.baseNonHousingSpendingAnnual * 100).round())}/yr non-housing'
             : '$name · ${widget.preview.label} · ${formatCents(widget.preview.annualChangeCents)} in ${option.years.first.year}',
         retirement: option,
-        savedOn: DateTime.now(),
+        savedOn: clock.now(),
       );
       final RetirementScenariosRepository repository = await ref.read(
         retirementScenariosRepositoryProvider.future,

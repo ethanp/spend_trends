@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:isolate';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/use_cases/retirement/retirement_assumptions_editor.dart';
 import 'package:finances/domain/accounts/account.dart';
@@ -55,7 +56,7 @@ final retirementStartingPointProvider = FutureProvider<RetirementStartingPoint>(
       categoriesListProvider.future,
     );
     return RetirementStartingPoint.from(
-      today: DateTime.now(),
+      today: clock.now(),
       accounts: accounts.values.toList(),
       ownedAssets: ownedAssets,
       transactions: transactions,

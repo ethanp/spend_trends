@@ -1,5 +1,6 @@
 import 'dart:isolate';
 
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,7 +81,7 @@ final consciousSpendingNumbersProvider =
           accounts: accounts,
           balanceSnapshots: balanceSnapshots,
           lifeEvents: lifeEvents,
-          today: DateTime.now(),
+          today: clock.now(),
         ),
       );
     });

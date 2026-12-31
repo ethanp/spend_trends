@@ -41,7 +41,7 @@ void main() {
     dotenv.loadFromString(envString: '', isOptional: true);
   });
 
-  testWidgets(
+  testWidgetsAtScreenshotMoment(
     'A dining comparison survives Activity, a plan preview, and a window resize',
     (tester) async {
       EScreenFixture.ethansIphone.apply(tester);
@@ -94,7 +94,7 @@ void main() {
     },
   );
 
-  testWidgets(
+  testWidgetsAtScreenshotMoment(
     'Life Events opens a comparison and returns to the same event list',
     (tester) async {
       EScreenFixture.ethansIphone.apply(tester);
@@ -127,7 +127,7 @@ void main() {
     },
   );
 
-  testWidgets('The year columns open what changed', (tester) async {
+  testWidgetsAtScreenshotMoment('The year columns open what changed', (tester) async {
     EScreenFixture.ethansIphone.apply(tester);
     try {
       await tester.pumpWidget(
@@ -142,7 +142,7 @@ void main() {
     }
   });
 
-  testWidgets('Overview scrolls its last card clear of the phone tab bar', (
+  testWidgetsAtScreenshotMoment('Overview scrolls its last card clear of the phone tab bar', (
     tester,
   ) async {
     EScreenFixture.ethansIphone.apply(tester);
@@ -166,7 +166,7 @@ void main() {
     for (final household in DiningHousehold.values) {
       final String name =
           '${household.name}_${screen.logicalSize.width.round()}';
-      testWidgets('Overview to Dining and back $name', (tester) async {
+      testWidgetsAtScreenshotMoment('Overview to Dining and back $name', (tester) async {
         screen.apply(tester);
         try {
           await tester.pumpWidget(_HouseholdApp(household: household));

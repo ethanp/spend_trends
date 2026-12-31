@@ -49,7 +49,7 @@ void main() {
   setUpAll(ETheme.loadAssetsForWidgetTests);
 
   for (final screenWidth in _screenWidths) {
-    testWidgets('three numbers card at ${screenWidth.name}', (tester) async {
+    testWidgetsAtScreenshotMoment('three numbers card at ${screenWidth.name}', (tester) async {
       screenWidth.fixture.apply(tester);
       try {
         await tester.pumpWidget(_cardScreen(_fixtureNumbers()));
@@ -101,7 +101,7 @@ Widget _cardScreen(ConsciousSpendingNumbers numbers) {
 /// Five-digit months, an over-guideline fixed costs share, and a 6mo window
 /// that drew cash down, so the widest figures and both colors show.
 ConsciousSpendingNumbers _fixtureNumbers() {
-  final DateTime lastDay = DateTime(2026, 11, 20);
+  final DateTime lastDay = DateUtils.dateOnly(screenshotMoment);
   ConsciousSpendingWindowTotals totals(
     ConsciousSpendingWindow window, {
     required int annualPayDollars,

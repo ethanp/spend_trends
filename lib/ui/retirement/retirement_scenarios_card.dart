@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -110,7 +111,7 @@ class _RetirementScenariosCardState()
       id: const Uuid().v4(),
       note: _noteController.text,
       retirement: widget.retirement,
-      savedOn: DateTime.now(),
+      savedOn: clock.now(),
     );
     final RetirementScenariosRepository repository = await ref.read(
       retirementScenariosRepositoryProvider.future,

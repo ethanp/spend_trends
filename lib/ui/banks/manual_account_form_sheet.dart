@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +33,7 @@ class _ManualAccountFormSheetState()
   final TextEditingController _institutionController = TextEditingController();
   final TextEditingController _balanceController = TextEditingController();
   AccountKind _kind = AccountKind.investment;
-  DateTime _recordedOn = DateTime.now().startOfDay;
+  DateTime _recordedOn = clock.now().startOfDay;
   bool _busy = false;
   String? _error;
 

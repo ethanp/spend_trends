@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:finances/ui/theme/owned_asset_kind_color.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/accounts/account_balance_snapshot.dart';
@@ -183,7 +184,7 @@ class NetWorthTrend._() {
     List<AccountBalanceSnapshot> balanceSnapshots = const [],
     DateTime? endDate,
   }) {
-    final CalendarDay chartEnd = (endDate ?? DateTime.now()).calendarDay;
+    final CalendarDay chartEnd = (endDate ?? clock.now()).calendarDay;
     final CalendarDay historyFloor =
         BankTransaction.completeHistoryStart.calendarDay;
     final includeAccountIds = _historyAccountIds(account, accounts);

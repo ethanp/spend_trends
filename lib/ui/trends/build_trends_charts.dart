@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:finances/domain/categories/cash_flow_breakdown.dart';
 import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/accounts/account_balance_snapshot.dart';
@@ -31,7 +32,7 @@ class const BuildTrendsCharts() {
       phaseStopwatch.reset();
     }
 
-    final chartEnd = (endDate ?? DateTime.now()).startOfDay;
+    final chartEnd = (endDate ?? clock.now()).startOfDay;
     final historyStart = BankTransaction.completeHistoryStart.startOfDay;
     final CalendarDay historyStartDay = historyStart.calendarDay;
     final inRangeTransactions = [

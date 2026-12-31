@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -199,7 +200,7 @@ class _BanksSourceSectionState() extends ConsumerState<BanksSourceSection> {
     }
     final since = SimpleFinPullWindows.sinceLastPullStart(
       lastPull: lastSuccessfulPull,
-      now: DateTime.now().toUtc(),
+      now: clock.now().toUtc(),
     ).toLocal();
     return 'Since ${DateFormat.yMMMd().format(since)} · same for every bank';
   }

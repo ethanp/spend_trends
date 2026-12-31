@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -102,7 +103,7 @@ class BanksPullLiveSession() extends Notifier<BanksPullLiveSessionState?> {
       ..reset()
       ..start();
     state = BanksPullLiveSessionState(
-      startedAt: DateTime.now(),
+      startedAt: clock.now(),
       statusLine: 'Starting…',
     );
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -120,7 +121,7 @@ class BanksPullLiveSession() extends Notifier<BanksPullLiveSessionState?> {
       final updated = state;
       if (updated == null) return;
       _stopTicker();
-      final finishedAt = DateTime.now().toUtc();
+      final finishedAt = clock.now().toUtc();
       state = updated.copyWith(
         finished: true,
         categorizationReady: true,
@@ -135,7 +136,7 @@ class BanksPullLiveSession() extends Notifier<BanksPullLiveSessionState?> {
       final session = state;
       if (session == null) return;
       _stopTicker();
-      final finishedAt = DateTime.now().toUtc();
+      final finishedAt = clock.now().toUtc();
       state = session.copyWith(
         failed: true,
         finished: true,
@@ -236,7 +237,7 @@ class BanksPullLiveSession() extends Notifier<BanksPullLiveSessionState?> {
   bool _shouldSkipBankBytes(SimpleFinBankLoad bank) {
     if (bank.phase != SimpleFinBankLoadPhase.receiving) return false;
     if (bank.bytesReceived == 0) return false;
-    final now = DateTime.now();
+    final now = clock.now();
     final lastEmit = _lastBankByteEmit[bank.connectionId];
     if (lastEmit != null && now.difference(lastEmit).inMilliseconds < 80) {
       return true;
