@@ -11,7 +11,7 @@ class const SyncStatusTile() extends StatelessWidget {
     return ESettingsSection(
       title: 'Sync',
       children: [
-        if (DotEnvSyncBootstrap.isConfigured())
+        if (HomeServerEnv.isConfigured())
           ESettingsCard(
             child: ESyncConnectionPanel(
               accent: SettingsSectionStyle.sync.accent,

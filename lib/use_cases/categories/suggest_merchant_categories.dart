@@ -242,7 +242,7 @@ final suggestMerchantCategoriesProvider =
 /// The proxy on the backend host sync is using; null when sync has none, so
 /// that [LlmProxy] looks for the home server itself.
 Future<String> Function()? _syncedLlmProxyUrl(Ref ref) {
-  if (!DotEnvSyncBootstrap.isConfigured()) return null;
+  if (!HomeServerEnv.isConfigured()) return null;
   try {
     final String proxyUrl = ref.watch(backendEndpointsProvider).llmProxyUrl;
     return () async => proxyUrl;
