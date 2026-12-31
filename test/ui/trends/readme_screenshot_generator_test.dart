@@ -155,7 +155,7 @@ void main() {
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
-  });
+  }, tags: 'smoke');
 
   final screens = [
     EScreenFixture.ethansIphone,
