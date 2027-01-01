@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,7 +22,7 @@ void main() {
       balanceCents: 125000,
       status: AccountStatus.ok,
     );
-    final today = DateTime.now().startOfDay;
+    final today = clock.now().startOfDay;
     final firstPostedOn = today.shiftedByDays(-20);
 
     await tester.pumpWidget(
