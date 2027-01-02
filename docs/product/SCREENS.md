@@ -45,7 +45,7 @@ At 720 logical pixels and up, the sidebar lists all destinations. Narrower scree
 
 | Destination | What to inspect or change | Screenshot |
 | --- | --- | --- |
-| Plan | Read the projection and inspect shortfall before comparing assumptions | [Chart](../../test/ui/retirement/goldens/retirement_chart_macos_quarter_monitor.png) · [No solvent age](../../test/ui/retirement/goldens/retirement_chart_no_age_lasts.png) |
+| Plan | Read the projection, drag across it to its [turning points](RULES.md#turning-points), and inspect shortfall before comparing assumptions | [Chart](../../test/ui/retirement/goldens/retirement_chart_macos_quarter_monitor.png) · [A turning point](../../test/ui/retirement/goldens/retirement_chart_turning_point_iphone_14_pro_max.png) · [No solvent age](../../test/ui/retirement/goldens/retirement_chart_no_age_lasts.png) |
 | Plan choices | Try a move, review spending rates, and switch or save scenarios in the bar below the assumptions | [Residence](../../test/ui/retirement/goldens/residence_sequencer_macos_quarter_monitor.png) · [Preview](../../test/ui/retirement/goldens/spending_preview_phone.png) |
 | Activity | Search, open a transaction, edit a note or inspect who else a proposed rule would affect | — |
 | Banks | Check balances, rename the institution, inspect accounts and owned assets | [Rename](../../test/ui/banks/goldens/bank_name_rename_field_editing.png) |

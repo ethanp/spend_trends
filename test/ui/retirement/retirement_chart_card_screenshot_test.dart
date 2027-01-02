@@ -13,7 +13,7 @@ import 'package:finances/domain/retirement/life_plan.dart';
 import 'package:finances/domain/retirement/retirement_assumptions.dart';
 import 'package:finances/domain/retirement/retirement_starting_point.dart';
 import 'package:finances/domain/retirement/retirement.dart';
-import 'package:finances/ui/retirement/retirement_chart_card.dart';
+import 'package:finances/ui/retirement/plan_chart_card.dart';
 
 /// The retirement chart at an iPhone 14 Pro Max and at a quarter of a 3840 pt
 /// monitor, with no account history so only the simulated years draw.
@@ -44,7 +44,9 @@ void main() {
   setUpAll(ETheme.loadAssetsForWidgetTests);
 
   for (final screen in _screens) {
-    testWidgetsAtScreenshotMoment('retirement chart at ${screen.name}', (tester) async {
+    testWidgetsAtScreenshotMoment('retirement chart at ${screen.name}', (
+      tester,
+    ) async {
       screen.fixture.apply(tester);
       try {
         await tester.pumpWidget(_chartScreen(_fixtureRetirement()));
@@ -59,31 +61,45 @@ void main() {
         );
 
         await _writeImageWhenUpdating('retirement_chart_${screen.name}');
+
+        await tester.tap(find.byTooltip('Later turning point'));
+        await tester.pumpAndSettle();
+        expect(find.text('Retire'), findsOneWidget);
+        expect(
+          find.text('At 46  ·  2036, projected', findRichText: true),
+          findsOneWidget,
+        );
+        await _writeImageWhenUpdating(
+          'retirement_chart_turning_point_${screen.name}',
+        );
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
     });
   }
 
-  testWidgetsAtScreenshotMoment('retirement chart when no retirement age lasts', (tester) async {
-    EScreenFixture.ethansIphone.apply(tester);
-    try {
-      final Retirement broke = _brokeFixture();
-      expect(broke.canRetire, isFalse);
-      await tester.pumpWidget(_chartScreen(broke));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      _expectPlotRunsFromToday(tester);
-      expect(
-        find.text('Savings run out at every retirement age.'),
-        findsOneWidget,
-      );
+  testWidgetsAtScreenshotMoment(
+    'retirement chart when no retirement age lasts',
+    (tester) async {
+      EScreenFixture.ethansIphone.apply(tester);
+      try {
+        final Retirement broke = _brokeFixture();
+        expect(broke.canRetire, isFalse);
+        await tester.pumpWidget(_chartScreen(broke));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        _expectPlotRunsFromToday(tester);
+        expect(
+          find.text('Savings run out at every retirement age.'),
+          findsOneWidget,
+        );
 
-      await _writeImageWhenUpdating('retirement_chart_no_age_lasts');
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-    }
-  });
+        await _writeImageWhenUpdating('retirement_chart_no_age_lasts');
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    },
+  );
 }
 
 final DateTime _fixtureToday = DateUtils.dateOnly(screenshotMoment);
@@ -138,7 +154,7 @@ Widget _chartScreen(Retirement retirement) {
           color: EColors.background,
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(ELayout.spaceLg),
-            child: RetirementChartCard(retirement: retirement),
+            child: PlanChartCard(retirement: retirement),
           ),
         ),
       ),

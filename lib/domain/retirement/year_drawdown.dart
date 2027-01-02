@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:finances/domain/accounts/account_tax_treatment.dart';
 import 'package:finances/domain/retirement/retirement_savings.dart';
 import 'package:finances/domain/retirement/roth_savings.dart';
 import 'package:finances/domain/taxes/federal_income_tax.dart';
@@ -14,6 +15,25 @@ class const DrawdownYear({
   required final bool isPastPenaltyFreeAge,
   required final bool isRetired,
 });
+
+/// What one year's cash need, taxes included, took from each kind of savings.
+/// Money only moved, as in a Roth conversion, is not in it.
+class const SpentFromSavings({
+  final double taxable = 0,
+  final double traditional = 0,
+  final double roth = 0,
+}) {
+  static const _smallestDraw = 1.0;
+
+  /// The savings that paid the most; null when income covered the year.
+  AccountTaxTreatment? get mainSource {
+    final double most = math.max(taxable, math.max(traditional, roth));
+    if (most < _smallestDraw) return null;
+    if (most == taxable) return AccountTaxTreatment.taxable;
+    if (most == traditional) return AccountTaxTreatment.traditional;
+    return AccountTaxTreatment.roth;
+  }
+}
 
 /// How one year's cash need is drawn from savings, and the federal tax
 /// that drawing adds.
@@ -46,6 +66,7 @@ class YearDrawdown._({
   /// tax credit; negative when the credit is larger.
   required final double taxes,
   required final double rothConversion,
+  required final SpentFromSavings spentFromSavings,
 }) {
   /// Draws for [cashNeed] (negative is a surplus, saved to taxable) plus
   /// its taxes from [savings], which is left unchanged.
@@ -110,6 +131,7 @@ class YearDrawdown._({
       savingsAfter: chosen.savings,
       taxes: chosen.taxes,
       rothConversion: chosen.rothConversion,
+      spentFromSavings: chosen.spentFromSavings,
     );
   }
 }
@@ -169,6 +191,11 @@ class _Drawing({
       taxes: bill.total - taxAlreadyPaid,
       rothConversion: draws.rothConversion,
       wasPenalized: draws.penalized > 0,
+      spentFromSavings: SpentFromSavings(
+        taxable: draws.spentFromTaxable,
+        traditional: draws.spentFromTraditional,
+        roth: draws.spentFromRoth,
+      ),
     );
   }
 }
@@ -183,6 +210,9 @@ class _Draws({
   double longTermGains = 0;
   double penalized = 0;
   double rothConversion = 0;
+  double spentFromTaxable = 0;
+  double spentFromTraditional = 0;
+  double spentFromRoth = 0;
 
   /// Takes [outflow] from traditional: spent first from 59½, the required
   /// part left over saved to taxable, the rest converted. Returns the need
@@ -198,6 +228,7 @@ class _Draws({
     final double spent = year.isPastPenaltyFreeAge
         ? math.min(outflow, math.max(0, stillNeeded))
         : 0;
+    spentFromTraditional += spent;
     final double requiredLeftOver = math.max(0, requiredDistribution - spent);
     savings.taxable.deposit(requiredLeftOver);
     rothConversion = outflow - spent - requiredLeftOver;
@@ -227,12 +258,14 @@ class _Draws({
   double _sellTaxable(double need) {
     final double sold = math.min(need, math.max(0, savings.taxable.value));
     longTermGains += savings.taxable.sell(sold);
+    spentFromTaxable += sold;
     return need - sold;
   }
 
   double _takeTraditional(double need) {
     final double taken = math.min(need, math.max(0, savings.traditional));
     savings.traditional -= taken;
+    spentFromTraditional += taken;
     ordinaryIncome += taken;
     if (!year.isPastPenaltyFreeAge) penalized += taken;
     return need - taken;
@@ -241,6 +274,7 @@ class _Draws({
   double _takeRoth(double need, {required double upTo}) {
     final double taken = math.min(need, math.max(0, upTo));
     if (taken <= 0) return need;
+    spentFromRoth += taken;
     final RothWithdrawal withdrawal = savings.roth.withdraw(
       taken,
       taxYear: year.taxYear,
@@ -257,4 +291,5 @@ class const _DrawnYear({
   required final double taxes,
   required final double rothConversion,
   required final bool wasPenalized,
+  required final SpentFromSavings spentFromSavings,
 });

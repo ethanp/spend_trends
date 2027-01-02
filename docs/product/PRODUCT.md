@@ -83,7 +83,8 @@ change leaves the saved plan alone, and an option worth keeping can be saved as
 a scenario. Its answers are one modeled path, useful for comparing choices more
 than for promising a date.
 
-The main chart has two views. **Account totals** shows where the savings go.
+The main chart has two views. **Account totals** shows where the savings go,
+and stops at each [turning point](RULES.md#turning-points) to say what happens at that age.
 **Tax each year** answers one question: once retired, is it worth moving
 traditional money to Roth each year and paying the tax early? It draws the tax
 at every age both ways, then says which one wins, by how much, and whether it

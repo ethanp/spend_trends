@@ -34,14 +34,8 @@ class _PlanChartCardState() extends State<PlanChartCard> {
     return switch (_shown) {
       _PlanChart.accountTotals => RetirementChartCard(
         retirement: widget.retirement,
-        header: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: ELayout.spaceSm,
-          children: [
-            chartPicker,
-            Text('In today’s dollars', style: EText.caption),
-          ],
-        ),
+        chartPicker: chartPicker,
+        heading: Text('In today’s dollars', style: EText.caption),
       ),
       _PlanChart.taxEachYear => RothTaxByAgeCard(
         header: chartPicker,

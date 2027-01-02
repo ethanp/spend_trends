@@ -127,7 +127,9 @@ void main() {
     },
   );
 
-  testWidgetsAtScreenshotMoment('The year columns open what changed', (tester) async {
+  testWidgetsAtScreenshotMoment('The year columns open what changed', (
+    tester,
+  ) async {
     EScreenFixture.ethansIphone.apply(tester);
     try {
       await tester.pumpWidget(
@@ -142,20 +144,22 @@ void main() {
     }
   });
 
-  testWidgetsAtScreenshotMoment('Overview scrolls its last card clear of the phone tab bar', (
-    tester,
-  ) async {
-    EScreenFixture.ethansIphone.apply(tester);
-    try {
-      await tester.pumpWidget(
-        const _HouseholdApp(household: DiningHousehold.trip),
-      );
-      await tester.pumpAndSettle();
-      await expectPageEndClearsBottomBar(tester);
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-    }
-  }, tags: 'smoke');
+  testWidgetsAtScreenshotMoment(
+    'Overview scrolls its last card clear of the phone tab bar',
+    (tester) async {
+      EScreenFixture.ethansIphone.apply(tester);
+      try {
+        await tester.pumpWidget(
+          const _HouseholdApp(household: DiningHousehold.trip),
+        );
+        await tester.pumpAndSettle();
+        await expectPageEndClearsBottomBar(tester);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    },
+    tags: 'smoke',
+  );
 
   final screens = [
     EScreenFixture.ethansIphone,
@@ -166,7 +170,9 @@ void main() {
     for (final household in DiningHousehold.values) {
       final String name =
           '${household.name}_${screen.logicalSize.width.round()}';
-      testWidgetsAtScreenshotMoment('Overview to Dining and back $name', (tester) async {
+      testWidgetsAtScreenshotMoment('Overview to Dining and back $name', (
+        tester,
+      ) async {
         screen.apply(tester);
         try {
           await tester.pumpWidget(_HouseholdApp(household: household));
@@ -251,7 +257,10 @@ class const _HouseholdApp({required final DiningHousehold household})
     };
     final retirement = Retirement.fromLiveData(
       today: household.today,
-      assumptions: RetirementAssumptions(birthDate: DateTime(1990, 1, 1)),
+      assumptions: RetirementAssumptions(
+        birthDate: DateTime(1990, 1, 1),
+        retirementAge: 44,
+      ),
       accounts: household.accounts,
       ownedAssets: const [],
       transactions: household.transactions,

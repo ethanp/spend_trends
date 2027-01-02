@@ -37,6 +37,7 @@ Open **Recurring** in the sidebar, or under **More** on the phone. See subscript
 ## 4. Try a different future
 
 - **Plan**
+  - Step through the plan's turning points: retirement and each account running out, with the age, the balances and what pays for life next.
   - Inspect current resources, projected account totals, housing, income allocation, retirement timing and shortfalls.
   - Change personal, market and money assumptions. Explore sensitivity, sequence homes and rentals, adjust local spending, and see whether moving traditional money to Roth wins.
   - Compare an extra expense once or annually, estimate the budget gained by working longer, and switch, undo, save, update, rename or delete scenarios from a bar that stays below the assumptions.

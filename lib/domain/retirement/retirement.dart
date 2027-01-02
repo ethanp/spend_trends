@@ -54,6 +54,9 @@ class const RetirementYear({
   /// A move's costs this year: selling the old home, carrying it until it
   /// sells, buyer closing costs, and movers (0 without a move).
   final double moveCosts = 0,
+
+  /// What the year's costs took from savings, beyond [income].
+  final SpentFromSavings spentFromSavings = const SpentFromSavings(),
 }) extends SavingsBalances {
   double get netWorth => liquid + college + homeEquity;
 }
@@ -179,6 +182,11 @@ class Retirement({
 
   bool _lastsRetiringAt(int retirementAge) =>
       yearsRetiringAt(retirementAge).every((year) => year.liquid >= 0);
+
+  /// The simulated year of [RetirementAssumptions.retirementAge], the last one
+  /// worked; null when that is today's year or earlier, or past the plan's end.
+  RetirementYear? get plannedRetirementYear =>
+      years.where((year) => year.age == assumptions.retirementAge).firstOrNull;
 
   /// Whether some retirement age lasts to [RetirementAssumptions.endAge].
   /// When none does, [years] show the latest age in range as a best case
@@ -503,6 +511,7 @@ class _YearByYear({
           principalAndInterest +
           _home.escrowedTaxAndInsurance(principalAndInterest),
       moveCosts: move?.costs ?? 0,
+      spentFromSavings: drawdown.spentFromSavings,
     );
   }
 

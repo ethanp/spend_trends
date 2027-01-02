@@ -120,6 +120,21 @@ These are model assumptions. The output describes one simulated path.
 7. **Tax each year** compares no conversions with the best conversion bracket up to 24%: the one with the earliest FIRE age, then the most left to heirs, ties going to the lower bracket. Heirs pay tax on traditional money over ten years as a single filer with no other income. Taxable and Roth money passes free of tax. Differences to heirs under $1,000 read as even. Tax is net of the marketplace credit, so it can be below zero.
 8. A path lasts if every projected year has nonnegative liquid savings. The wider FIRE search considers the calendar-year age through end age minus one and can return no age. The search assumes delaying retirement cannot hurt solvency. A positive final net worth alone is insufficient.
 
+### Turning points
+
+The account totals chart, on Plan and Overview, marks the years when something changes and the age reached in each. Dragging across the chart, tapping it or the arrows stop only there. The legend then shows that year's projected balances, and the line stays until Clear brings today's back. If an assumption moves the year, the selected turning point moves with it.
+
+| Turning point | When |
+| --- | --- |
+| Today | Always |
+| Retire | The last year of work, or today when that age has passed. Left out when no retirement age lasts |
+| An account runs out | The year its balance ends under $1,000 after holding at least $10,000. If that happens more than once, the time it had held the most |
+| Savings run out | The first year liquid savings are below zero. Later years are debt, shown as $0, and add no more turning points |
+
+Changes in the same year share one stop. The line under the title names the savings that pay the most in the following year, or says that income covers it.
+
+For example, at 61 and retired on $50,000 a year with no growth, $200,000 of taxable savings runs out at 65, in the fourth year. From there the plan lives on traditional savings.
+
 **Previewing Dining.** Suppose live non-housing cost is $40,000 including $3,600 Dining. Treating the increase as temporary gives $40,000 − $3,600 + $1,200 = $37,600. Keeping it gives $40,000. A separate $200/month travel experiment instead adds $2,400 next year alone or every year. See [saving and recall](WORKFLOWS.md#try-a-plan).
 
 ## What this year means for the plan

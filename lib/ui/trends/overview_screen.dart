@@ -117,6 +117,6 @@ class const OverviewScreen({required final VoidCallback onExploreSelected})
       ? null
       : RetirementChartCard(
           retirement: retirement,
-          header: const ECardHeader(title: 'Financial plan (today’s dollars)'),
+          heading: const ECardHeader(title: 'Financial plan (today’s dollars)'),
         );
 }
