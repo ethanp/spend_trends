@@ -12,9 +12,11 @@ Orders with no mention of Whole Foods never leave Chrome.
 
 1. Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**
    and pick this folder.
-2. On the page that opens, enter the address of the Finances PostgREST (port
-   3006 on the home server), press **Save** and allow it.
-3. Press **Read now**.
+2. Copy its access key, from the Finances folder:
+   `node scripts/sign_amazon_order_reader_key.mjs | pbcopy`
+3. On the page that opens, enter the address of the Finances PostgREST (port
+   3006 on the home server), paste the key, press **Save** and allow it.
+4. Press **Read now**.
 
 After a change here, press the reload arrow on its card in `chrome://extensions`.
 
@@ -31,9 +33,11 @@ placed in"). Anything else is saved as a failure: `signedOut`, `pageNotLoaded`,
 toolbar icon shows "!" until a read works. What the server did not take is kept
 and sent again.
 
-The address, and later a key, are kept in Chrome's storage for the extension.
-Finances accepts requests without a key today. A key for it must only be able to
-write these two tables, never be the full `POWERSYNC_JWT_SECRET`.
+The address and the key are kept in Chrome's storage for the extension. The key
+can add and correct rows of these two tables and read back what it may write. It
+can delete nothing and reach no other table ([its role](../db/postgrest-roles.sql)).
+Finances still accepts requests without a key, but will stop: then a read fails to
+save until the key is entered, and is kept and sent once it is.
 
 ## Tests
 

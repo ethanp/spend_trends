@@ -25,6 +25,7 @@ user_code:
     - lib/domain/amazon_orders
     - lib/use_cases/amazon_orders
     - lib/ui/amazon_orders
+    - scripts/sign_amazon_order_reader_key.mjs
     - lib/data/repositories/whole_foods_orders_*
   Pull from the banks:
     - lib/data/simplefin
