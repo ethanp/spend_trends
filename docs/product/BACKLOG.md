@@ -6,6 +6,10 @@
 
 - **[Show what each Amazon charge bought](../iterations/amazon_items_on_charges.md).** An Amazon charge says only “Amazon.com”. It should show the items bought and what each cost, for all orders Amazon still lists. Needs one check of Amazon's pages before building.
 
+## Checks to make later
+
+- **The daily bank pull signs in.** Its code with signed tokens was shipped to the home server on January 1, 2027. After the 06:00 run on January 2, `docker compose logs postgrest-finances` in `~/infra` there should name the role `finances_with_token` for the run's requests, not `finances_without_token`. Check it before Finances requires tokens (feedback db4201d4): requiring them would stop a pull that is not signed in.
+
 ## What should the owner decide?
 
 1. **Recurring payments.** Should a person be able to confirm, split, dismiss or add a commitment before the first renewal? A regular café purchase can look like a subscription. A transfer might be a loan payment. The current [schedule](RULES.md#recurring-payments) keeps transfers visible but outside the estimate.
