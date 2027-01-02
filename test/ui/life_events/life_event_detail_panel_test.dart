@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  setUpAll(ETheme.loadAssetsForWidgetTests);
+  setUpAll(ETheme.loadFontsForWidgetTests);
 
   testWidgets(
     'a home lists its purchase and loan, with the note behind Notes',

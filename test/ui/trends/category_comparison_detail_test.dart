@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/trends/dining_household.dart';
 
 void main() {
-  setUpAll(ETheme.loadAssetsForWidgetTests);
+  setUpAll(ETheme.loadFontsForWidgetTests);
 
   for (final DiningHousehold household in DiningHousehold.values) {
     testWidgets('Dining explains the ${household.name} purchase pattern', (

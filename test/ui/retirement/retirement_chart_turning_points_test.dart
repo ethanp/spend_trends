@@ -51,7 +51,7 @@ const _emptied = 'Taxable savings run out';
 const _lastEmptied = 'Traditional savings run out';
 
 void main() {
-  setUpAll(ETheme.loadAssetsForWidgetTests);
+  setUpAll(ETheme.loadFontsForWidgetTests);
 
   final Finder chart = find.byType(EChart<int>);
   final Finder clear = find.text('Clear').hitTestable();
