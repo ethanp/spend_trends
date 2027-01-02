@@ -2,6 +2,10 @@
 
 [Specification](PRODUCT.md) · [Decisions](DECISIONS.md)
 
+## Requested improvements
+
+- **[Show what each Amazon charge bought](../iterations/amazon_items_on_charges.md).** An Amazon charge says only “Amazon.com”. It should show the items bought and what each cost, for all orders Amazon still lists. Needs one check of Amazon's pages before building.
+
 ## What should the owner decide?
 
 1. **Recurring payments.** Should a person be able to confirm, split, dismiss or add a commitment before the first renewal? A regular café purchase can look like a subscription. A transfer might be a loan payment. The current [schedule](RULES.md#recurring-payments) keeps transfers visible but outside the estimate.
