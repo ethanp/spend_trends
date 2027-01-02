@@ -124,13 +124,7 @@ void main() {
             await ref.watch(retirementProvider.future),
           ).tradeoff,
         ),
-        syncStatusDetailsProvider.overrideWithValue(
-          SyncStatusDetails(
-            phase: SyncPhase.synced,
-            caption: 'Synced',
-            connected: true,
-          ),
-        ),
+        syncFactsProvider.overrideWithValue(const SyncFacts(isConnected: true)),
         transactionsListProvider.overrideWith((ref) async => const []),
         categoriesListProvider.overrideWith((ref) async => const []),
         accountsMapProvider.overrideWith((ref) async => const {}),

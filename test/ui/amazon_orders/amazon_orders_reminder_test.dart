@@ -184,13 +184,7 @@ Future<void> _showFinances(
             rules: const [],
           ),
         ),
-        syncStatusDetailsProvider.overrideWithValue(
-          SyncStatusDetails(
-            phase: SyncPhase.synced,
-            caption: 'Synced',
-            connected: true,
-          ),
-        ),
+        syncFactsProvider.overrideWithValue(const SyncFacts(isConnected: true)),
       ],
       child: app,
     ),

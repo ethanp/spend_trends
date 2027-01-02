@@ -362,13 +362,7 @@ class const _HouseholdApp({required final DiningHousehold household})
             lifeEvents: household.lifeEvents,
           ),
         ),
-        syncStatusDetailsProvider.overrideWithValue(
-          SyncStatusDetails(
-            phase: SyncPhase.synced,
-            caption: 'Synced',
-            connected: true,
-          ),
-        ),
+        syncFactsProvider.overrideWithValue(const SyncFacts(isConnected: true)),
       ],
       child: MaterialApp(
         theme: ETheme.material3Dark,
