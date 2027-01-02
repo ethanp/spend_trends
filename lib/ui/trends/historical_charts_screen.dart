@@ -135,10 +135,10 @@ class const HistoricalChartsScreen() extends ConsumerWidget {
   }
 
   static Widget? _rangeScrubber(TrendsChartBundle bundle) {
-    final DateTimeRange? chartedDateRange = bundle.chartedDateRange;
-    if (chartedDateRange == null) return null;
+    final EChartHistory? chartHistory = bundle.chartHistory;
+    if (chartHistory == null) return null;
     return TrendRangeScrubber(
-      chartedDateRange: chartedDateRange,
+      chartHistory: chartHistory,
       cashFlowLines: TrendRangeScrubber.cashFlowLinesFrom(bundle.cashFlows),
     );
   }

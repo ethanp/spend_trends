@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:finances/ui/trends/category_trend_series.dart';
 
@@ -18,7 +18,7 @@ class const TrendsChartBundle({
       categorySpend.isEmpty && cashFlows.isEmpty && netWorth.isEmpty;
 
   /// First to last plotted day across every Trends chart.
-  DateTimeRange? get chartedDateRange {
+  EChartHistory? get chartHistory {
     DateTime? earliest;
     DateTime? latest;
     for (final series in [...cashFlows, ...netWorth, ...categorySpend]) {
@@ -33,6 +33,9 @@ class const TrendsChartBundle({
     if (earliest == null || latest == null || !earliest.isBefore(latest)) {
       return null;
     }
-    return DateTimeRange(start: earliest, end: latest);
+    return EChartHistory(
+      firstDay: earliest.calendarDay,
+      lastDay: latest.calendarDay,
+    );
   }
 }

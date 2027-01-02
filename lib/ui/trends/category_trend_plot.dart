@@ -111,14 +111,17 @@ class CategoryTrendPlot._({
     if (visibleRange == null) {
       return DateTimeRange(start: firstDate, end: lastDate);
     }
-    final start = visibleRange.start.isAfter(firstDate)
-        ? visibleRange.start
+    final start = visibleRange.axisStart.isAfter(firstDate)
+        ? visibleRange.axisStart
         : firstDate;
-    final end = visibleRange.end.isBefore(lastDate)
-        ? visibleRange.end
+    final end = visibleRange.axisEnd.isBefore(lastDate)
+        ? visibleRange.axisEnd
         : lastDate;
     if (!start.isBefore(end)) {
-      return DateTimeRange(start: visibleRange.start, end: visibleRange.end);
+      return DateTimeRange(
+        start: visibleRange.axisStart,
+        end: visibleRange.axisEnd,
+      );
     }
     return DateTimeRange(start: start, end: end);
   }

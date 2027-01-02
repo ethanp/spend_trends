@@ -1,5 +1,6 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finances/ui/trends/category_trend_plot.dart';
 import 'package:finances/domain/trends/category_trend_point.dart';
@@ -102,8 +103,8 @@ void main() {
         size: plotSize,
         seriesList: [rising],
         visibleRange: EChartVisibleRange(
-          start: DateTime(2024, 1, 1),
-          end: DateTime(2024, 2, 1),
+          start: CalendarDay.of(2024, 1, 1),
+          end: CalendarDay.of(2024, 2, 1),
         ),
       );
       expect(plot.chart.start, DateTime(2024, 1, 1));
@@ -116,8 +117,8 @@ void main() {
         size: plotSize,
         seriesList: [rising],
         visibleRange: EChartVisibleRange(
-          start: DateTime(2020, 1, 1),
-          end: DateTime(2024, 2, 1),
+          start: CalendarDay.of(2020, 1, 1),
+          end: CalendarDay.of(2024, 2, 1),
         ),
       );
       expect(plot.chart.start, DateTime(2024, 1, 1));
@@ -133,8 +134,8 @@ void main() {
         size: plotSize,
         seriesList: [earlier],
         visibleRange: EChartVisibleRange(
-          start: DateTime(2024, 1, 1),
-          end: DateTime(2024, 2, 1),
+          start: CalendarDay.of(2024, 1, 1),
+          end: CalendarDay.of(2024, 2, 1),
         ),
       );
       expect(plot.drawableSeries, isEmpty);

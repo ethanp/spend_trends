@@ -10,7 +10,7 @@ import 'trends_providers.dart';
 /// All-history miniature of income, spending and savings; the dragged window
 /// narrows every Trends chart.
 class const TrendRangeScrubber({
-  required final DateTimeRange chartedDateRange,
+  required final EChartHistory chartHistory,
   required final List<EChartAllTimeRangeLine> cashFlowLines,
 }) extends ConsumerWidget {
   static const _height = 44.0;
@@ -40,19 +40,12 @@ class const TrendRangeScrubber({
       trendVisibleRangeProvider,
     );
     return EChartAllTimeRangeScrubber(
-      rangeStart: chartedDateRange.start,
-      rangeEnd: chartedDateRange.end,
+      history: chartHistory,
       lines: cashFlowLines,
       height: _height,
-      visible:
-          visibleRange?.clampedTo(
-            earliest: chartedDateRange.start,
-            latest: chartedDateRange.end,
-          ) ??
-          EChartVisibleRange(
-            start: chartedDateRange.start,
-            end: chartedDateRange.end,
-          ),
+      visible: visibleRange == null
+          ? chartHistory.all
+          : chartHistory.fitting(visibleRange),
       onVisibleRangeChanged: ref
           .read(trendVisibleRangeProvider.notifier)
           .setVisibleRange,
