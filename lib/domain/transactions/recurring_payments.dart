@@ -91,11 +91,23 @@ class RecurringPayments({
     accounts.values,
   );
   late final List<RecurringPayment> payments = _ongoingPayments();
+
+  /// Payments with a clear schedule: the ones the estimate adds up.
+  late final List<RecurringPayment> bills = [
+    for (final payment in payments)
+      if (!payment.needsReview) payment,
+  ];
   late final int annualCents = payments.fold<int>(
     0,
     (sum, payment) => sum + payment.annualCents,
   );
   int get monthlyCents => (annualCents / 12).round();
+
+  /// Works out everything now that is otherwise worked out when first read.
+  void findAll() {
+    bills;
+    annualCents;
+  }
 
   List<RecurringPayment> _ongoingPayments() {
     final CalendarDay? end = through;

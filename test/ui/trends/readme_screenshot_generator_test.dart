@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_ui/testing.dart';
@@ -16,6 +17,7 @@ import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/domain/retirement/retirement_assumptions.dart';
 import 'package:finances/domain/trends/spending_comparison.dart';
 import 'package:finances/ui/activity/activity_browse_data_provider.dart';
+import 'package:finances/ui/banks/connection_status.dart';
 import 'package:finances/ui/finance_navigation.dart';
 import 'package:finances/ui/life_events/life_event_comparison_screen.dart';
 import 'package:finances/ui/life_events/life_timeline_down.dart';
@@ -25,6 +27,8 @@ import 'package:finances/ui/retirement/retirement_chart_card.dart';
 import 'package:finances/ui/retirement/spending_preview_screen.dart';
 import 'package:finances/domain/retirement/spending_preview.dart';
 import 'package:finances/ui/retirement/retirement_providers.dart';
+import 'package:finances/domain/transactions/recurring_payments.dart';
+import 'package:finances/ui/recurring/recurring_payments_screen.dart';
 import 'package:finances/ui/trends/build_trends_charts.dart';
 import 'package:finances/ui/trends/spending_comparison_provider.dart';
 import 'package:finances/ui/trends/trends_providers.dart';
@@ -296,12 +300,28 @@ class const _HouseholdApp({required final DiningHousehold household})
             accounts: household.accounts,
           ),
         ),
+        connectionStatusProvider.overrideWith(
+          (ref) async => ConnectionStatus(
+            isConnected: true,
+            fromEnv: false,
+            accounts: household.accounts,
+            errors: const [],
+            lastSyncedAt: clock.now(),
+          ),
+        ),
         spendingVerdictsProvider.overrideWith((ref) async* {
           yield const [];
         }),
         retirementScenariosProvider.overrideWith((ref) async* {
           yield const [];
         }),
+        recurringPaymentsProvider.overrideWith(
+          (ref) async => RecurringPayments(
+            transactions: household.transactions,
+            accounts: accounts,
+            today: household.today.calendarDay,
+          ),
+        ),
         activityBrowseDataProvider.overrideWith(
           (ref) async => ActivityBrowseData(
             transactions: household.transactions,

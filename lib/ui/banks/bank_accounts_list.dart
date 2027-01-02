@@ -6,7 +6,6 @@ import 'package:finances/ui/banks/bank_account_balance_row.dart';
 import 'package:finances/ui/banks/bank_accounts_by_institution.dart';
 import 'package:finances/ui/banks/bank_institution_header.dart';
 import 'package:finances/data/simplefin/simplefin_models.dart';
-import 'package:finances/data/repositories/simplefin_pull_history.dart';
 import 'package:finances/ui/theme/finance_colors.dart';
 
 import 'connection_status.dart';
@@ -66,13 +65,7 @@ class _BankAccountsListState() extends ConsumerState<BankAccountsList> {
     final finished = status.latestFinishedPull;
     if (finished == null) return '';
 
-    if (finished.status == SimpleFinPullStatus.failed) {
-      final lastSuccess = status.lastSyncedAt;
-      final failedAt = finished.finishedAt ?? finished.startedAt;
-      if (lastSuccess == null || failedAt.isAfter(lastSuccess)) {
-        return ' · last pull failed';
-      }
-    }
+    if (status.lastPullFailed) return ' · last pull failed';
 
     if (finished.isPartialSuccess) {
       final count = finished.issueAccountCount;

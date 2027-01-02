@@ -26,10 +26,8 @@ class const SimpleFinAuthRequiredCard({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final acknowledged = ref.watch(acknowledgedSimpleFinAuthBanksProvider);
-    final names = [
-      for (final name in SimpleFinAuthConnections.fromErrors(errors).names)
-        if (!acknowledged.contains(name.toLowerCase())) name,
-    ];
+    final List<String> names = SimpleFinAuthConnections.fromErrors(errors)
+        .unacknowledged(acknowledged);
     if (names.isEmpty) return const SizedBox.shrink();
     return EErrorCard(
       title: 'Auth required',

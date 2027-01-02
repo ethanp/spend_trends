@@ -14,7 +14,8 @@ import 'package:finances/ui/widgets/app_primary_button.dart';
 
 import 'categories_providers.dart';
 
-class const CategoriesScreen() extends ConsumerWidget {
+class const CategoriesScreen({final VoidCallback? onBack})
+    extends ConsumerWidget {
   static const _rightPaneWidth = 640.0;
 
   @override
@@ -26,7 +27,9 @@ class const CategoriesScreen() extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       appBar: EAppHeader(
         title: 'Categories',
-        leading: const ESyncPhaseIcon(),
+        leading: onBack == null
+            ? const ESyncPhaseIcon()
+            : BackButton(onPressed: onBack),
         automaticallyImplyLeading: false,
         actions: [
           IconButton(

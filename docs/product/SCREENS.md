@@ -41,7 +41,7 @@ about it.
 
 ## Plan and management
 
-At 720 logical pixels and up, the sidebar lists all destinations. Narrower screens have Overview, Explore, Plan, Events, Activity and More. More opens Recurring, Banks, Categories and Settings. Re-selecting the active destination returns its navigation stack to the root.
+At 720 logical pixels and up, the sidebar lists all destinations. Narrower screens have Overview, Explore, Plan, Events, Activity and More. More is a page with a card for Recurring, Banks, Categories and Settings. Each says how it stands before you open it: the estimated monthly total, when the banks last updated or which need a sign-in, and how many charges have no category. The back arrow, or More again, returns to the cards. Re-selecting the active destination returns its navigation stack to the root.
 
 | Destination | What to inspect or change | Screenshot |
 | --- | --- | --- |

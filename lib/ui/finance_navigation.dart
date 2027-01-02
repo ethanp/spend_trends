@@ -5,6 +5,8 @@ import 'activity/activity_screen.dart';
 import 'banks/banks_screen.dart';
 import 'categories/categories_screen.dart';
 import 'life_events/life_events_screen.dart';
+import 'more/destination_summaries.dart';
+import 'more/more_screen.dart';
 import 'recurring/recurring_payments_screen.dart';
 import 'retirement/retirement_screen.dart';
 import 'settings/settings_screen.dart';
@@ -16,6 +18,7 @@ enum _Destination(
   final String label,
   final IconData icon, {
   final bool onPhoneBar = true,
+  final bool inSidebar = true,
   final String? phoneLabel,
 
   /// Widest the screen grows before it sits centered beside the sidebar.
@@ -26,6 +29,12 @@ enum _Destination(
   plan('Plan', Icons.trending_up),
   events('Life Events', Icons.flag_outlined, phoneLabel: 'Events'),
   activity('Activity', Icons.receipt_long_outlined),
+  more(
+    'More',
+    Icons.more_horiz,
+    inSidebar: false,
+    columnWidth: _Destination.readingColumnWidth,
+  ),
   recurring(
     'Recurring',
     Icons.event_repeat_outlined,
@@ -87,28 +96,53 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
     );
   }
 
-  Widget _root(_Destination destination) => switch (destination) {
-    _Destination.overview => OverviewScreen(
-      onExploreSelected: _exploreSelection,
-    ),
-    _Destination.explore => ExploreScreen(
-      showSelectedCategoryFirst: _showCategoryFirst,
-      onActivitySelected: _openComparisonActivity,
-      onBack: () => _show(_exploreOrigin),
-    ),
-    _Destination.plan => const RetirementScreen(),
-    _Destination.activity => const ActivityScreen(),
-    _Destination.recurring => const RecurringPaymentsScreen(),
-    _Destination.banks => const BanksScreen(),
-    _Destination.events => const LifeEventsScreen(),
-    _Destination.categories => const CategoriesScreen(),
-    _Destination.settings => const SettingsScreen(),
-  };
+  Widget _root(BuildContext context, _Destination destination) {
+    final VoidCallback? backToMore = _showsSidebar(context)
+        ? null
+        : () => _show(_Destination.more);
+    return switch (destination) {
+      _Destination.overview => OverviewScreen(
+        onExploreSelected: _exploreSelection,
+      ),
+      _Destination.explore => ExploreScreen(
+        showSelectedCategoryFirst: _showCategoryFirst,
+        onActivitySelected: _openComparisonActivity,
+        onBack: () => _show(_exploreOrigin),
+      ),
+      _Destination.plan => const RetirementScreen(),
+      _Destination.activity => const ActivityScreen(),
+      _Destination.more => _moreScreen(),
+      _Destination.recurring => RecurringPaymentsScreen(onBack: backToMore),
+      _Destination.banks => BanksScreen(onBack: backToMore),
+      _Destination.events => const LifeEventsScreen(),
+      _Destination.categories => CategoriesScreen(onBack: backToMore),
+      _Destination.settings => SettingsScreen(onBack: backToMore),
+    };
+  }
+
+  Widget _moreScreen() => MoreScreen(
+    cards: [
+      for (final (destination, summary) in const [
+        (_Destination.recurring, RecurringSummary()),
+        (_Destination.banks, BanksSummary()),
+        (_Destination.categories, CategoriesSummary()),
+        (_Destination.settings, SettingsSummary()),
+      ])
+        MoreDestinationCard(
+          icon: destination.icon,
+          title: destination.label,
+          summary: summary,
+          onSelected: () => _show(destination),
+        ),
+    ],
+  );
+
+  bool _showsSidebar(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= 720;
 
   @override
   Widget build(BuildContext context) {
-    final double width = MediaQuery.sizeOf(context).width;
-    final bool sidebar = width >= 720;
+    final bool sidebar = _showsSidebar(context);
     final double railWidth = sidebar ? 174 : 0;
     return EScaffoldShell(
       contentMaxWidth: double.infinity,
@@ -146,7 +180,7 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
       key: key,
       onGenerateRoute: (settings) => MaterialPageRoute<void>(
         settings: settings,
-        builder: (_) => _root(destination),
+        builder: (context) => _root(context, destination),
       ),
     );
   }
@@ -159,45 +193,12 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
       tabs: [
         for (final item in primary)
           ETab(icon: item.icon, label: item.phoneLabel ?? item.label),
-        const ETab(icon: Icons.more_horiz, label: 'More'),
       ],
-      selectedIndex: _active.onPhoneBar
-          ? primary.indexOf(_active)
-          : primary.length,
-      onSelected: (index) {
-        if (index == primary.length) {
-          _showManagementMenu();
-          return;
-        }
-        _show(primary[index]);
-      },
-    );
-  }
-
-  Future<void> _showManagementMenu() async {
-    final _Destination? destination = await showModalBottomSheet<_Destination>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final item in _Destination.values.where(
-                (item) => !item.onPhoneBar,
-              ))
-                ListTile(
-                  leading: Icon(item.icon),
-                  title: Text(item.label),
-                  selected: _active == item,
-                  onTap: () => Navigator.pop(context, item),
-                ),
-            ],
-          ),
-        ),
+      selectedIndex: primary.indexOf(
+        _active.onPhoneBar ? _active : _Destination.more,
       ),
+      onSelected: (index) => _show(primary[index]),
     );
-    if (mounted && destination != null) _show(destination);
   }
 
   Widget _sidebar() => DecoratedBox(
@@ -209,7 +210,9 @@ class _FinanceNavigationState() extends State<FinanceNavigation> {
       child: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 18),
         children: [
-          for (final item in _Destination.values) ...[
+          for (final item in _Destination.values.where(
+            (item) => item.inSidebar,
+          )) ...[
             if (item == _Destination.banks) const Divider(height: 32),
             _sidebarItem(item),
           ],

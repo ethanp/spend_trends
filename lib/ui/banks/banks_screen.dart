@@ -15,7 +15,8 @@ import 'package:finances/data/repositories/owned_assets_repository.dart';
 import 'connection_status.dart';
 
 /// Everyday SimpleFIN connect / accounts / sync.
-class const BanksScreen() extends ConsumerStatefulWidget {
+class const BanksScreen({final VoidCallback? onBack})
+    extends ConsumerStatefulWidget {
   @override
   ConsumerState<BanksScreen> createState() => _BanksScreenState();
 }
@@ -38,9 +39,11 @@ class _BanksScreenState() extends ConsumerState<BanksScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: const EAppHeader(
+      appBar: EAppHeader(
         title: 'Banks',
-        leading: ESyncPhaseIcon(),
+        leading: widget.onBack == null
+            ? const ESyncPhaseIcon()
+            : BackButton(onPressed: widget.onBack),
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(

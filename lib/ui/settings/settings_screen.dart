@@ -9,14 +9,17 @@ import 'package:finances/ui/settings/remove_duplicate_transactions_tile.dart';
 import 'package:finances/ui/settings/settings_action_row.dart';
 import 'package:finances/ui/settings/sync_status_tile.dart';
 
-class const SettingsScreen() extends ConsumerWidget {
+class const SettingsScreen({final VoidCallback? onBack})
+    extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: const EAppHeader(
+      appBar: EAppHeader(
         title: 'Settings',
-        leading: ESyncPhaseIcon(),
+        leading: onBack == null
+            ? const ESyncPhaseIcon()
+            : BackButton(onPressed: onBack),
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(

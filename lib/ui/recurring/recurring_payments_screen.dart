@@ -1,40 +1,62 @@
+import 'dart:isolate';
+
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
+import 'package:finances/domain/accounts/account.dart';
 import 'package:finances/domain/transactions/recurring_payments.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/ui/activity/activity_browse_data_provider.dart';
 import 'package:finances/ui/trends/spending_comparison_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-final recurringPaymentsProvider = Provider<AsyncValue<RecurringPayments>>((
+/// Found off the main isolate: reading the whole history takes long enough to
+/// hold up the More page and this screen as they open.
+final recurringPaymentsProvider = FutureProvider<RecurringPayments>((
   ref,
-) {
+) async {
   final CalendarDay today = ref.watch(comparisonTodayProvider);
-  return ref
-      .watch(activityBrowseDataProvider)
-      .whenData(
-        (data) => RecurringPayments(
-          transactions: data.transactions,
-          accounts: data.accounts,
-          today: today,
-        ),
-      );
+  final ActivityBrowseData browseData = await ref.watch(
+    activityBrowseDataProvider.future,
+  );
+  return _findOffMainIsolate(
+    transactions: browseData.transactions,
+    accounts: browseData.accounts,
+    today: today,
+  );
 });
 
-class const RecurringPaymentsScreen() extends ConsumerWidget {
+// Apart from the provider so the isolate's closure does not capture its ref.
+Future<RecurringPayments> _findOffMainIsolate({
+  required List<BankTransaction> transactions,
+  required Map<String, Account> accounts,
+  required CalendarDay today,
+}) => Isolate.run(
+  () => RecurringPayments(
+    transactions: transactions,
+    accounts: accounts,
+    today: today,
+  )..findAll(),
+);
+
+class const RecurringPaymentsScreen({final VoidCallback? onBack})
+    extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     backgroundColor: Colors.transparent,
-    appBar: const EAppHeader(
+    appBar: EAppHeader(
       title: 'Recurring payments',
-      leading: ESyncPhaseIcon(),
+      leading: onBack == null
+          ? const ESyncPhaseIcon()
+          : BackButton(onPressed: onBack),
       automaticallyImplyLeading: false,
     ),
     body: ref
         .watch(recurringPaymentsProvider)
         .when(
+          skipLoadingOnReload: true,
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) => ELoadErrorView(
             screenName: 'Recurring payments',
@@ -46,9 +68,7 @@ class const RecurringPaymentsScreen() extends ConsumerWidget {
   );
 
   Widget _schedule(RecurringPayments schedule) {
-    final bills = schedule.payments
-        .where((payment) => !payment.needsReview)
-        .toList();
+    final List<RecurringPayment> bills = schedule.bills;
     final review = schedule.payments
         .where((payment) => payment.needsReview)
         .toList();

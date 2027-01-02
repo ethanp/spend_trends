@@ -9,6 +9,7 @@ The suites below passed during the initial review and the Recurring payments cha
 | [Rules](../test/domain/categories/rule_match_index_test.dart) | Match priority, retargeting, Leave out of plan and deletion |
 | [Preview](../test/domain/retirement/spending_preview_test.dart) | Embedded expense, extra travel, shortfall and two more years |
 | [Dining detail](../test/ui/trends/category_comparison_detail_test.dart) | Both explanations appear in the rendered detail |
+| [More](../test/ui/more/more_screen_test.dart) | Each card's figures, what needs attention, the way back, and no More in the sidebar |
 | [Household journeys and screenshots](../test/ui/trends/readme_screenshot_generator_test.dart) | Navigation, resize, cancellation and three widths |
 
 Recheck from the repository root with these commands. The last includes the normally skipped image comparisons. Review any mismatches before updating images.

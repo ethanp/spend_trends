@@ -16,7 +16,15 @@ class const ConnectionStatus({
   final DateTime? lastSyncedAt,
   final SimpleFinPullRecord? latestFinishedPull,
   final SimpleFinPullRecord? latestRunningPull,
-});
+}) {
+  /// Whether nothing has been pulled successfully since the newest failure.
+  bool get lastPullFailed {
+    final SimpleFinPullRecord? finished = latestFinishedPull;
+    if (finished?.status != SimpleFinPullStatus.failed) return false;
+    return lastSyncedAt == null ||
+        (finished!.finishedAt ?? finished.startedAt).isAfter(lastSyncedAt!);
+  }
+}
 
 final connectionStatusProvider = FutureProvider<ConnectionStatus>((ref) async {
   ref.watch(spendDataChangedProvider);

@@ -46,6 +46,12 @@ class SimpleFinAuthConnections.fromErrors(List<SimpleFinError> errors) {
 
   bool get isEmpty => names.isEmpty;
 
+  /// Names left once [acknowledgedNames] (lowercase) are taken out.
+  List<String> unacknowledged(Set<String> acknowledgedNames) => [
+    for (final name in names)
+      if (!acknowledgedNames.contains(name.toLowerCase())) name,
+  ];
+
   static List<String> _uniqueNames(List<SimpleFinError> errors) {
     final names = <String>[];
     final seen = <String>{};
