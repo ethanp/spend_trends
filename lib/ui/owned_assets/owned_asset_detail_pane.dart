@@ -165,7 +165,7 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
           if (canDelete)
             IconButton(
               tooltip: 'Remove this valuation',
-              onPressed: () => _deleteValuation(context, ref, valuation),
+              onPressed: () => _deleteValuation(ref, valuation),
               icon: const Icon(Icons.close, size: 18),
             ),
         ],
@@ -174,17 +174,13 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
   }
 
   Future<void> _deleteValuation(
-    BuildContext context,
     WidgetRef ref,
     OwnedAssetValuation valuation,
   ) async {
-    try {
+    await errorBus.attempt('Delete valuation', () async {
       final repository = await ref.read(ownedAssetsRepositoryProvider.future);
       await repository.deleteValuation(valuation.id);
-    } catch (error) {
-      if (!context.mounted) return;
-      context.textSnackBar('$error');
-    }
+    });
   }
 
   Future<void> _confirmDelete(

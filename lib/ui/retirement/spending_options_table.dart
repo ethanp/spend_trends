@@ -166,7 +166,7 @@ class _SpendingOptionsTableState() extends ConsumerState<SpendingOptionsTable> {
 
   Future<void> _saveScenario(String name, Retirement option) async {
     setState(() => _saving = true);
-    try {
+    final bool isSaved = await errorBus.attempt('Save scenario', () async {
       final RetirementScenario scenario = RetirementScenario.fromRetirement(
         id: const Uuid().v4(),
         note: widget.preview.category != null
@@ -179,11 +179,9 @@ class _SpendingOptionsTableState() extends ConsumerState<SpendingOptionsTable> {
         retirementScenariosRepositoryProvider.future,
       );
       await repository.saveScenario(scenario);
-      if (mounted) context.textSnackBar('Saved to Plan scenarios.');
-    } catch (error) {
-      if (mounted) context.textSnackBar('Could not save scenario. $error');
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    });
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (isSaved) context.textSnackBar('Saved to Plan scenarios.');
   }
 }

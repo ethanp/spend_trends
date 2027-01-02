@@ -62,7 +62,7 @@ class const ManualAccountBalances({
         IconButton(
           tooltip: 'Remove this balance',
           visualDensity: VisualDensity.compact,
-          onPressed: () => _deleteBalance(context, ref, snapshot),
+          onPressed: () => _deleteBalance(ref, snapshot),
           icon: const Icon(Icons.close, size: 16),
         ),
       ],
@@ -70,20 +70,16 @@ class const ManualAccountBalances({
   }
 
   Future<void> _deleteBalance(
-    BuildContext context,
     WidgetRef ref,
     AccountBalanceSnapshot snapshot,
   ) async {
     final spendDataChanged = ref.read(spendDataChangedProvider.notifier);
-    try {
+    await errorBus.attempt('Delete balance', () async {
       final ManualAccounts manualAccounts = await ref.read(
         manualAccountsProvider.future,
       );
       await manualAccounts.deleteBalance(snapshot);
       spendDataChanged.notify();
-    } catch (error) {
-      if (!context.mounted) return;
-      context.textSnackBar('$error');
-    }
+    });
   }
 }
