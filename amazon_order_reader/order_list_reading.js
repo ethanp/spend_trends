@@ -10,6 +10,7 @@ const pageLimit = 40;
 /**
  * Resolves to `{ outcome, orders, orderCountOnAmazon, pages }`. Outcomes:
  * - `read`: as many orders as Amazon counts.
+ * - `robotCheck`: Amazon asks whether a person is there. Only a person answers.
  * - `signedOut`: Amazon asks for sign-in.
  * - `pageNotLoaded`: the page showed no text in time.
  * - `pageChanged`: the count, dates or totals are not where they were.
@@ -38,6 +39,7 @@ export async function readOrderList({ openPage, readPage, pause }) {
         readPage, pause, firstOrderOnPreviousPage, orderCountOnAmazon, startIndex: pageIndex * ordersPerPage,
       });
       pages.push({ pageIndex, attempt, seconds, path: page?.path ?? null, orders: page?.orders.length ?? 0 });
+      if (page?.isRobotCheck) return finishedWith('robotCheck');
       if (page?.path.startsWith('/ap/')) return finishedWith('signedOut');
       if (!page || page.textLength === 0) {
         if (attempt === attemptsPerPage) return finishedWith('pageNotLoaded');
@@ -46,10 +48,8 @@ export async function readOrderList({ openPage, readPage, pause }) {
       orderCountOnAmazon = page.orderCountOnAmazon ?? orderCountOnAmazon;
       for (const order of page.orders) orders.set(order.number, order);
       // Later pages may show no count, but the first must.
-      if (orderCountOnAmazon === null) {
-        if (attempt === attemptsPerPage) return finishedWith('pageChanged');
-        continue;
-      }
+      // Not loaded again: it may be a robot check that was not recognized.
+      if (orderCountOnAmazon === null) return finishedWith('pageChanged');
       const isComplete = orders.size >= Math.min(orderCountOnAmazon, (pageIndex + 1) * ordersPerPage);
       if (isComplete) {
         firstOrderOnPreviousPage = page.orders[0]?.number;
@@ -79,7 +79,7 @@ async function readPageOnceComplete({ readPage, pause, firstOrderOnPreviousPage,
     const latestRead = await readPage();
     if (!latestRead) continue;
     page = { ...latestRead, orders: latestRead.orders.filter((order) => order.date) };
-    if (page.path.startsWith('/ap/')) return { page, seconds };
+    if (page.isRobotCheck || page.path.startsWith('/ap/')) return { page, seconds };
     const isPreviousPage =
       firstOrderOnPreviousPage !== undefined && page.orders[0]?.number === firstOrderOnPreviousPage;
     if (isPreviousPage) {

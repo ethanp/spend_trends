@@ -28,9 +28,16 @@ After a change here, press the reload arrow on its card in `chrome://extensions`
 | `amazon_order_reads` | When a read ended and its outcome |
 
 A read counts only when it found as many orders as Amazon prints ("61 orders
-placed in"). Anything else is saved as a failure: `signedOut`, `pageNotLoaded`,
-`pageChanged` or `ordersMissing`. The next try is three hours later, and the
-toolbar icon shows "!" until a read works. What the server did not take is kept
+placed in"). Anything else is saved as a failure, and the toolbar icon shows "!"
+until a read works:
+
+| Outcome | Next try by itself |
+|---|---|
+| `robotCheck`: Amazon asks whether a person is there | None. Complete the check on Amazon, then press **Read now** |
+| `pageChanged`: no order count, dates or totals, or a robot check that was not recognized | A day later |
+| `signedOut`, `pageNotLoaded`, `ordersMissing` | Three hours later |
+
+Never make it answer or avoid a robot check. What the server did not take is kept
 and sent again.
 
 The address and the key are kept in Chrome's storage for the extension. The key

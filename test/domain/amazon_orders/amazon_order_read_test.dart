@@ -30,6 +30,7 @@ void main() {
 
   test('every other outcome, an unknown one included, is a failed read', () {
     for (final outcome in [
+      'robotCheck',
       'signedOut',
       'pageNotLoaded',
       'pageChanged',
@@ -41,6 +42,10 @@ void main() {
     expect(
       reading('signedOut').howToRunExtension,
       startsWith('Sign in to Amazon in Chrome'),
+    );
+    expect(
+      reading('robotCheck').howToRunExtension,
+      contains('complete the check'),
     );
   });
 }

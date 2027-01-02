@@ -39,7 +39,7 @@ flowchart TD
 
 ### Keep Amazon orders read
 
-Chrome reads the orders by itself once a day while it is open, without Finances running. **Banks → Whole Foods orders** says when. When reading fails (signed out of Amazon, a page that did not load or changed, fewer orders than Amazon counts) or the last good read is more than three days old, a reminder appears on Activity and Banks, and on the Banks card under More. Press **Read now** in the extension to clear it, after signing in to Amazon if it says so. [Matching](RULES.md#whole-foods-orders-charged-through-amazon) · [Installing the extension](../../amazon_order_reader/README.md)
+Chrome reads the orders by itself once a day while it is open, without Finances running. **Banks → Whole Foods orders** says when. When reading fails (signed out of Amazon, a page that did not load or changed, fewer orders than Amazon counts) or the last good read is more than three days old, a reminder appears on Activity and Banks, and on the Banks card under More. Press **Read now** in the extension to clear it, after signing in to Amazon if it says so. When Amazon asks for a robot check, the daily reading stops until you complete the check on Amazon and press **Read now**. [Matching](RULES.md#whole-foods-orders-charged-through-amazon) · [Installing the extension](../../amazon_order_reader/README.md)
 
 ## Fill gaps and remove duplicates
 

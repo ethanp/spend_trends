@@ -9,6 +9,9 @@ const alarmName = 'check whether orders are due';
 const minutesBetweenChecks = 30;
 /** After a failed read, such as signed out. */
 const hoursBeforeRetry = 3;
+/** A page that looks different stays so for a while, and may be a robot check
+ * that was not recognized. */
+const hoursBeforeRetryOfChangedPage = 24;
 
 /** One read at a time: the tab it uses is shared. */
 let readInProgress = null;
@@ -39,9 +42,13 @@ chrome.runtime.onMessage.addListener((message) => {
 });
 
 async function isReadDue() {
-  const { lastGoodReadAt, lastAttemptAt } = await chrome.storage.local.get({ lastGoodReadAt: 0, lastAttemptAt: 0 });
+  const { lastGoodReadAt, lastAttemptAt, lastReport } =
+    await chrome.storage.local.get({ lastGoodReadAt: 0, lastAttemptAt: 0, lastReport: null });
+  // Amazon wants a person, so nothing opens it until one presses "Read now".
+  if (lastReport?.outcome === 'robotCheck') return false;
+  const hoursToWait = lastReport?.outcome === 'pageChanged' ? hoursBeforeRetryOfChangedPage : hoursBeforeRetry;
   const readToday = new Date(lastGoodReadAt).toDateString() === new Date().toDateString();
-  return !readToday && Date.now() - lastAttemptAt >= hoursBeforeRetry * 3_600_000;
+  return !readToday && Date.now() - lastAttemptAt >= hoursToWait * 3_600_000;
 }
 
 function readOrders() {

@@ -35,11 +35,19 @@ globalThis.readOrdersOnPage = () => {
   }
   const visibleText = document.body.innerText;
   const countText = visibleText.match(/([\d,]+)\s+orders?\s+placed\s+in/i)?.[1];
+  const orderCountOnAmazon = countText ? Number(countText.replaceAll(',', '')) : null;
+  const showsOrderList = orderCountOnAmazon !== null || [...orders.values()].some((order) => order.date);
   return {
     path: location.pathname,
+    // Amazon has several such pages, so any one sign is enough, but never on a
+    // page that lists orders.
+    isRobotCheck: !showsOrderList && (
+      /captcha|^\/ap\/cvf/i.test(location.pathname) ||
+      document.querySelector('form[action*="captcha" i], iframe[src*="captcha" i], #captcha-container') !== null ||
+      /not a robot|you(?:['’]re| are) (?:a )?human|characters you see|solve this puzzle|automated access|unusual (?:activity|traffic)|button below to continue shopping/i.test(visibleText)),
     textLength: visibleText.length,
     // "61 orders placed in past 3 months": what the whole list should hold.
-    orderCountOnAmazon: countText ? Number(countText.replaceAll(',', '')) : null,
+    orderCountOnAmazon,
     orders: [...orders.values()],
   };
 };

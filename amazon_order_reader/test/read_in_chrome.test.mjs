@@ -41,12 +41,16 @@ test('reads made-up orders in a hidden tab and saves the Whole Foods ones', { sk
     '-keyout', path.join(folder, 'key.pem'), '-out', path.join(folder, 'certificate.pem')], { stdio: 'ignore' });
 
   let isSignedOut = false;
+  let isRobotChecked = false;
+  let listLoads = 0;
   const amazon = https.createServer({
     key: readFileSync(path.join(folder, 'key.pem')), cert: readFileSync(path.join(folder, 'certificate.pem')),
   }, (request, response) => {
     const url = new URL(request.url, 'https://www.amazon.com');
     response.setHeader('Content-Type', 'text/html; charset=utf-8');
-    if (isSignedOut && url.pathname === '/your-orders/orders') response.writeHead(302, { Location: '/ap/signin' }).end();
+    if (url.pathname === '/your-orders/orders') listLoads++;
+    if (isRobotChecked) response.end('<body><p>Click the button below to continue shopping</p><button>Continue shopping</button></body>');
+    else if (isSignedOut && url.pathname === '/your-orders/orders') response.writeHead(302, { Location: '/ap/signin' }).end();
     else response.end(url.pathname === '/your-orders/orders' ? ordersPage(Number(url.searchParams.get('startIndex'))) : 'Sign in');
   });
   const saved = [];
@@ -140,4 +144,18 @@ test('reads made-up orders in a hidden tab and saves the Whole Foods ones', { sk
   assert.equal(signedOut.lastGoodReadAt, lastReport.started_at);
   assert.equal(saved.at(-1).rows[0].outcome, 'signedOut');
   assert.equal(await evaluate('chrome.action.getBadgeText({})'), '!');
+
+  isSignedOut = false;
+  isRobotChecked = true;
+  await evaluate(`document.getElementById('readNow').click()`);
+  const robotChecked = await readAfter(signedOut.lastReport.id);
+  assert.equal(robotChecked.lastReport.outcome, 'robotCheck');
+  assert.equal(saved.at(-1).rows[0].outcome, 'robotCheck');
+  // A day later the daily check opens nothing: the person has to.
+  const loadsBefore = listLoads;
+  const savesBefore = saved.length;
+  await evaluate(`chrome.storage.local.set({ lastGoodReadAt: 0, lastAttemptAt: 0, unsentReads: [{ id: 'kept' }] })`);
+  await evaluate(`chrome.alarms.create('check whether orders are due', { when: Date.now() + 100 })`);
+  await until(() => saved.length > savesBefore);
+  assert.equal(listLoads, loadsBefore);
 });

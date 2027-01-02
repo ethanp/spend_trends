@@ -3,6 +3,7 @@ import { loadConnection } from './home_server.js';
 const byId = (id) => document.getElementById(id);
 const outcomeTexts = {
   read: 'Every order was read.',
+  robotCheck: 'Amazon asks whether you are a robot. Open your orders on Amazon, complete its check, then press Read now. Until then the daily read is paused.',
   signedOut: 'Amazon asks you to sign in.',
   pageNotLoaded: 'The Amazon page did not load.',
   pageChanged: 'The Amazon page looks different and could not be read.',

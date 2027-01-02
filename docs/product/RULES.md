@@ -47,7 +47,7 @@ Such a charge says only “Amazon.com”, so it would count as Shopping. A Chrom
 | The charge already has a note | The label goes after it. A label taken off is not written again |
 | Only a product's name says Whole Foods | The order is not taken to be from Whole Foods, but a charge it could explain counts as uncertain |
 
-**Example.** A $95.11 order on the 21st posts on the 22nd as $89.04 and $6.07. Both move to Groceries. Had the second been $6.08, neither would. Refunds stay in Shopping.
+**Example.** A $95.11 order on the 21st posts on the 22nd as $89.04 and $6.07. Both move to Groceries. Had the second been $6.08, neither would. Refunds stay in Shopping: Amazon's order list does not show them, and reading further pages for them met Amazon's robot check.
 
 ## From postings to money left over
 

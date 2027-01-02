@@ -5,6 +5,7 @@
 ## Requested improvements
 
 - **[Show what each Amazon charge bought](../iterations/amazon_items_on_charges.md).** An Amazon charge says only “Amazon.com”. It should show the items bought and what each cost, for all orders Amazon still lists. Needs one check of Amazon's pages before building.
+- **See whether the order reader recognizes Amazon's real robot check.** Can be checked the next time Amazon shows one to the extension: **Banks → Whole Foods orders** should say “Amazon robot check”. It was built from made-up pages. If it says “Amazon's order page changed” instead, the extension still opens one page a day; add the real page's wording to `read_orders_on_page.js`.
 
 ## Checks to make later
 

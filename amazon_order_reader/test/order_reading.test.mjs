@@ -55,6 +55,21 @@ test('signed out, on any page, is a failed read', async () => {
   assert.equal(list.orders.length, 10);
 });
 
+test('a robot check, on any page, ends the read without loading another', async () => {
+  const robotCheck = { path: '/your-orders/orders', textLength: 90, isRobotCheck: true, orderCountOnAmazon: null, orders: [] };
+  for (const checkedStart of [0, 10]) {
+    const amazon = madeUpAmazon((startIndex) => (startIndex === checkedStart ? robotCheck : listPage(orders(35), startIndex)));
+    assert.equal((await readOrderList(amazon)).outcome, 'robotCheck');
+    assert.equal(amazon.opened.length, checkedStart / 10 + 1);
+  }
+});
+
+test('a page that shows no order count is not loaded again', async () => {
+  const amazon = madeUpAmazon(() => listPage([], 0, { orderCountOnAmazon: null }));
+  assert.equal((await readOrderList(amazon)).outcome, 'pageChanged');
+  assert.equal(amazon.opened.length, 1);
+});
+
 test('what cannot be read is never an empty list', async () => {
   const outcomes = {
     pageNotLoaded: () => null,

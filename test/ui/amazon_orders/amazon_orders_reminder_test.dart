@@ -53,6 +53,27 @@ void main() {
   );
 
   testWidgetsAtScreenshotMoment(
+    'robot check: Activity and Banks say to complete it',
+    (tester) => _showFinances(
+      tester,
+      latestOutcome: AmazonOrderReadOutcome.robotCheck,
+      body: (rendered) async {
+        await tester.tap(find.text('Activity'));
+        await rendered.settle();
+        expect(find.textContaining('complete the check'), findsOneWidget);
+        await rendered.capture('robot_check_activity');
+        await tester.tap(find.text('More'));
+        await rendered.settle();
+        await rendered.capture('robot_check_more');
+        await tester.tap(find.text('Banks'));
+        await rendered.settle();
+        expect(find.textContaining('complete the check'), findsOneWidget);
+        await rendered.capture('robot_check_banks');
+      },
+    ),
+  );
+
+  testWidgetsAtScreenshotMoment(
     'while reading works only Banks mentions it',
     (tester) => _showFinances(
       tester,

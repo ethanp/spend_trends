@@ -2,6 +2,10 @@
 
 **Status: proposed.** Nothing here is built. Two facts about Amazon's pages must be [checked first](#check-first).
 
+**Found on January 1, 2027.** Amazon showed a robot check to a test extension built to open eight recent order pages and an invoice, a few seconds apart. Earlier that day 15 order pages passed. The daily and history reads below open far more, so this design needs another way to read before it is built. A read must stop at the check, never try to pass it.
+
+Seen on the payments list: its first page held 42 payments, each with its date (“Dec 31, 2026”), card, order number and signed amount. Whether Whole Foods refunds are among them was not confirmed.
+
 [Backlog](../product/BACKLOG.md) · [How Whole Foods orders work today](../product/RULES.md#whole-foods-orders-charged-through-amazon) · [The extension](../../amazon_order_reader/README.md)
 
 ## Problem

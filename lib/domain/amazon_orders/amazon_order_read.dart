@@ -6,6 +6,14 @@ enum AmazonOrderReadOutcome({
       'Press Read now in the Whole Foods orders extension in Chrome.',
 }) {
   read(statement: 'Every order was read'),
+
+  /// The extension then opens Amazon only when the person presses Read now.
+  robotCheck(
+    statement: 'Amazon robot check',
+    howToRunExtension:
+        'Open your Amazon orders in Chrome and complete the check, then press '
+        'Read now in the extension.',
+  ),
   signedOut(
     statement: 'Amazon needs sign-in',
     howToRunExtension:
