@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:finances/data/empower/empower_recorded_rows.dart';
 import 'package:finances/domain/transactions/transaction.dart';
 import 'package:finances/data/simplefin/simplefin_models.dart';
@@ -24,15 +26,20 @@ class SimpleFinTransactionMapper({
     final accountRows = await _transactionsRepository.listForAccount(
       localAccountId,
     );
-    final knownExternalIds = {for (final row in accountRows) row.externalId};
+    final knownRowByExternalId = {
+      for (final row in accountRows) row.externalId: row,
+    };
     final empowerRecordedRows = EmpowerRecordedRows.forAccount(accountRows);
     for (final remoteTransaction in remoteAccount.transactions) {
       final bankTransaction = _bankTransactionFromRemote(
         remoteTransaction: remoteTransaction,
         localAccountId: localAccountId,
         syncedAt: syncedAt,
+        firstImportedAtMillis:
+            knownRowByExternalId[remoteTransaction.id]?.importedAtMillis ??
+            syncedAt.millisecondsSinceEpoch,
       );
-      if (!knownExternalIds.contains(bankTransaction.externalId) &&
+      if (!knownRowByExternalId.containsKey(bankTransaction.externalId) &&
           empowerRecordedRows.claim(bankTransaction)) {
         continue;
       }
@@ -60,15 +67,24 @@ class SimpleFinTransactionMapper({
     required SimpleFinTransaction remoteTransaction,
     required String localAccountId,
     required DateTime syncedAt,
+    required int firstImportedAtMillis,
   }) {
     final postedSeconds = remoteTransaction.posted;
     return BankTransaction(
       id: _uuid.v4(),
       accountId: localAccountId,
       externalId: remoteTransaction.id,
-      postedAtMillis: postedSeconds > 0
-          ? postedSeconds * 1000
-          : syncedAt.millisecondsSinceEpoch,
+      postedAtMillis: switch (remoteTransaction) {
+        SimpleFinTransaction(:final posted) when posted > 0 => posted * 1000,
+        // Some banks give only the day, as noon UTC, which may be later than
+        // the pull. The purchase was made before we first saw it, and
+        // [BankTransaction.isHoldDatedByBank] relies on that order.
+        SimpleFinTransaction(:final transactedAt) when transactedAt > 0 => min(
+          transactedAt * 1000,
+          firstImportedAtMillis - 1,
+        ),
+        _ => syncedAt.millisecondsSinceEpoch,
+      },
       amountCents: remoteTransaction.amount.asCents,
       rawDescription: remoteTransaction.description,
       normalizedMerchant: normalizeMerchant(remoteTransaction.description),

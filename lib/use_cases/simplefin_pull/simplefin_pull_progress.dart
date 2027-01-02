@@ -1,5 +1,6 @@
 import 'package:finances/data/simplefin/simplefin_models.dart';
 import 'package:finances/domain/categories/rule_change_plan.dart';
+import 'package:finances/domain/transactions/transaction.dart';
 
 /// One newly inserted transaction for pull progress UI.
 class const SimpleFinPulledTransaction({
@@ -49,6 +50,9 @@ class const SimpleFinPullResult({
   required final int transactionCount,
   required final List<SimpleFinError> errors,
   final Uri? accessUrl,
+
+  /// Pending charges removed because the bank no longer reports them.
+  final List<BankTransaction> removedHolds = const [],
 
   /// The rule pass over what the pull wrote.
   final RuleChangePlan? rulesRerun,

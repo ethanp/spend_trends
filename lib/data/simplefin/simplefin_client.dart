@@ -472,6 +472,7 @@ class SimpleFinClient({
     return SimpleFinTransaction(
       id: json['id'] as String,
       posted: (json['posted'] as Object?).asIntOrNull() ?? 0,
+      transactedAt: (json['transacted_at'] as Object?).asIntOrNull() ?? 0,
       amount: json['amount']?.toString() ?? '0',
       description: json['description'] as String,
       pending: json['pending'] == true,

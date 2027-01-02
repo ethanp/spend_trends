@@ -4,6 +4,8 @@ import 'package:finances/data/simplefin/simplefin_bank_target.dart';
 import 'package:finances/use_cases/simplefin_pull/simplefin_account_mapper.dart';
 import 'package:finances/data/simplefin/simplefin_client.dart';
 import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_dropped_holds.dart';
 import 'package:finances/use_cases/simplefin_pull/simplefin_pull_outcome_accumulator.dart';
 import 'package:finances/use_cases/simplefin_pull/simplefin_pull_progress.dart';
 import 'package:finances/use_cases/simplefin_pull/simplefin_pull_windows.dart';
@@ -42,6 +44,9 @@ class PullSimpleFinTransactions({
     transactionMapper: SimpleFinTransactionMapper(
       transactionsRepository: transactionsRepository,
     ),
+    droppedHolds: SimpleFinDroppedHolds(
+      transactionsRepository: transactionsRepository,
+    ),
   );
 
   Future<SimpleFinPullResult> connectWithSetupToken(
@@ -61,6 +66,7 @@ class PullSimpleFinTransactions({
       transactionCount: fullHistoryResult.transactionCount,
       errors: fullHistoryResult.errors,
       accessUrl: accessUrl,
+      removedHolds: fullHistoryResult.removedHolds,
     );
   }
 
@@ -133,6 +139,7 @@ class PullSimpleFinTransactions({
         transactionCount: pullResult.transactionCount,
         errors: pullResult.errors,
         rulesRerun: rulesRerun,
+        removedHolds: pullResult.removedHolds,
       );
       onProgress?.call(
         SimpleFinPullProgress.finished(
@@ -188,6 +195,7 @@ class PullSimpleFinTransactions({
   }) async {
     var transactionCount = 0;
     final aggregatedErrors = <SimpleFinError>[];
+    final removedHolds = <BankTransaction>[];
 
     for (var index = 0; index < windows.length; index++) {
       final window = windows[index];
@@ -223,11 +231,13 @@ class PullSimpleFinTransactions({
       }
       transactionCount += result.transactionCount;
       aggregatedErrors.addAll(result.errors);
+      removedHolds.addAll(result.removedHolds);
     }
 
     return SimpleFinWindowIngestResult(
       transactionCount: transactionCount,
       errors: aggregatedErrors,
+      removedHolds: removedHolds,
     );
   }
 }

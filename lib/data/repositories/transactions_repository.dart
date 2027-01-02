@@ -196,11 +196,19 @@ class TransactionsRepository(final SqliteConnection _localDatabase) {
 
   /// Inserts or refreshes bank fields. Category stays whatever rules last
   /// set; run [Categorizer.recategorizeAll] after a batch of new rows.
+  ///
+  /// Returns whether the row is new. An unchanged row is not written: each
+  /// pull reports a month of them, and every write is uploaded and synced.
   Future<bool> upsertTransaction(BankTransaction transaction) async {
     final existingTransaction = await findByAccountExternalId(
       accountId: transaction.accountId,
       externalId: transaction.externalId,
     );
+    if (existingTransaction != null &&
+        existingTransaction.hasSameBankFieldsAs(transaction) &&
+        _normalizedNote(transaction.note) == null) {
+      return false;
+    }
     final id = existingTransaction?.id ?? transaction.id;
     await _localDatabase.upsert('transactions', {
       'id': id,

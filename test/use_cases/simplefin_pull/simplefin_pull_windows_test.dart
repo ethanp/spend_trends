@@ -4,7 +4,7 @@ import 'package:finances/use_cases/simplefin_pull/simplefin_pull_windows.dart';
 void main() {
   final now = DateTime.utc(2026, 11, 14, 4);
 
-  test('a pull 1 day ago fetches one window starting 2 days before it', () {
+  test('a pull 1 day ago fetches one window starting 30 days before it', () {
     final lastPull = now.subtract(const Duration(days: 1));
 
     final windows = SimpleFinPullWindows.sinceLastPull(
@@ -13,7 +13,7 @@ void main() {
     );
 
     expect(windows, hasLength(1));
-    expect(windows.single.start, lastPull.subtract(const Duration(days: 2)));
+    expect(windows.single.start, lastPull.subtract(const Duration(days: 30)));
     expect(windows.single.end, now);
   });
 
@@ -27,7 +27,7 @@ void main() {
 
     expect(windows, hasLength(3));
     expect(windows.first.end, now);
-    expect(windows.last.start, lastPull.subtract(const Duration(days: 2)));
+    expect(windows.last.start, lastPull.subtract(const Duration(days: 30)));
     for (var index = 0; index < windows.length; index++) {
       final window = windows[index];
       expect(

@@ -1,9 +1,13 @@
-/// SimpleFIN bridge date-window policy (45-day max, overlap for late posts).
+/// SimpleFIN bridge date-window policy (45-day max, overlap for purchases
+/// that settle late).
 class SimpleFinPullWindows._() {
   /// beta-bridge rejects ranges of 45+ days.
   static const windowDays = 44;
   static const fullHistoryDays = 365 * 2;
-  static const incrementalOverlapDays = 2;
+
+  /// The bridge filters by purchase date, so a pull must reach back to the
+  /// purchase to see it settle, or see it gone. Card holds last up to 30 days.
+  static const incrementalOverlapDays = 30;
 
   static List<SimpleFinDateWindow> fullHistory(DateTime now) =>
       _windowsNewestFirst(
@@ -21,7 +25,7 @@ class SimpleFinPullWindows._() {
     now: now,
   );
 
-  /// 2 days before [lastPull], but never further back than the full-history
+  /// [incrementalOverlapDays] before [lastPull], but never further back than the full-history
   /// span.
   static DateTime sinceLastPullStart({
     required DateTime lastPull,

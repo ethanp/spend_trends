@@ -20,6 +20,14 @@ class const SimpleFinError({
         lower.contains('authentication required');
   }
 
+  /// Whether what came back for [account] may be incomplete. An error that
+  /// does not say which account or bank it is about may concern any.
+  bool mayAffect(SimpleFinAccount account) {
+    if (accountId == account.id) return true;
+    if (connId != null && connId == account.connId) return true;
+    return accountId == null && (connId == null || account.connId == null);
+  }
+
   /// Bank name inside "Connection to {name} may need attention".
   String? get attentionConnectionName {
     final name = _connectionAttention
@@ -113,7 +121,13 @@ class const SimpleFinAccount({
 
 class const SimpleFinTransaction({
   required final String id,
+
+  /// Epoch seconds; 0 while the bank gives no posting date.
   required final int posted,
+
+  /// Epoch seconds of the purchase, which is also what the bridge's date
+  /// window filters by. 0 when the bank does not say.
+  final int transactedAt = 0,
   required final String amount,
   required final String description,
   required final bool pending,

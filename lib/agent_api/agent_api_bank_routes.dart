@@ -92,6 +92,9 @@ class const AgentApiBankRoutes({required final ProviderContainer container}) {
       'errors': pullResult.errors.mapL(
         (error) => {'code': error.code, 'message': error.message},
       ),
+      'removedHolds': pullResult.removedHolds
+          .map(snapshot.transactionJson)
+          .toList(),
       'newAccounts': [
         for (final account in snapshot.accounts)
           if (!accountIdsBefore.contains(account.id))

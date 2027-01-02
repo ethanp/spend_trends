@@ -2,6 +2,8 @@ import 'package:finances/use_cases/simplefin_pull/simplefin_account_mapper.dart'
 import 'package:finances/data/simplefin/simplefin_bank_target.dart';
 import 'package:finances/data/simplefin/simplefin_client.dart';
 import 'package:finances/data/simplefin/simplefin_models.dart';
+import 'package:finances/domain/transactions/transaction.dart';
+import 'package:finances/use_cases/simplefin_pull/simplefin_dropped_holds.dart';
 import 'package:finances/use_cases/simplefin_pull/simplefin_pull_outcome_accumulator.dart';
 import 'package:finances/use_cases/simplefin_pull/simplefin_pull_progress.dart';
 import 'package:finances/use_cases/simplefin_pull/simplefin_pull_windows.dart';
@@ -13,6 +15,7 @@ const _logger = ELogger('SimpleFinWindowIngester');
 class const SimpleFinWindowIngestResult({
   required final int transactionCount,
   required final List<SimpleFinError> errors,
+  final List<BankTransaction> removedHolds = const [],
 });
 
 /// Fetches one date window from SimpleFIN and persists accounts/transactions.
@@ -23,6 +26,7 @@ class SimpleFinWindowIngester({
   required final SimpleFinClient _client,
   required final SimpleFinAccountMapper _accountMapper,
   required final SimpleFinTransactionMapper _transactionMapper,
+  required final SimpleFinDroppedHolds _droppedHolds,
 }) {
   Future<SimpleFinWindowIngestResult> ingest({
     required Uri accessUrl,
@@ -138,6 +142,7 @@ class SimpleFinWindowIngester({
     return SimpleFinWindowIngestResult(
       transactionCount: tally.transactionCount,
       errors: tally.errors,
+      removedHolds: tally.removedHolds,
     );
   }
 
@@ -227,6 +232,7 @@ class SimpleFinWindowIngester({
     return SimpleFinWindowIngestResult(
       transactionCount: tally.transactionCount,
       errors: tally.errors,
+      removedHolds: tally.removedHolds,
     );
   }
 
@@ -290,6 +296,8 @@ class SimpleFinWindowIngester({
       tally.transactionCount += await _persistAccounts(
         accounts: accounts,
         errors: accountSet.errors,
+        window: window,
+        removedHolds: tally.removedHolds,
         syncedAt: syncedAt,
         outcomes: outcomes,
         newlyInsertedByAccountExternalId: newlyInsertedByAccountExternalId,
@@ -329,6 +337,8 @@ class SimpleFinWindowIngester({
   Future<int> _persistAccounts({
     required List<SimpleFinAccount> accounts,
     required List<SimpleFinError> errors,
+    required SimpleFinDateWindow window,
+    required List<BankTransaction> removedHolds,
     required DateTime syncedAt,
     required SimpleFinPullOutcomeAccumulator outcomes,
     required Map<String, List<SimpleFinPulledTransaction>>
@@ -348,6 +358,15 @@ class SimpleFinWindowIngester({
         remoteAccount: remoteAccount,
         localAccountId: localId,
         syncedAt: syncedAt,
+      );
+      removedHolds.addAll(
+        await _droppedHolds.removeFrom(
+          remoteAccount: remoteAccount,
+          localAccountId: localId,
+          window: window,
+          errors: errors,
+          syncedAt: syncedAt,
+        ),
       );
       transactionCount += newlyInserted.length;
       final accountTransactions = newlyInsertedByAccountExternalId.putIfAbsent(
@@ -413,6 +432,7 @@ class _WindowIngestTally() {
   /// Kept whole so its status (e.g. a 429 rate limit) reaches the pull.
   SimpleFinFetchException? firstFailure;
   final List<SimpleFinError> errors = [];
+  final List<BankTransaction> removedHolds = [];
 
   bool get everyBankFailed =>
       attemptedBanks > 0 && failedBanks == attemptedBanks;

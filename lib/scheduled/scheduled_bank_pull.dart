@@ -52,6 +52,13 @@ class ScheduledBankPull._() {
         stdout.writeln('  ${bridgeError.code}: ${bridgeError.message}');
       }
 
+      for (final hold in pullResult.removedHolds) {
+        stdout.writeln(
+          '  Removed pending ${hold.merchantLabel} ${hold.amountCents} cents: '
+          'the bank no longer reports it',
+        );
+      }
+
       await _waitUntilUploadQueueEmpty(database);
       stdout.writeln('Uploaded every change');
     } finally {

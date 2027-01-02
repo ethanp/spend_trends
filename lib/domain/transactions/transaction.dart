@@ -7,7 +7,8 @@ class BankTransaction({
   required final String externalId,
 
   /// Epoch milliseconds of the posting instant, as the bank reports it and
-  /// the table stores it. [postedDay] is derived once; building a local
+  /// the table stores it. While [pending], the purchase instant instead, or
+  /// the time of the pull when the bank gives neither. [postedDay] is derived once; building a local
   /// [DateTime] costs microseconds, so nothing here holds one.
   required final int postedAtMillis,
   required final int amountCents,
@@ -51,6 +52,29 @@ class BankTransaction({
   /// From an Empower history import (`empower:<id>`), which can record the
   /// same contribution the live bank feed later reports.
   bool get isEmpowerImport => externalId.startsWith('empower:');
+
+  /// Reported by the live bank feed, not imported from a file.
+  bool get isFromBankFeed => !isCopilotImport && !isEmpowerImport;
+
+  /// Pending, with the purchase date the bank gave. Rows dated by the pull
+  /// itself are never earlier than their import: the bank gave no date, or
+  /// they were stored before purchase dates were read.
+  bool get isHoldDatedByBank =>
+      pending &&
+      isFromBankFeed &&
+      importedAtMillis != null &&
+      postedAtMillis < importedAtMillis!;
+
+  /// Whether the bank reports nothing in [reported] that this row lacks.
+  bool hasSameBankFieldsAs(BankTransaction reported) =>
+      postedAtMillis == reported.postedAtMillis &&
+      amountCents == reported.amountCents &&
+      rawDescription == reported.rawDescription &&
+      normalizedMerchant == reported.normalizedMerchant &&
+      pending == reported.pending &&
+      transactionType == reported.transactionType &&
+      excluded == reported.excluded &&
+      recurringSeries == reported.recurringSeries;
 
   bool get isOutflow => amountCents < 0;
 

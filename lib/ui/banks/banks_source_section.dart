@@ -192,7 +192,7 @@ class _BanksSourceSectionState() extends ConsumerState<BanksSourceSection> {
     );
   }
 
-  /// One start for every bank: 2 days before the last successful pull, or the
+  /// One start for every bank: 30 days before the last successful pull, or the
   /// past 2 years when nothing has been pulled yet.
   String _pullSinceLine(DateTime? lastSuccessfulPull) {
     if (lastSuccessfulPull == null) {
@@ -210,7 +210,8 @@ class _BanksSourceSectionState() extends ConsumerState<BanksSourceSection> {
       return 'Nothing has been pulled yet, so this loads about 2 years. '
           'Every bank uses that same window.';
     }
-    return 'Starts 2 days before the last successful pull so late posts '
+    return 'Starts ${SimpleFinPullWindows.incrementalOverlapDays} days before '
+        'the last successful pull, so purchases that settle late '
         'aren’t missed. Every bank uses that same start. '
         'Already-saved rows are updated, not duplicated.';
   }
