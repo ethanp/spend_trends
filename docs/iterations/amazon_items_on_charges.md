@@ -71,8 +71,6 @@ Replaces `amazon_whole_foods_orders`. It was empty on January 1, 2027. Check aga
 - A charge that returns under a new bank id is matched again. Links to deleted transactions are removed.
 - An order whose items could not be read has none, and “not read yet” stays distinct from “has no items”.
 
-The migration contains `ALTER PUBLICATION`, so `infra/migrate.sh` runs it as `viant`. Hand each new table to `finances` with `ALTER TABLE ... OWNER TO finances`, or the server refuses every write. Migration 044 had to repair this for 043.
-
 ## Reading
 
 1. **Daily.** Read the order list as today, then open the details page of each order whose items are not saved yet.
