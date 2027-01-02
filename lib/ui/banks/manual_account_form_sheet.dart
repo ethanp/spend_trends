@@ -26,13 +26,13 @@ class const ManualAccountFormSheet({final Account? account})
 }
 
 class _ManualAccountFormSheetState()
-    extends ConsumerState<ManualAccountFormSheet> {
+    extends ConsumerState<ManualAccountFormSheet>
+    with ESavesAndCloses {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _institutionController = TextEditingController();
   final TextEditingController _balanceController = TextEditingController();
   AccountKind _kind = AccountKind.investment;
   DateTime _recordedOn = clock.now().startOfDay;
-  bool _busy = false;
   String? _error;
 
   bool get _isRecordingBalance => widget.account != null;
@@ -84,7 +84,7 @@ class _ManualAccountFormSheetState()
             ],
             ELayout.vSpace.md,
             AppPrimaryButton(
-              busy: _busy,
+              busy: isSaving,
               onPressed: _save,
               child: Text(_isRecordingBalance ? 'Save' : 'Add'),
             ),
@@ -155,33 +155,28 @@ class _ManualAccountFormSheetState()
       setState(() => _error = 'Enter a dollar amount.');
       return;
     }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final ManualAccounts manualAccounts = await ref.read(
-        manualAccountsProvider.future,
-      );
-      final account =
-          widget.account ??
-          await manualAccounts.create(
-            name: name,
-            kind: _kind,
-            institution: _institutionController.text.trim().isEmpty
-                ? null
-                : _institutionController.text.trim(),
-          );
-      await manualAccounts.recordBalance(
-        account: account,
-        balanceCents: balanceCents,
-        recordedDay: _recordedOn.calendarDay,
-      );
-      if (mounted) Navigator.of(context).pop();
-    } catch (error) {
-      setState(() => _error = '$error');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    setState(() => _error = null);
+    await saveAndClose(
+      _isRecordingBalance ? 'Record balance' : 'Save account',
+      () async {
+        final ManualAccounts manualAccounts = await ref.read(
+          manualAccountsProvider.future,
+        );
+        final account =
+            widget.account ??
+            await manualAccounts.create(
+              name: name,
+              kind: _kind,
+              institution: _institutionController.text.trim().isEmpty
+                  ? null
+                  : _institutionController.text.trim(),
+            );
+        await manualAccounts.recordBalance(
+          account: account,
+          balanceCents: balanceCents,
+          recordedDay: _recordedOn.calendarDay,
+        );
+      },
+    );
   }
 }

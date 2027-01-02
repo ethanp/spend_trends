@@ -39,10 +39,11 @@ class const CategoryEditorSheet({final SpendCategory? category})
       _CategoryEditorSheetState();
 }
 
-class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
+class _CategoryEditorSheetState()
+    extends ConsumerState<CategoryEditorSheet>
+    with ESavesAndCloses {
   late final TextEditingController _nameController;
   ConsciousSpendingArea? _selectedArea;
-  bool _busy = false;
   String? _error;
 
   bool get _isEditing => widget.category != null;
@@ -116,7 +117,7 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
         if (_error != null) ...[ELayout.vSpace.sm, _errorMessage()],
         ELayout.vSpace.md,
         AppPrimaryButton(
-          busy: _busy,
+          busy: isSaving,
           onPressed: _save,
           child: const Text('Create'),
         ),
@@ -173,14 +174,14 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
         if (_error != null) ...[ELayout.vSpace.md, _errorMessage()],
         ELayout.vSpace.lg,
         AppPrimaryButton(
-          busy: _busy,
+          busy: isSaving,
           onPressed: _save,
           child: const Text('Save'),
         ),
         if (!category.isHousing) ...[
           ELayout.vSpace.md,
           CategoryEditorRetireSection(
-            onMergeStarted: _busy ? null : _startMergeAndDelete,
+            onMergeStarted: isSaving ? null : _startMergeAndDelete,
           ),
         ],
       ],
@@ -230,20 +231,11 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
       return;
     }
 
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-
-    try {
+    setState(() => _error = null);
+    await saveAndClose('Save category', () async {
       final repository = await ref.read(categoriesRepositoryProvider.future);
       await _persistCategory(repository, name);
-      if (mounted) Navigator.of(context).pop();
-    } catch (error) {
-      setState(() => _error = '$error');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    });
   }
 
   Future<void> _persistCategory(
@@ -310,21 +302,13 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
     );
     if (shouldMerge != true || !mounted) return;
 
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
+    setState(() => _error = null);
+    await saveAndClose('Merge category', () async {
       final repository = await ref.read(categoriesRepositoryProvider.future);
       await repository.mergeCategoryInto(
         fromCategoryId: category.id,
         intoCategoryId: target.id,
       );
-      if (mounted) Navigator.of(context).pop();
-    } catch (error) {
-      setState(() => _error = '$error');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    });
   }
 }

@@ -46,7 +46,7 @@ class const AgentApiLifePlanRoutes({
     final repository = await _lifeEventsRepository();
     final kind = body.requiredValue('kind').oneOf(LifeEventKind.values);
     final event = LifeEvent.fromStorage(
-      id: body['id'] as String? ?? repository.newId(),
+      id: body['id'] as String? ?? LifeEventsRepository.newId(),
       kind: kind,
       title: body.requiredString('title'),
       startedOn: body.requiredValue('startedOn').day.localMidnight,

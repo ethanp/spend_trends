@@ -34,14 +34,15 @@ class const OwnedAssetFormSheet({
       _OwnedAssetFormSheetState();
 }
 
-class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
+class _OwnedAssetFormSheetState()
+    extends ConsumerState<OwnedAssetFormSheet>
+    with ESavesAndCloses {
   late final TextEditingController _nameController;
   late final TextEditingController _valueController;
   late final TextEditingController _noteController;
   late OwnedAssetKind _kind;
   late DateTime _valuedOn;
   DateTime? _soldOn;
-  bool _busy = false;
   String? _error;
 
   bool get _isEditing => widget.ownedAsset != null;
@@ -230,7 +231,7 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
 
   Widget _saveButton() {
     return AppPrimaryButton(
-      busy: _busy,
+      busy: isSaving,
       onPressed: _save,
       child: Text(_isEditing ? 'Save' : 'Add'),
     );
@@ -264,12 +265,8 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
       return;
     }
 
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-
-    try {
+    setState(() => _error = null);
+    await saveAndClose('Save asset', () async {
       final repository = await ref.read(ownedAssetsRepositoryProvider.future);
       if (!_isEditing) {
         await repository.create(
@@ -287,12 +284,7 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
           valueCents: valueCents,
         );
       }
-      if (mounted) Navigator.of(context).pop();
-    } catch (error) {
-      setState(() => _error = '$error');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    });
   }
 
   Future<void> _saveExisting({

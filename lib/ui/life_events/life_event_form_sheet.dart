@@ -33,7 +33,9 @@ class const LifeEventFormSheet({final LifeEvent? lifeEvent})
   ConsumerState<LifeEventFormSheet> createState() => _LifeEventFormSheetState();
 }
 
-class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
+class _LifeEventFormSheetState()
+    extends ConsumerState<LifeEventFormSheet>
+    with ESavesAndCloses {
   late final TextEditingController _titleController;
   late final TextEditingController _noteController;
   late DateTime _startedOn;
@@ -44,7 +46,6 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
     _kind,
     lifeEvent: widget.lifeEvent,
   );
-  bool _busy = false;
   String? _error;
 
   bool get _isEditing => widget.lifeEvent != null;
@@ -221,7 +222,7 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
 
   Widget _saveButton() {
     return AppPrimaryButton(
-      busy: _busy,
+      busy: isSaving,
       onPressed: _save,
       child: Text(_isEditing ? 'Save' : 'Add'),
     );
@@ -229,7 +230,7 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
 
   Widget _deleteButton() {
     return TextButton(
-      onPressed: _busy ? null : _confirmDelete,
+      onPressed: isSaving ? null : _confirmDelete,
       style: TextButton.styleFrom(foregroundColor: EColors.danger),
       child: const Text('Delete'),
     );
@@ -272,34 +273,27 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
       return;
     }
 
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-
+    final LifeEvent lifeEvent;
     try {
-      final LifeEventsRepository repository = await ref.read(
-        lifeEventsRepositoryProvider.future,
-      );
-      await repository.upsert(
-        _detailsForm.eventWith(
-          LifeEventBasics(
-            id: widget.lifeEvent?.id ?? repository.newId(),
-            title: title,
-            startedOn: _startedOn,
-            endedOn: _endedOnForSave,
-            note: _noteController.text,
-          ),
+      lifeEvent = _detailsForm.eventWith(
+        LifeEventBasics(
+          id: widget.lifeEvent?.id ?? LifeEventsRepository.newId(),
+          title: title,
+          startedOn: _startedOn,
+          endedOn: _endedOnForSave,
+          note: _noteController.text,
         ),
       );
-      if (mounted) Navigator.of(context).pop();
     } on FormatException catch (error) {
       setState(() => _error = error.message);
-    } catch (error) {
-      setState(() => _error = '$error');
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      return;
     }
+
+    setState(() => _error = null);
+    await saveAndClose('Save life event', () async {
+      final repository = await ref.read(lifeEventsRepositoryProvider.future);
+      await repository.upsert(lifeEvent);
+    });
   }
 
   Future<void> _confirmDelete() async {
@@ -311,18 +305,10 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
     );
     if (!confirmed || !mounted) return;
 
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
+    setState(() => _error = null);
+    await saveAndClose('Delete life event', () async {
       final repository = await ref.read(lifeEventsRepositoryProvider.future);
       await repository.delete(widget.lifeEvent!.id);
-      if (mounted) Navigator.of(context).pop();
-    } catch (error) {
-      setState(() => _error = '$error');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    });
   }
 }

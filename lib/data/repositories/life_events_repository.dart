@@ -11,7 +11,7 @@ import 'package:finances/data/sync/spend_data_changed.dart';
 const _log = ELogger('LifeEventsRepository');
 
 class LifeEventsRepository(final SqliteConnection _localDatabase) {
-  final _uuid = const Uuid();
+  static const _uuid = Uuid();
 
   Future<List<LifeEvent>> listNewestFirst() async {
     try {
@@ -27,7 +27,7 @@ class LifeEventsRepository(final SqliteConnection _localDatabase) {
   }
 
   /// A fresh id for an event about to be saved with [upsert].
-  String newId() => _uuid.v4();
+  static String newId() => _uuid.v4();
 
   Future<void> upsert(LifeEvent event) async {
     final trimmedTitle = event.title.trim();

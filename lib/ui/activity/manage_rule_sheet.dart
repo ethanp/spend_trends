@@ -33,11 +33,15 @@ class const ManageRuleSheet({required final CategorizationRule rule})
   ConsumerState<ManageRuleSheet> createState() => _ManageRuleSheetState();
 }
 
-class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
+class _ManageRuleSheetState()
+    extends ConsumerState<ManageRuleSheet>
+    with ESavesAndCloses {
   late CategorizationRule _rule = widget.rule;
   List<BankTransaction>? _primaryMatches;
   Object? _loadError;
-  bool _busy = false;
+  bool _isChangingRule = false;
+
+  bool get _busy => _isChangingRule || isSaving;
 
   @override
   void initState() {
@@ -279,7 +283,7 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
     );
     if (!confirmed || !mounted) return;
 
-    setState(() => _busy = true);
+    setState(() => _isChangingRule = true);
     try {
       final categorizer = await ref.read(categorizerProvider.future);
       await categorizer.applyRuleChanges(
@@ -288,19 +292,19 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
       if (!mounted) return;
       setState(() {
         _rule = _rule.copyWith(categoryId: selected.id);
-        _busy = false;
+        _isChangingRule = false;
         _primaryMatches = null;
       });
       await _loadPrimaryMatches();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _busy = false);
+      setState(() => _isChangingRule = false);
       await _showFailure(title: 'Could not change category', error: error);
     }
   }
 
   Future<void> _setExcludesFromLifestyleCosts(bool excludes) async {
-    setState(() => _busy = true);
+    setState(() => _isChangingRule = true);
     try {
       final categorizer = await ref.read(categorizerProvider.future);
       await categorizer.applyRuleChanges(
@@ -315,11 +319,11 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
       if (!mounted) return;
       setState(() {
         _rule = _rule.copyWith(excludesFromLifestyleCosts: excludes);
-        _busy = false;
+        _isChangingRule = false;
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _busy = false);
+      setState(() => _isChangingRule = false);
       await _showFailure(
         title: 'Could not change lifestyle costs exclusion',
         error: error,
@@ -343,17 +347,10 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
     );
     if (!confirmed || !mounted) return;
 
-    setState(() => _busy = true);
-    try {
+    await saveAndClose('Remove rule', () async {
       final categorizer = await ref.read(categorizerProvider.future);
       await categorizer.applyRuleChanges(deletedRuleIds: {_rule.id});
-      if (!mounted) return;
-      Navigator.of(context).pop();
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      await _showFailure(title: 'Could not remove rule', error: error);
-    }
+    });
   }
 
   Future<void> _showFailure({

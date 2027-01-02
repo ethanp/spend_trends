@@ -59,6 +59,8 @@ For a physical asset, record a dated valuation and later valuations or a sale. A
 
 Type a balance or a value as you would write it: `1,234.50`, `$1,234.50` and `1234.5` are the same amount. With nothing typed, or text that is no amount, the form says **Enter a dollar amount.** and saves nothing. Type `0` to record zero.
 
+The forms for accounts, assets, categories and life events save once however often Save is pressed, then close. If saving, merging or deleting fails, the form stays open with what was typed and a toast says why, to email or copy. Something missing in the form itself, such as a name, is said in the form.
+
 ## Investigate a change
 
 Open Explore from the main navigation, select Dining, then **View in Activity**. Only the selected category within the comparison appears. Back returns to the comparison. **Preview in Plan → Cancel** and resizing preserve the selection and saved baseline. Opening Activity directly gives independent access to the whole ledger.
