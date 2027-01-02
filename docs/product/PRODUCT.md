@@ -83,6 +83,13 @@ change leaves the saved plan alone, and an option worth keeping can be saved as
 a scenario. Its answers are one modeled path, useful for comparing choices more
 than for promising a date.
 
+The main chart has two views. **Account totals** shows where the savings go.
+**Tax each year** answers one question: once retired, is it worth moving
+traditional money to Roth each year and paying the tax early? It draws the tax
+at every age both ways, then says which one wins, by how much, and whether it
+changes when I can retire. When the plan is not doing the better one, a button
+switches it.
+
 Below the plan is where things stand today: where my income goes over its own
 trailing windows, and the way to net worth and the other long-run charts.
 

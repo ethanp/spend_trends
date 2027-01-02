@@ -4,12 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/ui/retirement/retirement_assumptions_card.dart';
-import 'package:finances/ui/retirement/retirement_chart_card.dart';
+import 'package:finances/ui/retirement/plan_chart_card.dart';
 import 'package:finances/ui/retirement/retirement_scenarios_card.dart';
 import 'package:finances/ui/retirement/retirement_starting_point_card.dart';
 import 'package:finances/ui/retirement/fire_outlook_card.dart';
 import 'package:finances/ui/retirement/retirement_providers.dart';
-import 'package:finances/ui/retirement/roth_conversion_card.dart';
 import 'package:finances/ui/retirement/spending_preview_screen.dart';
 import 'package:finances/ui/trends/conscious_spending_numbers_card.dart';
 import 'package:finances/ui/trends/historical_charts_screen.dart';
@@ -63,8 +62,7 @@ class const RetirementScreen() extends ConsumerWidget {
   static const _assumptionsPaneWidth = 520.0;
   static const _assumptionsPaneMaxWidth = 720.0;
 
-  /// The chart, then Roth conversions beside the starting point when there
-  /// is room, then where things stand today.
+  /// The chart, then where things stand today.
   Widget _results(BuildContext context, Retirement retirement) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,16 +73,9 @@ class const RetirementScreen() extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: PreviewSpendingChangeButton(),
           ),
-          RetirementChartCard(retirement: retirement),
+          PlanChartCard(retirement: retirement),
         ],
-        EBalancedRowsTileGrid(
-          minTileWidth: 400,
-          tiles: [
-            if (retirement.years.isNotEmpty)
-              RothConversionCard(retirement: retirement),
-            RetirementStartingPointCard(retirement: retirement),
-          ],
-        ),
+        RetirementStartingPointCard(retirement: retirement),
         RetirementScenariosCard(retirement: retirement),
         const IncomeAllocation(),
         Align(

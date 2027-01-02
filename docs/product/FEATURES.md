@@ -38,7 +38,7 @@ Open **Recurring** in the sidebar, or under **More** on the phone. See subscript
 
 - **Plan**
   - Inspect current resources, projected account totals, housing, income allocation, retirement timing and shortfalls.
-  - Change personal, market and money assumptions. Explore sensitivity, sequence homes and rentals, adjust local spending, and compare Roth conversion strategies.
+  - Change personal, market and money assumptions. Explore sensitivity, sequence homes and rentals, adjust local spending, and see whether moving traditional money to Roth wins.
   - Compare an extra expense once or annually, estimate the budget gained by working longer, and save, recall or delete scenarios.
 
 ## 5. Audit or maintain data with an agent

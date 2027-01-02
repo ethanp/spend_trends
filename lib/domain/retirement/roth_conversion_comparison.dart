@@ -22,16 +22,26 @@ class RothConversionComparison(final Retirement retirement) {
       if (ratePercent <= _highestBracketCompared) ratePercent,
   ].mapL(_outcomeFilling);
 
-  /// The choice that lets you retire earliest, ties going to the most left
-  /// to heirs. A choice that never reaches retirement loses to any that does.
-  RothConversionOutcome get bestForFire => outcomes.reduce(
-    (best, challenger) =>
-        challenger.isBetterForFireThan(best) ? challenger : best,
+  /// Leaving traditional money alone against the best way of moving it, as one
+  /// value that can cross isolates.
+  RothTradeoff get tradeoff => RothTradeoff(
+    leaving: outcomes.first,
+    // Ties keep the lower bracket: filling past the point where conversions
+    // stop anyway changes nothing.
+    moving: outcomes
+        .skip(1)
+        .reduce(
+          (best, challenger) =>
+              challenger.isBetterForFireThan(best) ? challenger : best,
+        ),
+    planned: outcomes.firstWhere(
+      (outcome) =>
+          outcome.bracketPercent ==
+          retirement.assumptions.rothConversionBracketPercent,
+      orElse: () =>
+          _outcomeFilling(retirement.assumptions.rothConversionBracketPercent),
+    ),
   );
-
-  /// Everything the Roth card shows, as one value that can cross isolates.
-  RothConversionResults get results =>
-      RothConversionResults(outcomes: outcomes, bestForFire: bestForFire);
 
   RothConversionOutcome _outcomeFilling(int? bracketPercent) {
     final Retirement filled =
@@ -47,6 +57,7 @@ class RothConversionComparison(final Retirement retirement) {
     final RetirementYear? lastYear = filled.years.lastOrNull;
     return RothConversionOutcome(
       bracketPercent: bracketPercent,
+      taxesByAge: {for (final year in filled.years) year.age: year.taxes},
       lifetimeTaxesPresentValue: _presentValueOfTaxes(filled.years),
       leftToHeirs: lastYear == null ? 0 : _afterHeirsTax(lastYear),
       earliestRetirementAge: filled.earliestRetirementAge,
@@ -80,18 +91,64 @@ class RothConversionComparison(final Retirement retirement) {
   }
 }
 
-/// A comparison's outcomes and which of them [bestForFire] names, sent
-/// together so the best one is still one of the outcomes after a copy
-/// between isolates.
-class const RothConversionResults({
-  required final List<RothConversionOutcome> outcomes,
-  required final RothConversionOutcome bestForFire,
-});
+/// Whether to move traditional money to Roth while retired: pay the tax early,
+/// or leave it and pay later.
+class const RothTradeoff({
+  required final RothConversionOutcome leaving,
+
+  /// The best of the conversion brackets.
+  required final RothConversionOutcome moving,
+
+  /// What the plan does now; can be a bracket other than [moving]'s.
+  required final RothConversionOutcome planned,
+}) {
+  /// Heirs' figures closer than this read the same once rounded.
+  static const _tooCloseToCallDollars = 1000;
+
+  bool get isMovingBetter => moving.isBetterForFireThan(leaving);
+
+  RothConversionOutcome get better => isMovingBetter ? moving : leaving;
+
+  /// True too when the plan's bracket differs but comes out no worse, as
+  /// brackets above the one where conversions stop do.
+  bool get planFollowsBetter => !better.isBetterForFireThan(planned);
+
+  /// No year has traditional money that could be moved.
+  bool get movesNothing => leaving.taxesByAge.entries.every(
+    (taxAtAge) => (taxAtAge.value - moving.taxesByAge[taxAtAge.key]!).abs() < 1,
+  );
+
+  double get heirsGainFromMoving => moving.leftToHeirs - leaving.leftToHeirs;
+
+  bool get heirsKeepAboutTheSame =>
+      heirsGainFromMoving.abs() < _tooCloseToCallDollars;
+
+  /// The age from which moving never costs more tax in a year again; null when
+  /// it costs more in the last year, or never costs less.
+  int? get paysLessFromAge {
+    int? fromAge;
+    for (final int age in leaving.taxesByAge.keys) {
+      final double saved = leaving.taxesByAge[age]! - moving.taxesByAge[age]!;
+      if (saved < -1) fromAge = null;
+      if (saved > 1) fromAge ??= age;
+    }
+    return fromAge;
+  }
+
+  bool get hasYearsWithCreditAboveTax => [
+    ...leaving.taxesByAge.values,
+    ...moving.taxesByAge.values,
+  ].any((taxes) => taxes < 0);
+}
 
 /// What one conversion choice leads to, today's dollars.
 class const RothConversionOutcome({
   /// Null: no conversions.
   required final int? bracketPercent,
+
+  /// Each simulated year's federal tax and penalties less the premium tax
+  /// credit, in age order; negative when the credit is larger.
+  required final Map<int, double> taxesByAge,
 
   /// Federal tax and penalties over every simulated year, discounted to
   /// today at the real return.
@@ -101,6 +158,7 @@ class const RothConversionOutcome({
   required final double leftToHeirs,
   required final int? earliestRetirementAge,
 }) {
+  /// Retires earlier or, at the same age, leaves heirs more.
   bool isBetterForFireThan(RothConversionOutcome other) {
     final int? age = earliestRetirementAge;
     final int? otherAge = other.earliestRetirementAge;
@@ -108,6 +166,4 @@ class const RothConversionOutcome({
     if (age != otherAge) return age < otherAge;
     return leftToHeirs > other.leftToHeirs;
   }
-
-  String get label => bracketPercent == null ? 'None' : 'Fill $bracketPercent%';
 }

@@ -289,12 +289,10 @@ final assumptionSweepProvider =
       );
     });
 
-/// Each Roth conversion choice on the saved retirement. It re-runs the plan
-/// for every choice, so it runs on another isolate and follows saves, not
-/// drags: while a slider moves the card keeps the last saved comparison.
-final rothConversionResultsProvider = FutureProvider<RothConversionResults>((
-  ref,
-) async {
+/// Moving traditional money to Roth against leaving it, on the saved
+/// retirement. It re-runs the plan for every bracket, so it runs on another isolate and follows saves, not
+/// drags: while a slider moves the chart keeps the last saved comparison.
+final rothTradeoffProvider = FutureProvider<RothTradeoff>((ref) async {
   final Retirement saved = await ref.watch(retirementProvider.future);
   // Only the inputs cross to the isolate, not the simulated years the
   // saved retirement has already filled in.
@@ -304,7 +302,7 @@ final rothConversionResultsProvider = FutureProvider<RothConversionResults>((
   return Isolate.run(
     () => RothConversionComparison(
       Retirement(start: start, lifePlan: lifePlan, assumptions: assumptions),
-    ).results,
+    ).tradeoff,
   );
 });
 

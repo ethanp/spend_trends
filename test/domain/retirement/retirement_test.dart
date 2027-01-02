@@ -696,7 +696,7 @@ void main() {
       final RothConversionOutcome fillTwelve = comparison.outcomes.firstWhere(
         (outcome) => outcome.bracketPercent == 12,
       );
-      expect(none.label, 'None');
+      expect(none.bracketPercent, isNull);
       expect(
         fillTwelve.lifetimeTaxesPresentValue,
         lessThan(none.lifetimeTaxesPresentValue),
