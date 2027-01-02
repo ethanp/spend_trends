@@ -5,13 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/ui/retirement/retirement_assumptions_card.dart';
 import 'package:finances/ui/retirement/plan_chart_card.dart';
-import 'package:finances/ui/retirement/retirement_scenarios_card.dart';
+import 'package:finances/ui/retirement/scenario_bar.dart';
 import 'package:finances/ui/retirement/retirement_starting_point_card.dart';
 import 'package:finances/ui/retirement/fire_outlook_card.dart';
 import 'package:finances/ui/retirement/retirement_providers.dart';
 import 'package:finances/ui/retirement/spending_preview_screen.dart';
 import 'package:finances/ui/trends/conscious_spending_numbers_card.dart';
 import 'package:finances/ui/trends/historical_charts_screen.dart';
+import 'package:finances/ui/widgets/docked_at_scroll_bottom.dart';
 
 /// Retirement from live balances and last year's flows, with the
 /// assumptions that drive it.
@@ -46,16 +47,26 @@ class const RetirementScreen() extends ConsumerWidget {
   }
 
   /// Results beside the assumptions that drive them, so dragging a slider
-  /// moves the chart in view; stacked when the window is narrow.
+  /// moves the chart in view; stacked when the window is narrow. The
+  /// scenario bar stays at the bottom while the assumptions are on screen.
   Widget _retirementBody(BuildContext context, Retirement retirement) {
+    final double coveredBottom = MediaQuery.paddingOf(context).bottom;
     return ESplitPanes(
       kind: ESplitPanesKind.columns,
       breakpoint: EWidthClass.wide.minPhoneWidth * ELayout.typeScale,
       initialSizedWidth: _assumptionsPaneWidth * ELayout.typeScale,
       maxSizedWidth: _assumptionsPaneMaxWidth * ELayout.typeScale,
-      columnPadding: ELayout.pagePadding.plusBottomInset(context),
+      columnPadding: ELayout.pagePadding.copyWith(bottom: coveredBottom),
       left: _results(context, retirement),
-      right: RetirementAssumptionsCard(retirement: retirement),
+      right: DockedAtScrollBottom(
+        coveredBottom: coveredBottom,
+        sideOutset: ELayout.pagePadding.left,
+        content: RetirementAssumptionsCard(retirement: retirement),
+        dock: ScenarioBar(
+          retirement: retirement,
+          sidePadding: ELayout.pagePadding.left,
+        ),
+      ),
     );
   }
 
@@ -76,7 +87,6 @@ class const RetirementScreen() extends ConsumerWidget {
           PlanChartCard(retirement: retirement),
         ],
         RetirementStartingPointCard(retirement: retirement),
-        RetirementScenariosCard(retirement: retirement),
         const IncomeAllocation(),
         Align(
           alignment: Alignment.centerLeft,
@@ -87,6 +97,7 @@ class const RetirementScreen() extends ConsumerWidget {
             child: const Text('Net worth and other charts'),
           ),
         ),
+        const SizedBox.shrink(),
       ],
     );
   }

@@ -16,6 +16,7 @@ import 'package:finances/domain/retirement/retirement_assumptions.dart';
 import 'package:finances/domain/retirement/retirement_starting_point.dart';
 import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/domain/retirement/retirement_scenario.dart';
+import 'package:finances/domain/retirement/retirement_settings.dart';
 import 'package:finances/domain/retirement/roth_conversion_comparison.dart';
 import 'package:finances/domain/retirement/year_in_plan.dart';
 import 'package:finances/domain/transactions/transaction.dart';
@@ -27,16 +28,24 @@ import 'package:finances/data/repositories/owned_assets_repository.dart';
 import 'package:finances/data/repositories/retirement_scenarios_repository.dart';
 import 'package:finances/data/repositories/retirement_settings_repository.dart';
 
-/// The saved assumptions, following their synced row: a save here or on
-/// another device re-runs the retirement once, and nothing else reloads.
-final retirementAssumptionsProvider = StreamProvider<RetirementAssumptions>((
+/// The saved plan, following its synced row.
+final retirementSettingsProvider = StreamProvider<RetirementSettings>((
   ref,
 ) async* {
   final RetirementSettingsRepository repository = await ref.watch(
     retirementSettingsRepositoryProvider.future,
   );
-  yield* repository.watchAssumptions();
+  yield* repository.watch();
 });
+
+/// The saved assumptions: a save here or on another device re-runs the
+/// retirement once, and nothing else reloads. Marking another scenario as in
+/// use does not re-run it.
+final retirementAssumptionsProvider = FutureProvider<RetirementAssumptions>(
+  (ref) => ref.watch(
+    retirementSettingsProvider.selectAsync((settings) => settings.assumptions),
+  ),
+);
 
 /// Live balances, homes, and last year's flows, as of today. Scans every
 /// transaction, so it is kept apart from the assumptions: saving one does
@@ -132,6 +141,12 @@ class RetirementAssumptionDrafts() extends Notifier<Map<String, Object?>> {
   void drag(String assumptionKey, Object? value) {
     _latestChanges[assumptionKey] = Object();
     state = {...state, assumptionKey: value};
+  }
+
+  /// Drops every drag, for when the whole plan is about to be replaced.
+  void discardAll() {
+    _latestChanges.clear();
+    state = const {};
   }
 
   /// Saves the released value, then drops the draft once the saved

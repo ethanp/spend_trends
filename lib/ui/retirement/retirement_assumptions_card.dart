@@ -16,6 +16,7 @@ import 'retirement_longevity_benchmarks.dart';
 import 'retirement_market_benchmarks.dart';
 import 'retirement_money_benchmarks.dart';
 import 'retirement_providers.dart';
+import 'spending_options_table.dart';
 
 /// Retirement assumptions as sliders and switches, in groups. Dragging
 /// re-runs the retirement on every frame; under each slider, a line shows
@@ -80,11 +81,28 @@ class const RetirementAssumptionsCard({required final Retirement retirement})
               ),
             ],
           ),
+          if (retirement.assumptions.spendingChanges.isNotEmpty)
+            _spendingChanges(ref),
           ResidenceSequencer(retirement: retirement),
         ],
       ),
     );
   }
+
+  /// Costs a recalled spending preview added to the plan.
+  Widget _spendingChanges(WidgetRef ref) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final change in retirement.assumptions.spendingChanges)
+        Text(change.schedule, style: EText.body.small),
+      TextButton(
+        onPressed: () => ref.read(retirementAssumptionsEditorProvider).apply({
+          'spendingChanges': [],
+        }),
+        child: const Text('Clear spending changes from Plan'),
+      ),
+    ],
+  );
 
   ELabeledControlRow _calculatedRetirementAgeRow() =>
       ELabeledControlRow.trailing(

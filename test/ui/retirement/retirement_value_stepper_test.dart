@@ -10,6 +10,7 @@ import 'package:finances/domain/retirement/planned_residence.dart';
 import 'package:finances/domain/retirement/residence_lifestyle.dart';
 import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_settings.dart';
 import 'package:finances/domain/retirement/retirement_starting_point.dart';
 import 'package:finances/ui/retirement/assumption_sweep_line.dart';
 import 'package:finances/ui/retirement/retirement_assumptions_card.dart';
@@ -170,21 +171,22 @@ class _NoRetirementAgeFitting() extends DraftedFittedAssumptions {
 
 class _RetirementTestRepository(var RetirementAssumptions saved)
     implements RetirementSettingsRepository {
-  final _updates = StreamController<RetirementAssumptions>.broadcast();
+  final _updates = StreamController<RetirementSettings>.broadcast();
 
   @override
-  Future<RetirementAssumptions> loadAssumptions() async => saved;
+  Future<RetirementSettings> load() async =>
+      RetirementSettings(assumptions: saved);
 
   @override
-  Stream<RetirementAssumptions> watchAssumptions() async* {
-    yield saved;
+  Stream<RetirementSettings> watch() async* {
+    yield await load();
     yield* _updates.stream;
   }
 
   @override
-  Future<void> saveAssumptions(RetirementAssumptions assumptions) async {
-    saved = assumptions;
-    _updates.add(saved);
+  Future<void> save(RetirementSettings settings) async {
+    saved = settings.assumptions;
+    _updates.add(settings);
   }
 
   Future<void> close() => _updates.close();

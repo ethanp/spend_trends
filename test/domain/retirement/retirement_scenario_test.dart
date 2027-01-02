@@ -4,6 +4,7 @@ import 'package:finances/domain/retirement/life_plan.dart';
 import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/domain/retirement/retirement_assumptions.dart';
 import 'package:finances/domain/retirement/retirement_scenario.dart';
+import 'package:finances/domain/retirement/retirement_settings.dart';
 import 'package:finances/domain/retirement/retirement_starting_point.dart';
 
 void main() {
@@ -83,6 +84,33 @@ void main() {
     expect(
       savedAssumptions.merged(scenarioWithoutOverride.assumptionsToRestore),
       const RetirementAssumptions(),
+    );
+  });
+
+  test('changes are counted by assumption, without the fitted age', () {
+    final sameAmount = RetirementAssumptions.fromJson({
+      ...savedAssumptions.toJson(),
+      'spendingOverrideAnnualDollars': 60000.0,
+      'retirementAge': 61,
+    });
+    expect(sameAmount.changesFrom(savedAssumptions), 0);
+    expect(
+      savedAssumptions
+          .merged({'endAge': 90, 'spendingOverrideAnnualDollars': null})
+          .changesFrom(savedAssumptions),
+      2,
+    );
+  });
+
+  test('settings keep the scenario in use, and read rows from before it', () {
+    final settings = RetirementSettings(
+      assumptions: savedAssumptions,
+      scenarioInUseId: 'scenario-1',
+    );
+    expect(RetirementSettings.fromJson(settings.toJson()), settings);
+    expect(
+      RetirementSettings.fromJson(savedAssumptions.toJson()),
+      RetirementSettings(assumptions: savedAssumptions),
     );
   });
 }

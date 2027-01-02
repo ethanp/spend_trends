@@ -7,9 +7,10 @@ import 'package:finances/data/repositories/retirement_settings_repository.dart';
 import 'package:finances/domain/retirement/retirement.dart';
 import 'package:finances/domain/retirement/retirement_assumptions.dart';
 import 'package:finances/domain/retirement/retirement_scenario.dart';
+import 'package:finances/domain/retirement/retirement_settings.dart';
 import 'package:finances/domain/retirement/spending_preview.dart';
 import 'package:finances/ui/retirement/retirement_providers.dart';
-import 'package:finances/ui/retirement/retirement_scenarios_card.dart';
+import 'package:finances/ui/retirement/scenario_bar.dart';
 import 'package:finances/ui/retirement/spending_preview_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,92 +50,102 @@ void main() {
     ),
   );
 
-  testWidgetsAtScreenshotMoment('cancel discards edits and an explicit save waits for restore', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      screen(
-        Scaffold(
-          body: SingleChildScrollView(
-            child: Column(
-              children: [
-                const PreviewSpendingChangeButton(),
-                RetirementScenariosCard(retirement: plan),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Preview a spending change'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '0');
-    await tester.pumpAndSettle();
-    expect(find.text(r'$12,000.00'), findsNWidgets(6));
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(saved.savedScenarios, isEmpty);
-    expect(saved.settingsWrites, 0);
-
-    await tester.tap(find.text('Preview a spending change'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Save once'));
-    await tester.tap(find.text('Save once'));
-    await tester.pumpAndSettle();
-    expect(saved.settingsWrites, 0);
-    expect(
-      saved.savedScenarios.single.assumptions.spendingChanges.single.recurring,
-      isFalse,
-    );
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(saved.savedScenarios.single.note));
-    await tester.pumpAndSettle();
-    expect(saved.settingsWrites, 1);
-    expect(saved.settings.spendingChanges.single.centsIn(2027), 600000);
-    expect(saved.settings.spendingChanges.single.centsIn(2028), 0);
-  });
-
-  for (final screenSize in {
-    'phone': EScreenFixture.ethansIphone,
-    'narrow': EScreenFixture.macWindow(width: 640, height: 720),
-    'wide': EScreenFixture.macWindow(width: 1440, height: 900),
-  }.entries) {
-    testWidgetsAtScreenshotMoment('Plan spending preview at ${screenSize.key}', (tester) async {
-      screenSize.value.apply(tester);
-      const boundary = ValueKey('plan-preview');
+  testWidgetsAtScreenshotMoment(
+    'cancel discards edits and an explicit save waits for restore',
+    (tester) async {
       await tester.pumpWidget(
         screen(
-          RepaintBoundary(
-            key: boundary,
-            child: SpendingPreviewScreen(
-              label: 'Dining',
-              category: household.comparison.categories.singleWhere(
-                (change) => change.name == 'Dining',
+          Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const PreviewSpendingChangeButton(),
+                  ScenarioBar(retirement: plan, sidePadding: 16),
+                ],
               ),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text(r'$9,600.00'), findsNWidgets(2));
-      expect(find.text(r'$12,000.00'), findsNWidgets(4));
-      if (screenSize.key != 'phone') {
-        await tester.tap(find.text('Extra travel'));
-        await tester.pumpAndSettle();
-        expect(find.text(r'$18,000.00'), findsNWidgets(3));
-      }
-      if (screenSize.key == 'narrow') {
-        await tester.enterText(find.byType(TextField), '100000');
-        await tester.pumpAndSettle();
-        expect(find.textContaining('2027\n'), findsNWidgets(2));
-      }
-      await expectLater(
-        find.byKey(boundary),
-        matchesGoldenFile('goldens/spending_preview_${screenSize.key}.png'),
+      await tester.tap(find.text('Preview a spending change'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '0');
+      await tester.pumpAndSettle();
+      expect(find.text(r'$12,000.00'), findsNWidgets(6));
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(saved.savedScenarios, isEmpty);
+      expect(saved.settingsWrites, 0);
+
+      await tester.tap(find.text('Preview a spending change'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Save once'));
+      await tester.tap(find.text('Save once'));
+      await tester.pumpAndSettle();
+      expect(saved.settingsWrites, 0);
+      expect(
+        saved
+            .savedScenarios
+            .single
+            .assumptions
+            .spendingChanges
+            .single
+            .recurring,
+        isFalse,
       );
-    });
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(saved.savedScenarios.single.note));
+      await tester.pumpAndSettle();
+      expect(saved.settingsWrites, 1);
+      expect(saved.settings.spendingChanges.single.centsIn(2027), 600000);
+      expect(saved.settings.spendingChanges.single.centsIn(2028), 0);
+    },
+  );
+
+  for (final screenSize in {
+    'phone': EScreenFixture.ethansIphone,
+    'narrow': EScreenFixture.macWindow(width: 640, height: 720),
+    'wide': EScreenFixture.macWindow(width: 1440, height: 900),
+  }.entries) {
+    testWidgetsAtScreenshotMoment(
+      'Plan spending preview at ${screenSize.key}',
+      (tester) async {
+        screenSize.value.apply(tester);
+        const boundary = ValueKey('plan-preview');
+        await tester.pumpWidget(
+          screen(
+            RepaintBoundary(
+              key: boundary,
+              child: SpendingPreviewScreen(
+                label: 'Dining',
+                category: household.comparison.categories.singleWhere(
+                  (change) => change.name == 'Dining',
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(r'$9,600.00'), findsNWidgets(2));
+        expect(find.text(r'$12,000.00'), findsNWidgets(4));
+        if (screenSize.key != 'phone') {
+          await tester.tap(find.text('Extra travel'));
+          await tester.pumpAndSettle();
+          expect(find.text(r'$18,000.00'), findsNWidgets(3));
+        }
+        if (screenSize.key == 'narrow') {
+          await tester.enterText(find.byType(TextField), '100000');
+          await tester.pumpAndSettle();
+          expect(find.textContaining('2027\n'), findsNWidgets(2));
+        }
+        await expectLater(
+          find.byKey(boundary),
+          matchesGoldenFile('goldens/spending_preview_${screenSize.key}.png'),
+        );
+      },
+    );
   }
 }
 
@@ -145,19 +156,23 @@ class _SavedPlans(var RetirementAssumptions settings)
   final scenarios = StreamController<List<RetirementScenario>>.broadcast();
 
   @override
-  Future<RetirementAssumptions> loadAssumptions() async => settings;
+  Future<RetirementSettings> load() async =>
+      RetirementSettings(assumptions: settings);
 
   @override
-  Stream<RetirementAssumptions> watchAssumptions() => Stream.value(settings);
+  Stream<RetirementSettings> watch() => Stream.fromFuture(load());
 
   @override
-  Future<void> saveAssumptions(RetirementAssumptions assumptions) async {
+  Future<void> save(RetirementSettings saved) async {
     settingsWrites++;
-    settings = assumptions;
+    settings = saved.assumptions;
   }
 
   @override
-  Stream<List<RetirementScenario>> watchScenarios() => scenarios.stream;
+  Stream<List<RetirementScenario>> watchScenarios() async* {
+    yield [...savedScenarios];
+    yield* scenarios.stream;
+  }
 
   @override
   Future<void> saveScenario(RetirementScenario scenario) async {

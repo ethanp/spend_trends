@@ -8,6 +8,8 @@ class const RetirementScenario({
   required final String note,
   required final int? fireAge,
   required final RetirementAssumptions assumptions,
+
+  /// When it was first saved.
   required final DateTime savedOn,
 }) {
   /// Snapshots the assumptions [retirement] runs on, labelled with the
@@ -31,6 +33,16 @@ class const RetirementScenario({
       savedOn: savedOn,
     );
   }
+
+  /// This scenario holding what [retirement] runs on now. It keeps its id,
+  /// note and [savedOn], so it keeps its place among the others.
+  RetirementScenario updatedFrom(Retirement retirement) =>
+      RetirementScenario.fromRetirement(
+        id: id,
+        note: note,
+        retirement: retirement,
+        savedOn: savedOn,
+      );
 
   /// Every assumption key with the saved value, for
   /// [RetirementAssumptions.merged]: keys saved as null (birth date, spending

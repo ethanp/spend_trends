@@ -21,7 +21,7 @@ class const LiveRetirement({required final ProviderContainer container}) {
     );
     final Retirement saved = Retirement.fromLiveData(
       today: DateTime.now(),
-      assumptions: await settingsRepository.loadAssumptions(),
+      assumptions: (await settingsRepository.load()).assumptions,
       accounts: snapshot.accounts,
       ownedAssets: await ownedAssetsRepository.listWithValuations(),
       transactions: snapshot.transactions,

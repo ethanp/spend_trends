@@ -340,9 +340,7 @@ void main() {
     );
     final container = ProviderContainer(
       overrides: [
-        retirementAssumptionsProvider.overrideWith(
-          (ref) => Stream.value(assumptions),
-        ),
+        retirementAssumptionsProvider.overrideWith((ref) async => assumptions),
         retirementStartingPointProvider.overrideWith(
           (ref) async => retirement.start,
         ),

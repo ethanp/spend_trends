@@ -78,4 +78,6 @@ Start with an account and birth date. Compare the live starting point with the a
 | Work two more years | Compare maximum extra whole dollars/month at the earliest feasible age and two years later. If either age cannot fit before the end, no pair is offered. Try the higher budget copies the later amount into the preview |
 | Cancel | Leave the active plan intact |
 | Save an option | Create a scenario with a generated note. A category option freezes the resulting annual non-housing amount. Saving alone does not activate it |
-| Save and recall assumptions | A manually saved scenario needs a nonblank note. Recall restores even fields saved empty. Live balances may have changed. Deleting removes the saved choice |
+| Switch scenarios | The bar at the bottom of the assumptions lists them and counts the changes since the one in use. Switching restores even fields saved empty. Live balances may have changed, so it can show a different age from the one saved |
+| Undo or lose a change | Undo returns to the scenario in use. After an undo or a switch, **Bring back** restores the changes that were not saved, until the plan is changed or saved again or the screen is closed |
+| Save assumptions | Save updates the scenario in use or adds one, which needs a nonblank name and is then in use. Renaming keeps its assumptions. Deleting removes the saved choice and leaves the plan as it is |

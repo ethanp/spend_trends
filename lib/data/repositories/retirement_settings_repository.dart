@@ -4,38 +4,38 @@ import 'package:ethan_sync/ethan_sync.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:powersync/powersync.dart';
 import 'package:finances/domain/retirement/retirement_assumptions.dart';
+import 'package:finances/domain/retirement/retirement_settings.dart';
 
-/// The single synced row of retirement assumptions.
+/// The single synced row of the saved plan.
 class RetirementSettingsRepository(final PowerSyncDatabase _powerSync) {
   static const _settingsQuery =
       'SELECT settings_json FROM retirement_settings WHERE id = ?';
 
-  /// Saved assumptions, or the defaults before anything is saved.
-  Future<RetirementAssumptions> loadAssumptions() async => _assumptionsFrom(
+  /// The saved plan, or the defaults before anything is saved.
+  Future<RetirementSettings> load() async => _settingsFrom(
     await _powerSync.getOptional(_settingsQuery, [
       RetirementAssumptions.settingsId,
     ]),
   );
 
-  /// [loadAssumptions] now and after each change to the row, whether saved
-  /// here or synced from another device; repeats of the same values are
-  /// skipped.
-  Stream<RetirementAssumptions> watchAssumptions() => _powerSync
+  /// [load] now and after each change to the row, whether saved here or
+  /// synced from another device; repeats of the same values are skipped.
+  Stream<RetirementSettings> watch() => _powerSync
       .watch(_settingsQuery, parameters: [RetirementAssumptions.settingsId])
-      .map((rows) => _assumptionsFrom(rows.firstOrNull))
+      .map((rows) => _settingsFrom(rows.firstOrNull))
       .distinct();
 
-  static RetirementAssumptions _assumptionsFrom(Map<String, Object?>? row) {
-    if (row == null) return const RetirementAssumptions();
-    return RetirementAssumptions.fromJson(
+  static RetirementSettings _settingsFrom(Map<String, Object?>? row) {
+    if (row == null) return const RetirementSettings();
+    return RetirementSettings.fromJson(
       jsonDecode(row['settings_json'] as String) as Map<String, dynamic>,
     );
   }
 
-  Future<void> saveAssumptions(RetirementAssumptions assumptions) async {
+  Future<void> save(RetirementSettings settings) async {
     await _powerSync.upsert('retirement_settings', {
       'id': RetirementAssumptions.settingsId,
-      'settings_json': jsonEncode(assumptions.toJson()),
+      'settings_json': jsonEncode(settings.toJson()),
     });
   }
 }

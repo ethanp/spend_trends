@@ -134,6 +134,24 @@ class const RetirementAssumptions({
   @override
   int get hashCode => jsonEncode(toJson()).hashCode;
 
+  /// How many assumptions differ from [other]. The retirement age is left
+  /// out: it follows from the others. Residences count as one, as do spending
+  /// changes.
+  int changesFrom(RetirementAssumptions other) {
+    final Map<String, Object?> otherJson = other.toJson();
+    return toJson().entries.where((assumption) {
+      if (assumption.key == 'retirementAge') return false;
+      return _comparable(assumption.value) !=
+          _comparable(otherJson[assumption.key]);
+    }).length;
+  }
+
+  /// 64000 and 64000.0 are the same amount.
+  static Object? _comparable(Object? savedValue) => switch (savedValue) {
+    final num amount => amount.toDouble(),
+    _ => jsonEncode(savedValue),
+  };
+
   /// Applies the keys present in [changes] (JSON shape; `null` clears the
   /// override, the birth date, or the assumed move).
   RetirementAssumptions merged(Map<String, dynamic> changes) {
