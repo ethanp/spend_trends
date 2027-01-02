@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Whole Foods orders for Finances</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 14px/1.45 system-ui; max-width: 560px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 18px; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; }
+  button { padding: 5px 12px; font: inherit; }
+  .buttons { display: flex; gap: 8px; margin: 12px 0 20px; }
+  .hint { opacity: .7; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+</style>
+<h1>Whole Foods orders for Finances</h1>
+<p>Once a day, reads your last three months of Amazon orders in an unfocused tab and sends the Whole Foods ones to Finances. It changes nothing on Amazon.</p>
+<form id="connection">
+  <label for="serverAddress">Finances server address</label>
+  <input id="serverAddress" type="url" placeholder="http://home-server:3006" required>
+  <label for="accessKey">Access key</label>
+  <input id="accessKey" type="password" autocomplete="off" placeholder="Not needed yet">
+  <div class="buttons"><button type="submit">Save</button></div>
+</form>
+<div class="buttons">
+  <button id="readNow">Read now</button>
+  <button id="copyReport" disabled>Copy report</button>
+</div>
+<p id="status" role="status"></p>
+<p id="savingStatus" class="hint"></p>
+<pre id="report"></pre>
+<script type="module" src="settings.js"></script>
+</html>

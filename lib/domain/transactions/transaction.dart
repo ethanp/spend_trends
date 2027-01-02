@@ -122,6 +122,18 @@ class BankTransaction({
   static const _processorPrefixes = {'PAYPAL', 'PP', 'SP'};
   static const _companySuffixes = {'INS', 'INC', 'INC.', 'LLC', 'CO'};
 
+  /// Whether the bank text is one Amazon orders post under, Whole Foods ones
+  /// included. Amazon's pharmacy, clinic and Prime post under others.
+  bool get isFromAmazonOrder => _amazonOrderText.hasMatch(rawDescription);
+
+  static final _amazonOrderText = RegExp(
+    r'^\s*amazon(\.com|\s+mktpl|\s+reta\*)',
+    caseSensitive: false,
+  );
+
+  bool get isNotedAsWholeFoods =>
+      note.trimmedOrEmpty.toLowerCase().contains('whole foods');
+
   bool get isInflow => amountCents > 0;
   bool get isZeroAmount => amountCents == 0;
 

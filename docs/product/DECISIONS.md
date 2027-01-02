@@ -27,4 +27,5 @@ Rent, utilities and loan payments belong alongside subscriptions because they al
 | Count principal as investment | Paying down debt builds equity |
 | Treat missing history as uncertainty | A missing feed can look like a spending reduction |
 | Use a transaction note for an ambiguous deposit | The same generic bank wording can describe unrelated things |
+| Remind me to run the order reader, but never ask about a single order | An uncertain order is left alone, so upkeep stays small |
 | Run the scheduled pull independently | The phone can receive activity even while the Mac app is closed |

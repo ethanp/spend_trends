@@ -37,6 +37,10 @@ flowchart TD
 - The server job is configured for 06:00 daily. It downloads shared state, pulls and categorizes, then waits for uploads. Check Pull history to see whether the scheduled pull succeeded.
 - **Disconnect & erase** requires confirmation. An environment connection blocks it until the setting is removed and the app restarted. Otherwise it clears access and pull history and deletes all account and transaction rows, including manual and imported data. See the [scope concern](BACKLOG.md) before using it.
 
+### Keep Amazon orders read
+
+Chrome reads the orders by itself once a day while it is open, without Finances running. **Banks → Whole Foods orders** says when. When reading fails (signed out of Amazon, a page that did not load or changed, fewer orders than Amazon counts) or the last good read is more than three days old, a reminder appears on Activity and Banks, and on the Banks card under More. Press **Read now** in the extension to clear it, after signing in to Amazon if it says so. [Matching](RULES.md#whole-foods-orders-charged-through-amazon) · [Installing the extension](../../amazon_order_reader/README.md)
+
 ## Fill gaps and remove duplicates
 
 | Source | First pass | Repeat or exception |

@@ -5,6 +5,7 @@ import 'package:finances/data/simplefin/simplefin_models.dart';
 import 'package:finances/domain/transactions/recurring_payments.dart';
 import 'package:finances/ui/activity/activity_browse_data_provider.dart';
 import 'package:finances/ui/activity/activity_visible_transactions.dart';
+import 'package:finances/ui/amazon_orders/amazon_order_reading_provider.dart';
 import 'package:finances/ui/banks/connection_status.dart';
 import 'package:finances/ui/banks/simplefin_auth_required_card.dart';
 import 'package:finances/ui/recurring/recurring_payments_screen.dart';
@@ -64,6 +65,17 @@ class const BanksSummary() extends ConsumerWidget {
       return _SummaryLines(
         caption: accounts,
         figure: 'Last pull failed',
+        needsAttention: true,
+      );
+    }
+    final String? reasonToReadOrders = ref
+        .watch(amazonOrderReadingProvider)
+        .value
+        ?.reasonToRunExtension;
+    if (reasonToReadOrders != null) {
+      return _SummaryLines(
+        caption: accounts,
+        figure: reasonToReadOrders,
         needsAttention: true,
       );
     }

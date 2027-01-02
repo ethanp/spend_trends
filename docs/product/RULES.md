@@ -34,6 +34,21 @@ Read the priority list from the top. Stop at the first difference.
 
 **Example.** A global exact rule for Market assigns Groceries. A card-specific contains rule for Market assigns Household. Two $120 purchases on different cards split $120 each. Delete the scoped rule and both land in Groceries. The combined $240 stays put if both categories count as ordinary spending. A note alone has no special priority. A global contains rule on that note still loses to the global exact match.
 
+### Whole Foods orders charged through Amazon
+
+Such a charge says only “Amazon.com”, so it would count as Shopping. A Chrome extension reads the Amazon order list daily. Every bank pull then compares all orders read so far with the Amazon charges:
+
+| Situation | What happens |
+| --- | --- |
+| One charge of the order's total, posted from the order's day to 10 days after | The charge gets a “Whole Foods order” note, and the rule on that phrase puts it in Groceries |
+| Two to four charges on one day and card that add up to the total exactly | Each part gets the note |
+| Several charges fit the order, or a charge fits several orders | Nothing is noted |
+| A posted and a pending charge both fit | Only the posted one counts |
+| The charge already has a note | The label goes after it. A label taken off is not written again |
+| Only a product's name says Whole Foods | The order is not taken to be from Whole Foods, but a charge it could explain counts as uncertain |
+
+**Example.** A $95.11 order on the 21st posts on the 22nd as $89.04 and $6.07. Both move to Groceries. Had the second been $6.08, neither would. Refunds stay in Shopping.
+
 ## From postings to money left over
 
 Apply built-in flow categories first. Amounts below describe the bank's signed transaction.

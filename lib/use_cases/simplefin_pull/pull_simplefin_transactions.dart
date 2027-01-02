@@ -1,4 +1,5 @@
 import 'package:finances/use_cases/categories/categorizer.dart';
+import 'package:finances/use_cases/amazon_orders/label_whole_foods_charges.dart';
 import 'package:finances/data/simplefin/simplefin_access_store.dart';
 import 'package:finances/data/simplefin/simplefin_bank_target.dart';
 import 'package:finances/use_cases/simplefin_pull/simplefin_account_mapper.dart';
@@ -34,6 +35,9 @@ class PullSimpleFinTransactions({
 
   /// Runs the rules over what each pull wrote, even when it fails partway.
   required final Categorizer _categorizer,
+
+  /// Runs before the rules, which put what it labels in Groceries.
+  required final LabelWholeFoodsCharges _labelWholeFoodsCharges,
 }) {
   final SimpleFinWindowIngester _ingester = SimpleFinWindowIngester(
     client: _client,
@@ -132,6 +136,7 @@ class PullSimpleFinTransactions({
         '${pullResult.errors.length} bridge errors',
       );
 
+      await _labelWholeFoodsCharges();
       final rulesRerun = await _categorizer.recategorizeAll();
       rulesRun = true;
       final completedPullResult = SimpleFinPullResult(
@@ -258,5 +263,8 @@ final pullSimpleFinTransactionsProvider =
           simpleFinPullHistoryProvider.future,
         ),
         categorizer: await ref.watch(categorizerProvider.future),
+        labelWholeFoodsCharges: await ref.watch(
+          labelWholeFoodsChargesProvider.future,
+        ),
       );
     });

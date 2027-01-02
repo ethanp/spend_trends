@@ -49,5 +49,7 @@ sync_rules:
           - SELECT * FROM retirement_settings
           - SELECT * FROM retirement_scenarios
           - SELECT * FROM spending_verdicts
+          - SELECT * FROM amazon_whole_foods_orders
+          - SELECT * FROM amazon_order_reads
           - SELECT * FROM account_balance_snapshots
           - SELECT * FROM imported_net_worth_days

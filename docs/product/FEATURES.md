@@ -24,6 +24,8 @@
 
 Open **Recurring** in the sidebar, or under **More** on the phone. See subscriptions, rent, changing utility bills, loan payments and other regular outflows together. Inspect the estimated monthly and annual commitment, upcoming payment dates and the postings behind each estimate. [Detection and limits](RULES.md#recurring-payments) · [Before and after](DECISIONS.md#recurring-payments)
 
+**Whole Foods orders** charged through Amazon move to Groceries by themselves, from a daily reading of the Amazon order list in Chrome. [How they are matched](RULES.md#whole-foods-orders-charged-through-amazon)
+
 ## 3. Explain a change
 
 - **Overview** compares annual money out and left over, says what the year means for the plan, plots money in and out alongside life events, and shows the projection and FIRE estimate.

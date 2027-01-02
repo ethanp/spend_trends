@@ -3,6 +3,7 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:finances/ui/amazon_orders/whole_foods_orders_section.dart';
 import 'package:finances/ui/banks/bank_accounts_list.dart';
 import 'package:finances/ui/owned_assets/owned_assets_section.dart';
 import 'package:finances/ui/banks/banks_controller.dart';
@@ -145,6 +146,8 @@ class _BanksSourceSectionState() extends ConsumerState<BanksSourceSection> {
             ),
           ],
         ),
+        ELayout.vSpace.xl,
+        const WholeFoodsOrdersSection(),
         ELayout.vSpace.xl,
         OwnedAssetsSection(
           selectedOwnedAssetId: widget.selectedOwnedAssetId,

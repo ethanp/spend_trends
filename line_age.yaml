@@ -20,6 +20,12 @@ user_code:
   Compare spending over time:
     - lib/domain/trends
     - lib/ui/trends
+  Read Whole Foods orders from Amazon:
+    - amazon_order_reader
+    - lib/domain/amazon_orders
+    - lib/use_cases/amazon_orders
+    - lib/ui/amazon_orders
+    - lib/data/repositories/whole_foods_orders_*
   Pull from the banks:
     - lib/data/simplefin
     - lib/use_cases/simplefin_pull

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Whole Foods orders for Finances",
+  "version": "1.0",
+  "description": "Once a day, reads your Amazon orders in an unfocused tab and sends the Whole Foods ones to Finances. Changes nothing on Amazon.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApH2e3rtsWRQSRugdtco0cgwas9kk0eszuK2glZs8QMU6tTtNbDOjSflhYOqFdZN2hJCGzEaWd2MTnOjiIYKaOP4fUS/1tmH9RlbWW8m3Pl80VkLlgYsuaank8Yu20k59S38e7yOAT1CvXsXsUk0NHdrcBxaYR2Ag+juK8QoWAKTOSK4q1Wtp3iwKGDecN4M3sVachBCx3ZbG9LLkoi2Y5rll/fz3+DKzQY9bCqLJKJaF3d6PwCw0jxZkmtgtj09XLw9LH3IxpYiwEEDCaMoIzkLPY33KvO/5mTfF3UYpRVfJzBuSVz+I2JdhtftDpaE+rqnj1+511rhfj0OigpLh+wIDAQAB",
+  "permissions": ["scripting", "alarms", "storage"],
+  "host_permissions": ["https://www.amazon.com/*"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "daily_order_read.js", "type": "module" },
+  "options_ui": { "page": "settings.html", "open_in_tab": true },
+  "action": { "default_title": "Whole Foods orders for Finances" }
+}

@@ -19,6 +19,7 @@ import 'package:finances/ui/activity/activity_visible_transactions.dart';
 import 'package:finances/ui/activity/manage_rule_sheet.dart';
 import 'package:finances/ui/activity/recategorize_sheet.dart';
 import 'package:finances/ui/activity/suggest_categories_sheet.dart';
+import 'package:finances/ui/amazon_orders/amazon_orders_reminder.dart';
 import 'package:finances/ui/banks/banks_controller.dart';
 import 'package:finances/ui/banks/banks_pull_live_session.dart';
 import 'package:finances/data/simplefin/simplefin_access_store.dart';
@@ -274,6 +275,14 @@ class _ActivityScreenState() extends ConsumerState<ActivityScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const AmazonOrdersReminder(
+          margin: EdgeInsets.fromLTRB(
+            ELayout.spaceLg,
+            ELayout.spaceSm,
+            ELayout.spaceLg,
+            0,
+          ),
+        ),
         ActivityFilterBar(
           searchController: _searchController,
           onSearchChanged: (query) => setState(() => _searchQuery = query),

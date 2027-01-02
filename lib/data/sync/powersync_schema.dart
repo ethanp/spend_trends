@@ -110,6 +110,20 @@ const Schema financesSchema = Schema([
     Column.integer('yearly_cents'),
     Column.integer('answered_on'),
   ]),
+  Table('amazon_whole_foods_orders', [
+    Column.text('ordered_on'),
+    Column.integer('total_cents'),
+    Column.text('recognized_by'),
+    Column.text('whole_foods_line'),
+    Column.text('labeled_transaction_ids'),
+  ]),
+  Table('amazon_order_reads', [
+    Column.integer('started_at'),
+    Column.integer('finished_at'),
+    Column.text('outcome'),
+    Column.integer('orders_on_amazon'),
+    Column.integer('orders_read'),
+  ]),
   Table('account_balance_snapshots', [
     Column.text('account_id'),
     Column.integer('balance_cents'),

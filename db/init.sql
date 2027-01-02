@@ -141,6 +141,24 @@ CREATE TABLE IF NOT EXISTS spending_verdicts (
     answered_on BIGINT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS amazon_whole_foods_orders (
+    id TEXT PRIMARY KEY,
+    ordered_on TEXT NOT NULL CHECK (ordered_on ~ '^\d{4}-\d{2}-\d{2}$'),
+    total_cents INTEGER,
+    recognized_by TEXT NOT NULL CHECK (recognized_by IN ('storeId', 'productText')),
+    whole_foods_line TEXT,
+    labeled_transaction_ids TEXT NOT NULL DEFAULT '[]'
+);
+
+CREATE TABLE IF NOT EXISTS amazon_order_reads (
+    id TEXT PRIMARY KEY,
+    started_at BIGINT NOT NULL,
+    finished_at BIGINT NOT NULL,
+    outcome TEXT NOT NULL,
+    orders_on_amazon INTEGER,
+    orders_read INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS account_balance_snapshots (
     id TEXT PRIMARY KEY,
     account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
