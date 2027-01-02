@@ -28,7 +28,11 @@ Flutter/finances/scheduled_bank_pull/deploy.sh        # ship code, env, timer
 Flutter/finances/scheduled_bank_pull/deploy.sh --run  # and pull now
 ```
 
-Re-run it after changing the pull code; the next run rebuilds the image.
+The next run rebuilds the image. Workbench's factory runs this script (without
+`--run`) after landing a change to finances or a shared package the image is
+built from. Run it yourself after changing one any other way. It ships nothing
+when `finances/.env` or `ethan_sync/home_server.env` is missing here, as the
+sync would delete it on the server.
 
 ## On the server
 

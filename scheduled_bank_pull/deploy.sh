@@ -4,6 +4,9 @@
 # run mounts, and the daily timer. Run infra/deploy.sh first so compose has the
 # spend-trends-bank-pull service.
 #
+# Workbench's factory runs this after landing a change to what it ships. When the
+# packages below change, change OwedServerSteps in Workbench with them.
+#
 # Usage (from anywhere): Flutter/finances/scheduled_bank_pull/deploy.sh [--run]
 #   --run  also pull now and follow the log
 
@@ -17,6 +20,15 @@ source "$INFRA_ROOT/lib/remote-host.sh"
 
 REMOTE_FLUTTER_ROOT="/home/ethan/Flutter"
 UNIT_NAME="spend-trends-bank-pull"
+
+# The sync deletes what is not here, and the run mounts both files: without this
+# check, a checkout that lacks one would take it from the server.
+for env_file in finances/.env ethan_sync/home_server.env; do
+  if [ ! -s "$FLUTTER_ROOT/$env_file" ]; then
+    echo "Nothing was shipped: $FLUTTER_ROOT/$env_file is missing or empty" >&2
+    exit 1
+  fi
+done
 
 for package_name in ethan_utils ethan_ui ethan_sync finances; do
   echo "Syncing $package_name"
