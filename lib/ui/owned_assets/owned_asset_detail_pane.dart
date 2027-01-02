@@ -15,12 +15,9 @@ class const OwnedAssetDetailPane({required final String ownedAssetId})
     BuildContext context, {
     required String ownedAssetId,
   }) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) =>
-          ESheetPanel(child: OwnedAssetDetailPane(ownedAssetId: ownedAssetId)),
+    return ESheetPanel.show<void>(
+      context,
+      builder: (_) => OwnedAssetDetailPane(ownedAssetId: ownedAssetId),
     );
   }
 

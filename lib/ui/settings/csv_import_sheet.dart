@@ -11,10 +11,8 @@ import 'package:finances/ui/widgets/app_primary_button.dart';
 
 class const CsvImportSheet() extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    return ESheetPanel.showCompact<void>(
+      context,
       builder: (_) => const CsvImportSheet(),
     );
   }
@@ -38,31 +36,29 @@ class _CsvImportSheetState() extends ConsumerState<CsvImportSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return ESheetPanel.compact(
-      child: Padding(
-        padding: const EdgeInsets.all(ELayout.spaceLg),
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Import CSV', style: EText.sectionTitle),
+    return Padding(
+      padding: const EdgeInsets.all(ELayout.spaceLg),
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Import CSV', style: EText.sectionTitle),
+            ELayout.vSpace.sm,
+            Text(
+              'Needs columns for date, amount, and description.',
+              style: EText.caption,
+            ),
+            ELayout.vSpace.md,
+            _buildAccountField(),
+            if (_message != null) ...[
               ELayout.vSpace.sm,
-              Text(
-                'Needs columns for date, amount, and description.',
-                style: EText.caption,
-              ),
-              ELayout.vSpace.md,
-              _buildAccountField(),
-              if (_message != null) ...[
-                ELayout.vSpace.sm,
-                Text(_message!, style: EText.caption),
-              ],
-              ELayout.vSpace.md,
-              _buildChooseFileButton(),
+              Text(_message!, style: EText.caption),
             ],
-          ),
+            ELayout.vSpace.md,
+            _buildChooseFileButton(),
+          ],
         ),
       ),
     );

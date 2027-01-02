@@ -41,43 +41,37 @@ class const CategoryMergeTargetPicker({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ESheetPanel(
-      heightFraction: 0.5,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(ELayout.spaceLg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Retire ${category.name} into…',
-                  style: EText.sectionTitle,
-                ),
-                ELayout.vSpace.xs,
-                Text(
-                  'Retire ${category.name} into the survivor · moves transactions '
-                  'and rules, then removes ${category.name}.',
-                  style: EText.caption,
-                ),
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(ELayout.spaceLg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Retire ${category.name} into…', style: EText.sectionTitle),
+              ELayout.vSpace.xs,
+              Text(
+                'Retire ${category.name} into the survivor · moves transactions '
+                'and rules, then removes ${category.name}.',
+                style: EText.caption,
+              ),
+            ],
           ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: mergeTargets.length,
-              itemBuilder: (context, index) {
-                final target = mergeTargets[index];
-                return ListTile(
-                  title: Text(target.name, style: EText.section),
-                  onTap: () => onTargetSelected(target),
-                );
-              },
-            ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: mergeTargets.length,
+            itemBuilder: (context, index) {
+              final target = mergeTargets[index];
+              return ListTile(
+                title: Text(target.name, style: EText.section),
+                onTap: () => onTargetSelected(target),
+              );
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

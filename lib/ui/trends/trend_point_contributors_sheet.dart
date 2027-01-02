@@ -33,11 +33,10 @@ class const TrendPointContributorsSheet({
     required List<TrendPointContributor> contributors,
     required int linePaceCents,
   }) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      constraints: const BoxConstraints(maxWidth: _sheetMaxWidth),
+    return ESheetPanel.show<void>(
+      context,
+      heightFraction: 0.55,
+      maxWidth: _sheetMaxWidth,
       builder: (_) => TrendPointContributorsSheet(
         seriesName: seriesName,
         tapDate: tapDate,
@@ -56,19 +55,12 @@ class _TrendPointContributorsSheetState()
     extends ConsumerState<TrendPointContributorsSheet> {
   @override
   Widget build(BuildContext context) {
-    return ESheetPanel(
-      heightFraction: 0.55,
-      padForKeyboard: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _sheetHeader(),
-          if (widget.contributors.isEmpty)
-            _emptyState()
-          else
-            _contributorList(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sheetHeader(),
+        if (widget.contributors.isEmpty) _emptyState() else _contributorList(),
+      ],
     );
   }
 

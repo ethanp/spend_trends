@@ -7,10 +7,9 @@ import 'package:finances/data/repositories/simplefin_pull_history.dart';
 /// Browse recent SimpleFIN pulls and per-account outage outcomes.
 class const BankPullHistorySheet() extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    return ESheetPanel.show<void>(
+      context,
+      heightFraction: 0.72,
       builder: (_) => const BankPullHistorySheet(),
     );
   }
@@ -27,20 +26,16 @@ class _BankPullHistorySheetState() extends ConsumerState<BankPullHistorySheet> {
   Widget build(BuildContext context) {
     final pullsAsync = ref.watch(simpleFinPullHistoryListProvider);
 
-    return ESheetPanel(
-      heightFraction: 0.72,
-      padForKeyboard: false,
-      child: pullsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Padding(
-          padding: const EdgeInsets.all(ELayout.spaceLg),
-          child: Text(
-            '$error',
-            style: EText.body.medium.copyWith(color: EColors.danger),
-          ),
+    return pullsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Padding(
+        padding: const EdgeInsets.all(ELayout.spaceLg),
+        child: Text(
+          '$error',
+          style: EText.body.medium.copyWith(color: EColors.danger),
         ),
-        data: (pulls) => _body(pulls: pulls),
       ),
+      data: (pulls) => _body(pulls: pulls),
     );
   }
 

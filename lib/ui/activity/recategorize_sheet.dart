@@ -13,21 +13,17 @@ class const RecategorizeSheet({required final BankTransaction transaction})
     required WidgetRef ref,
     required BankTransaction transaction,
   }) {
-    return showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    return ESheetPanel.show<String>(
+      context,
       builder: (sheetContext) => RecategorizeSheet(transaction: transaction),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ESheetPanel(
-      child: RecategorizeForm(
-        transaction: transaction,
-        onCompleted: (categoryId) => Navigator.of(context).pop(categoryId),
-      ),
+    return RecategorizeForm(
+      transaction: transaction,
+      onCompleted: (categoryId) => Navigator.of(context).pop(categoryId),
     );
   }
 }

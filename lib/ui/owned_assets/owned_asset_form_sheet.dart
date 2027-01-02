@@ -20,10 +20,8 @@ class const OwnedAssetFormSheet({
     OwnedAssetWithValuations? ownedAsset,
     bool updateValueOnly = false,
   }) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    return ESheetPanel.showCompact<void>(
+      context,
       builder: (_) => OwnedAssetFormSheet(
         ownedAsset: ownedAsset,
         updateValueOnly: updateValueOnly,
@@ -80,47 +78,45 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return ESheetPanel.compact(
-      child: Padding(
-        padding: const EdgeInsets.all(ELayout.spaceLg),
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _sheetHeader(),
-              if (!widget.updateValueOnly) ...[
-                ELayout.vSpace.md,
-                _nameField(),
-                ELayout.vSpace.md,
-                _kindControl(),
-              ],
+    return Padding(
+      padding: const EdgeInsets.all(ELayout.spaceLg),
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _sheetHeader(),
+            if (!widget.updateValueOnly) ...[
               ELayout.vSpace.md,
-              _valueField(),
+              _nameField(),
               ELayout.vSpace.md,
-              AppDateField(
-                label: 'Valued on',
-                date: _valuedOn,
-                onActivated: _pickValuedOn,
-              ),
-              if (!widget.updateValueOnly) ...[
-                ELayout.vSpace.md,
-                _noteField(),
-                ELayout.vSpace.md,
-                _soldOnField(),
-              ],
-              if (_error != null) ...[
-                ELayout.vSpace.sm,
-                Text(
-                  _error!,
-                  style: EText.caption.copyWith(color: EColors.danger),
-                ),
-              ],
-              ELayout.vSpace.md,
-              _saveButton(),
+              _kindControl(),
             ],
-          ),
+            ELayout.vSpace.md,
+            _valueField(),
+            ELayout.vSpace.md,
+            AppDateField(
+              label: 'Valued on',
+              date: _valuedOn,
+              onActivated: _pickValuedOn,
+            ),
+            if (!widget.updateValueOnly) ...[
+              ELayout.vSpace.md,
+              _noteField(),
+              ELayout.vSpace.md,
+              _soldOnField(),
+            ],
+            if (_error != null) ...[
+              ELayout.vSpace.sm,
+              Text(
+                _error!,
+                style: EText.caption.copyWith(color: EColors.danger),
+              ),
+            ],
+            ELayout.vSpace.md,
+            _saveButton(),
+          ],
         ),
       ),
     );

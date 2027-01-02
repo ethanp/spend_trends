@@ -23,10 +23,8 @@ class const LifeEventFormSheet({final LifeEvent? lifeEvent})
     required WidgetRef ref,
     LifeEvent? lifeEvent,
   }) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    return ESheetPanel.show<void>(
+      context,
       builder: (_) => LifeEventFormSheet(lifeEvent: lifeEvent),
     );
   }
@@ -84,51 +82,49 @@ class _LifeEventFormSheetState() extends ConsumerState<LifeEventFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return ESheetPanel(
-      child: Padding(
-        padding: const EdgeInsets.all(ELayout.spaceLg),
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _sheetHeader(),
-              ELayout.vSpace.md,
-              _kindControl(),
-              ELayout.vSpace.md,
-              _titleField(),
-              ELayout.vSpace.md,
-              _dateModeControl(),
-              ELayout.vSpace.md,
+    return Padding(
+      padding: const EdgeInsets.all(ELayout.spaceLg),
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _sheetHeader(),
+            ELayout.vSpace.md,
+            _kindControl(),
+            ELayout.vSpace.md,
+            _titleField(),
+            ELayout.vSpace.md,
+            _dateModeControl(),
+            ELayout.vSpace.md,
+            AppDateField(
+              label: _dateMode == _LifeEventDateMode.day ? 'Date' : 'Start',
+              date: _startedOn,
+              onActivated: () => _pickDate(isStart: true),
+            ),
+            if (_dateMode == _LifeEventDateMode.range) ...[
+              ELayout.vSpace.sm,
               AppDateField(
-                label: _dateMode == _LifeEventDateMode.day ? 'Date' : 'Start',
-                date: _startedOn,
-                onActivated: () => _pickDate(isStart: true),
+                label: 'End',
+                date: _endedOn,
+                onActivated: () => _pickDate(isStart: false),
               ),
-              if (_dateMode == _LifeEventDateMode.range) ...[
-                ELayout.vSpace.sm,
-                AppDateField(
-                  label: 'End',
-                  date: _endedOn,
-                  onActivated: () => _pickDate(isStart: false),
-                ),
-              ],
-              _detailFields(),
-              ELayout.vSpace.md,
-              _noteField(),
-              if (_error != null) ...[
-                ELayout.vSpace.sm,
-                Text(
-                  _error!,
-                  style: EText.caption.copyWith(color: EColors.danger),
-                ),
-              ],
-              ELayout.vSpace.md,
-              _saveButton(),
-              if (_isEditing) ...[ELayout.vSpace.sm, _deleteButton()],
             ],
-          ),
+            _detailFields(),
+            ELayout.vSpace.md,
+            _noteField(),
+            if (_error != null) ...[
+              ELayout.vSpace.sm,
+              Text(
+                _error!,
+                style: EText.caption.copyWith(color: EColors.danger),
+              ),
+            ],
+            ELayout.vSpace.md,
+            _saveButton(),
+            if (_isEditing) ...[ELayout.vSpace.sm, _deleteButton()],
+          ],
         ),
       ),
     );

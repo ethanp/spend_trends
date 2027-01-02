@@ -23,10 +23,8 @@ class const ManageRuleSheet({required final CategorizationRule rule})
     required WidgetRef ref,
     required CategorizationRule rule,
   }) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    return ESheetPanel.show<void>(
+      context,
       builder: (_) => ManageRuleSheet(rule: rule),
     );
   }
@@ -77,16 +75,14 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
     final categoryName =
         categoryNameById[_rule.categoryId] ?? 'Unknown category';
 
-    return ESheetPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _header(categoryName),
-          _lifestyleCostsExclusionSwitch(),
-          Expanded(child: _body(categoryNameById)),
-          _actions(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _header(categoryName),
+        _lifestyleCostsExclusionSwitch(),
+        Expanded(child: _body(categoryNameById)),
+        _actions(),
+      ],
     );
   }
 
@@ -258,10 +254,9 @@ class _ManageRuleSheetState() extends ConsumerState<ManageRuleSheet> {
     final categories =
         ref.read(categoriesListProvider).asData?.value ??
         const <SpendCategory>[];
-    final selected = await showModalBottomSheet<SpendCategory>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    final selected = await ESheetPanel.show<SpendCategory>(
+      context,
+      heightFraction: 0.55,
       builder: (sheetContext) => _TargetCategoryPickerSheet(
         categories: categories,
         selectedCategoryId: _rule.categoryId,
@@ -397,35 +392,31 @@ class const _TargetCategoryPickerSheet({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ESheetPanel(
-      heightFraction: 0.55,
-      padForKeyboard: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(ELayout.spaceLg),
-            child: Text('Target category', style: EText.sectionTitle),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                ELayout.spaceLg,
-                0,
-                ELayout.spaceLg,
-                ELayout.spaceLg,
-              ),
-              children: [
-                CategoryPicker(
-                  categories: categories,
-                  selectedId: selectedCategoryId,
-                  onCategorySelected: onCategorySelected,
-                ),
-              ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(ELayout.spaceLg),
+          child: Text('Target category', style: EText.sectionTitle),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              ELayout.spaceLg,
+              0,
+              ELayout.spaceLg,
+              ELayout.spaceLg,
             ),
+            children: [
+              CategoryPicker(
+                categories: categories,
+                selectedId: selectedCategoryId,
+                onCategorySelected: onCategorySelected,
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

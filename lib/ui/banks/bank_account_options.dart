@@ -110,46 +110,42 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
   }
 
   Future<void> _pickKind(BuildContext context) async {
-    final selected = await showModalBottomSheet<AccountKind>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => ESheetPanel.compact(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ELayout.spaceLg,
-                ELayout.spaceLg,
-                ELayout.spaceLg,
-                ELayout.spaceSm,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text('Account type', style: EText.sectionTitle),
-              ),
+    final selected = await ESheetPanel.showCompact<AccountKind>(
+      context,
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ELayout.spaceLg,
+              ELayout.spaceLg,
+              ELayout.spaceLg,
+              ELayout.spaceSm,
             ),
-            for (final kind in AccountKind.values)
-              ListTile(
-                title: Text(
-                  kind.legendLabel,
-                  style: kind == widget.account.kind
-                      ? EText.body.medium.copyWith(fontWeight: FontWeight.w600)
-                      : EText.body.medium,
-                ),
-                onTap: () => Navigator.of(sheetContext).pop(kind),
-              ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Account type', style: EText.sectionTitle),
+            ),
+          ),
+          for (final kind in AccountKind.values)
             ListTile(
               title: Text(
-                'Cancel',
-                style: EText.body.medium.copyWith(color: EColors.textMuted),
+                kind.legendLabel,
+                style: kind == widget.account.kind
+                    ? EText.body.medium.copyWith(fontWeight: FontWeight.w600)
+                    : EText.body.medium,
               ),
-              onTap: () => Navigator.of(sheetContext).pop(),
+              onTap: () => Navigator.of(sheetContext).pop(kind),
             ),
-            ELayout.vSpace.md,
-          ],
-        ),
+          ListTile(
+            title: Text(
+              'Cancel',
+              style: EText.body.medium.copyWith(color: EColors.textMuted),
+            ),
+            onTap: () => Navigator.of(sheetContext).pop(),
+          ),
+          ELayout.vSpace.md,
+        ],
       ),
     );
     if (selected == null || selected == widget.account.kind || !mounted) {
@@ -168,42 +164,38 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
   Future<void> _pickTaxTreatment(BuildContext context) async {
     final chosen = widget.account.chosenTaxTreatment;
     final inferred = AccountTaxTreatment.inferredFor(widget.account);
-    final selected = await showModalBottomSheet<_TaxTreatmentChoice>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => ESheetPanel.compact(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ELayout.spaceLg,
-                ELayout.spaceLg,
-                ELayout.spaceLg,
-                ELayout.spaceSm,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text('Tax type', style: EText.sectionTitle),
-              ),
+    final selected = await ESheetPanel.showCompact<_TaxTreatmentChoice>(
+      context,
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ELayout.spaceLg,
+              ELayout.spaceLg,
+              ELayout.spaceLg,
+              ELayout.spaceSm,
             ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Tax type', style: EText.sectionTitle),
+            ),
+          ),
+          _taxTreatmentTile(
+            sheetContext,
+            title: 'Automatic (${inferred.label})',
+            current: chosen == null,
+            choice: const _TaxTreatmentChoice(null),
+          ),
+          for (final treatment in AccountTaxTreatment.values)
             _taxTreatmentTile(
               sheetContext,
-              title: 'Automatic (${inferred.label})',
-              current: chosen == null,
-              choice: const _TaxTreatmentChoice(null),
+              title: treatment.label,
+              current: treatment == chosen,
+              choice: _TaxTreatmentChoice(treatment),
             ),
-            for (final treatment in AccountTaxTreatment.values)
-              _taxTreatmentTile(
-                sheetContext,
-                title: treatment.label,
-                current: treatment == chosen,
-                choice: _TaxTreatmentChoice(treatment),
-              ),
-            ELayout.vSpace.md,
-          ],
-        ),
+          ELayout.vSpace.md,
+        ],
       ),
     );
     if (selected == null || selected.treatment == chosen || !mounted) return;
@@ -258,52 +250,48 @@ class _BankAccountOptionsState() extends ConsumerState<BankAccountOptions> {
           ),
         );
 
-    final selected = await showModalBottomSheet<String?>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => ESheetPanel.compact(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ELayout.spaceLg,
-                ELayout.spaceLg,
-                ELayout.spaceLg,
-                ELayout.spaceSm,
-              ),
-              child: Text('Prior account of', style: EText.sectionTitle),
+    final selected = await ESheetPanel.showCompact<String?>(
+      context,
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ELayout.spaceLg,
+              ELayout.spaceLg,
+              ELayout.spaceLg,
+              ELayout.spaceSm,
             ),
+            child: Text('Prior account of', style: EText.sectionTitle),
+          ),
+          ListTile(
+            title: Text(
+              'None',
+              style: widget.account.belongsToAccountId == null
+                  ? EText.body.medium.copyWith(fontWeight: FontWeight.w600)
+                  : EText.body.medium,
+            ),
+            onTap: () => Navigator.of(sheetContext).pop(''),
+          ),
+          for (final parent in parents)
             ListTile(
               title: Text(
-                'None',
-                style: widget.account.belongsToAccountId == null
+                parent.displayNameWithInstitution,
+                style: parent.id == widget.account.belongsToAccountId
                     ? EText.body.medium.copyWith(fontWeight: FontWeight.w600)
                     : EText.body.medium,
               ),
-              onTap: () => Navigator.of(sheetContext).pop(''),
+              onTap: () => Navigator.of(sheetContext).pop(parent.id),
             ),
-            for (final parent in parents)
-              ListTile(
-                title: Text(
-                  parent.displayNameWithInstitution,
-                  style: parent.id == widget.account.belongsToAccountId
-                      ? EText.body.medium.copyWith(fontWeight: FontWeight.w600)
-                      : EText.body.medium,
-                ),
-                onTap: () => Navigator.of(sheetContext).pop(parent.id),
-              ),
-            ListTile(
-              title: Text(
-                'Cancel',
-                style: EText.body.medium.copyWith(color: EColors.textMuted),
-              ),
-              onTap: () => Navigator.of(sheetContext).pop(),
+          ListTile(
+            title: Text(
+              'Cancel',
+              style: EText.body.medium.copyWith(color: EColors.textMuted),
             ),
-            ELayout.vSpace.md,
-          ],
-        ),
+            onTap: () => Navigator.of(sheetContext).pop(),
+          ),
+          ELayout.vSpace.md,
+        ],
       ),
     );
     if (selected == null || !mounted) return;

@@ -11,10 +11,9 @@ import 'package:finances/ui/theme/finance_colors.dart';
 
 class const SuggestCategoriesSheet() extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    return ESheetPanel.show<void>(
+      context,
+      heightFraction: 0.7,
       builder: (_) => const SuggestCategoriesSheet(),
     );
   }
@@ -75,15 +74,11 @@ class _SuggestCategoriesSheetState()
 
   @override
   Widget build(BuildContext context) {
-    return ESheetPanel(
-      heightFraction: 0.7,
-      padForKeyboard: false,
-      child: Column(
-        children: [
-          _buildHeader(),
-          Expanded(child: _buildBody()),
-        ],
-      ),
+    return Column(
+      children: [
+        _buildHeader(),
+        Expanded(child: _buildBody()),
+      ],
     );
   }
 

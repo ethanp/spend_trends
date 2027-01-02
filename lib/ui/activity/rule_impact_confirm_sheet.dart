@@ -68,10 +68,8 @@ class const RuleImpactConfirmSheet({
   }) {
     if (groups.isEmpty) return Future.value(const []);
 
-    return showModalBottomSheet<List<RuleImpactGroup>>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    return ESheetPanel.show<List<RuleImpactGroup>>(
+      context,
       builder: (_) => RuleImpactConfirmSheet(groups: groups),
     );
   }
@@ -155,21 +153,19 @@ class _RuleImpactConfirmSheetState()
       for (final category in categories) category.id: category.name,
     };
 
-    return ESheetPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _header(),
-          Expanded(
-            child: _matchList(
-              existingRules: existingRules,
-              categoryNameById: categoryNameById,
-              categories: categories,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _header(),
+        Expanded(
+          child: _matchList(
+            existingRules: existingRules,
+            categoryNameById: categoryNameById,
+            categories: categories,
           ),
-          _actions(),
-        ],
-      ),
+        ),
+        _actions(),
+      ],
     );
   }
 
@@ -321,10 +317,9 @@ class _RuleImpactConfirmSheetState()
     required int groupIndex,
     required List<SpendCategory> categories,
   }) async {
-    final selected = await showModalBottomSheet<SpendCategory>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    final selected = await ESheetPanel.show<SpendCategory>(
+      context,
+      heightFraction: 0.55,
       builder: (sheetContext) => _TargetCategoryPickerSheet(
         categories: categories,
         selectedCategoryId: _groups[groupIndex].categoryId,
@@ -426,35 +421,31 @@ class const _TargetCategoryPickerSheet({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ESheetPanel(
-      heightFraction: 0.55,
-      padForKeyboard: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(ELayout.spaceLg),
-            child: Text('Target category', style: EText.sectionTitle),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                ELayout.spaceLg,
-                0,
-                ELayout.spaceLg,
-                ELayout.spaceLg,
-              ),
-              children: [
-                CategoryPicker(
-                  categories: categories,
-                  selectedId: selectedCategoryId,
-                  onCategorySelected: onCategorySelected,
-                ),
-              ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(ELayout.spaceLg),
+          child: Text('Target category', style: EText.sectionTitle),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              ELayout.spaceLg,
+              0,
+              ELayout.spaceLg,
+              ELayout.spaceLg,
             ),
+            children: [
+              CategoryPicker(
+                categories: categories,
+                selectedId: selectedCategoryId,
+                onCategorySelected: onCategorySelected,
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

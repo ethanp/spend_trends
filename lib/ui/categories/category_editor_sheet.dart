@@ -22,11 +22,15 @@ class const CategoryEditorSheet({final SpendCategory? category})
     required WidgetRef ref,
     SpendCategory? category,
   }) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => CategoryEditorSheet(category: category),
+    final sheet = CategoryEditorSheet(category: category);
+    // Only editing lists the category's rules, which scroll.
+    if (category == null || category.lockedCaption != null) {
+      return ESheetPanel.showCompact<void>(context, builder: (_) => sheet);
+    }
+    return ESheetPanel.show<void>(
+      context,
+      heightFraction: 0.72,
+      builder: (_) => sheet,
     );
   }
 
@@ -60,28 +64,13 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isImmutableBuiltin) {
-      return ESheetPanel.compact(
-        child: Padding(
-          padding: const EdgeInsets.all(ELayout.spaceLg),
-          child: _immutableBuiltinBody(),
-        ),
-      );
-    }
-    if (!_isEditing) {
-      return ESheetPanel.compact(
-        child: Padding(
-          padding: const EdgeInsets.all(ELayout.spaceLg),
-          child: _createBody(),
-        ),
-      );
-    }
-    return ESheetPanel(
-      heightFraction: 0.72,
-      child: Padding(
-        padding: const EdgeInsets.all(ELayout.spaceLg),
-        child: _editBody(),
-      ),
+    return Padding(
+      padding: const EdgeInsets.all(ELayout.spaceLg),
+      child: _isImmutableBuiltin
+          ? _immutableBuiltinBody()
+          : _isEditing
+          ? _editBody()
+          : _createBody(),
     );
   }
 
@@ -296,10 +285,9 @@ class _CategoryEditorSheetState() extends ConsumerState<CategoryEditorSheet> {
     }
     if (!mounted) return;
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    await ESheetPanel.show<void>(
+      context,
+      heightFraction: 0.5,
       builder: (pickerContext) => CategoryMergeTargetPicker(
         category: category,
         mergeTargets: mergeTargets,

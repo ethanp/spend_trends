@@ -14,10 +14,8 @@ import 'package:finances/ui/widgets/app_primary_button.dart';
 class const ManualAccountFormSheet({final Account? account})
     extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, {Account? account}) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    return ESheetPanel.showCompact<void>(
+      context,
       builder: (_) => ManualAccountFormSheet(account: account),
     );
   }
@@ -49,50 +47,48 @@ class _ManualAccountFormSheetState()
 
   @override
   Widget build(BuildContext context) {
-    return ESheetPanel.compact(
-      child: Padding(
-        padding: const EdgeInsets.all(ELayout.spaceLg),
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+    return Padding(
+      padding: const EdgeInsets.all(ELayout.spaceLg),
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              _isRecordingBalance
+                  ? 'Update balance · ${widget.account!.displayName}'
+                  : 'Add manual account',
+              style: EText.sectionTitle,
+            ),
+            if (!_isRecordingBalance) ..._accountFields(),
+            ELayout.vSpace.md,
+            _textField(
+              _balanceController,
+              hintText: 'Balance (dollars)',
+              autofocus: _isRecordingBalance,
+              numeric: true,
+            ),
+            ELayout.vSpace.md,
+            AppDateField(
+              label: 'As of',
+              date: _recordedOn,
+              onActivated: _pickRecordedOn,
+            ),
+            if (_error != null) ...[
+              ELayout.vSpace.sm,
               Text(
-                _isRecordingBalance
-                    ? 'Update balance · ${widget.account!.displayName}'
-                    : 'Add manual account',
-                style: EText.sectionTitle,
-              ),
-              if (!_isRecordingBalance) ..._accountFields(),
-              ELayout.vSpace.md,
-              _textField(
-                _balanceController,
-                hintText: 'Balance (dollars)',
-                autofocus: _isRecordingBalance,
-                numeric: true,
-              ),
-              ELayout.vSpace.md,
-              AppDateField(
-                label: 'As of',
-                date: _recordedOn,
-                onActivated: _pickRecordedOn,
-              ),
-              if (_error != null) ...[
-                ELayout.vSpace.sm,
-                Text(
-                  _error!,
-                  style: EText.caption.copyWith(color: EColors.danger),
-                ),
-              ],
-              ELayout.vSpace.md,
-              AppPrimaryButton(
-                busy: _busy,
-                onPressed: _save,
-                child: Text(_isRecordingBalance ? 'Save' : 'Add'),
+                _error!,
+                style: EText.caption.copyWith(color: EColors.danger),
               ),
             ],
-          ),
+            ELayout.vSpace.md,
+            AppPrimaryButton(
+              busy: _busy,
+              onPressed: _save,
+              child: Text(_isRecordingBalance ? 'Save' : 'Add'),
+            ),
+          ],
         ),
       ),
     );

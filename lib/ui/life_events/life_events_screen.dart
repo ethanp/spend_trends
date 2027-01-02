@@ -155,25 +155,21 @@ class _LifeEventTimelinePageState()
   );
 
   Future<void> _showDetailSheet(LifeEvent lifeEvent, DateTime today) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (sheetContext) => ESheetPanel.compact(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(ELayout.spaceLg),
-            child: LifeEventDetailPanel(
-              lifeEvent: lifeEvent,
-              today: today,
-              onCompared: () {
-                Navigator.of(sheetContext).pop();
-                _showComparison(lifeEvent);
-              },
-              onEditSelected: () {
-                Navigator.of(sheetContext).pop();
-                _showEditSheet(lifeEvent);
-              },
-            ),
+      ESheetPanel.showCompact<void>(
+        context,
+        builder: (sheetContext) => SingleChildScrollView(
+          padding: const EdgeInsets.all(ELayout.spaceLg),
+          child: LifeEventDetailPanel(
+            lifeEvent: lifeEvent,
+            today: today,
+            onCompared: () {
+              Navigator.of(sheetContext).pop();
+              _showComparison(lifeEvent);
+            },
+            onEditSelected: () {
+              Navigator.of(sheetContext).pop();
+              _showEditSheet(lifeEvent);
+            },
           ),
         ),
       );
