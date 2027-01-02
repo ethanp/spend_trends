@@ -181,9 +181,10 @@ class CsvImporter({
   }
 
   static int _parseAmountCents(String raw) {
-    final cleaned = raw.replaceAll('\$', '').replaceAll(',', '').trim();
-    if (cleaned.isEmpty) return 0;
-    return cleaned.asCents;
+    if (raw.isEmpty) return 0;
+    final int? amountCents = centsFromDollarText(raw);
+    if (amountCents == null) throw FormatException('Invalid amount: $raw');
+    return amountCents;
   }
 
   static DateTime _parseDate(String raw) {

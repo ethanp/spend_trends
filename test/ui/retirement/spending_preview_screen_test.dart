@@ -104,6 +104,28 @@ void main() {
     },
   );
 
+  testWidgetsAtScreenshotMoment(
+    'extra spending takes a comma and refuses what is out of range',
+    (tester) async {
+      await tester.pumpWidget(
+        screen(const SpendingPreviewScreen(label: 'Travel')),
+      );
+      await tester.pumpAndSettle();
+      final Finder outOfRange = find.text(r'Enter 0 to $9,999,999.99.');
+
+      await tester.enterText(find.byType(TextField), r'$1,234.50');
+      await tester.pumpAndSettle();
+      expect(outOfRange, findsNothing);
+      expect(find.textContaining(r'adds $14,814.00 a year'), findsOneWidget);
+
+      for (final refused in ['', '-5', '10,000,000', 'lots']) {
+        await tester.enterText(find.byType(TextField), refused);
+        await tester.pumpAndSettle();
+        expect(outOfRange, findsOneWidget, reason: '"$refused"');
+      }
+    },
+  );
+
   for (final screenSize in {
     'phone': EScreenFixture.ethansIphone,
     'narrow': EScreenFixture.macWindow(width: 640, height: 720),

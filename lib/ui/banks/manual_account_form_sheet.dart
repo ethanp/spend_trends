@@ -150,10 +150,8 @@ class _ManualAccountFormSheetState()
       setState(() => _error = 'Name is required.');
       return;
     }
-    final int balanceCents;
-    try {
-      balanceCents = _balanceController.text.asCents;
-    } on FormatException {
+    final int? balanceCents = centsFromDollarText(_balanceController.text);
+    if (balanceCents == null) {
       setState(() => _error = 'Enter a dollar amount.');
       return;
     }

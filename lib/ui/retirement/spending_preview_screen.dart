@@ -116,6 +116,8 @@ class const _BudgetChoices({
 }
 
 class _BudgetChoicesState() extends ConsumerState<_BudgetChoices> {
+  static const _maxMonthlyCents = 999999999;
+
   final _monthlyAmount = TextEditingController(text: '500');
   bool _custom = false;
 
@@ -179,14 +181,16 @@ class _BudgetChoicesState() extends ConsumerState<_BudgetChoices> {
   }
 
   SpendingPreview? _extraSpending() {
-    if (!RegExp(r'^\d{1,7}(\.\d{0,2})?$')
-        .hasMatch(_monthlyAmount.text.trim())) {
+    final int? monthlyCents = centsFromDollarText(_monthlyAmount.text);
+    if (monthlyCents == null ||
+        monthlyCents < 0 ||
+        monthlyCents > _maxMonthlyCents) {
       return null;
     }
     return SpendingPreview.extra(
       baseline: widget.baseline,
       label: widget.category == null ? widget.label : 'Travel',
-      annualChangeCents: _monthlyAmount.text.asCents * 12,
+      annualChangeCents: monthlyCents * 12,
     );
   }
 
@@ -241,7 +245,10 @@ class _BudgetChoicesState() extends ConsumerState<_BudgetChoices> {
         ),
       ),
       if (_extraSpending() == null)
-        Text('Enter 0 to 9,999,999.99 in dollars.', style: EText.caption),
+        Text(
+          'Enter 0 to ${formatCents(_maxMonthlyCents)}.',
+          style: EText.caption,
+        ),
     ],
   );
 

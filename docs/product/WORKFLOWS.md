@@ -45,7 +45,7 @@ Chrome reads the orders by itself once a day while it is open, without Finances 
 
 | Source | First pass | Repeat or exception |
 | --- | --- | --- |
-| Generic CSV in Settings | Name an account. Supply date, amount and description. Posted, Value and Payee are accepted alternatives. ISO or US dates work. Dollar signs and commas are stripped | Empty file, missing columns and unrecognized dates raise errors. Blank amount can become zero. Identity includes row position, so reordered exports can duplicate charges |
+| Generic CSV in Settings | Name an account. Supply date, amount and description. Posted, Value and Payee are accepted alternatives. ISO or US dates work. Dollar signs and commas are stripped | Empty file, missing columns and unrecognized dates raise errors. A blank amount becomes zero. An amount that is no number stops the import, and the rows above it stay imported. Identity includes row position, so reordered exports can duplicate charges |
 | Copilot migration | Positive expense becomes negative. Link prior accounts explicitly or by trailing four digits. Match amount and nearest posting within five days | Unique same-day amount can suffice. Different days require a merchant match. Skip already recorded rows and fill empty notes. Cancelling can leave earlier rows imported |
 | Remove duplicates | Review linked Copilot versus bank rows and same-account repeats. Prefer live rows and copy a missing note before removal | Same-day equal amounts under distinct live IDs can both be genuine. Same-account cleanup requires Copilot involvement |
 | Empower through agent | Map accounts and import contributions by default. Match source ID first, then same account and amount within two days, nearest first | Consume each match once. Report unmatched older imports without deleting them. The bank feed can also recognize earlier Empower entries |
@@ -56,6 +56,8 @@ Chrome reads the orders by itself once a day while it is open, without Finances 
 In Banks, inspect the institution and account, correct names, type, prior account and tax treatment, and inspect dated balances. A manual balance is stale when missing or more than 60 days old. A bank balance does not get that manual warning. An investment reported negative is treated as positive. For a zero investment balance a negative available value can supply its magnitude. Loans and credit cards retain liability signs.
 
 For a physical asset, record a dated valuation and later valuations or a sale. A $12,000 vehicle valued at $10,000 in June contributes $10,000 from that date until its sale. From the sale date its value is zero. The proceeds are separate.
+
+Type a balance or a value as you would write it: `1,234.50`, `$1,234.50` and `1234.5` are the same amount. With nothing typed, or text that is no amount, the form says **Enter a dollar amount.** and saves nothing. Type `0` to record zero.
 
 ## Investigate a change
 
@@ -80,7 +82,7 @@ Start with an account and birth date. Compare the live starting point with the a
 | Choice | Consequence |
 | --- | --- |
 | Preview a category | Compare **Earlier rate** and **Later rate** against the saved plan. Each replaces the category in the live base, even if a spending override exists. Housing and unsupported comparisons give a reason and offer independent spending |
-| Extra travel | Enter $0–$9,999,999.99 per month. Compare one year's worth **Once** with **Recurring** from next year. Zero leaves the path unchanged |
+| Extra travel | Enter $0–$9,999,999.99 per month, with or without `$` and commas. Compare one year's worth **Once** with **Recurring** from next year. Zero leaves the path unchanged |
 | Work two more years | Compare maximum extra whole dollars/month at the earliest feasible age and two years later. If either age cannot fit before the end, no pair is offered. Try the higher budget copies the later amount into the preview |
 | Cancel | Leave the active plan intact |
 | Save an option | Create a scenario with a generated note. A category option freezes the resulting annual non-housing amount. Saving alone does not activate it |

@@ -64,7 +64,7 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
     _valueController = TextEditingController(
       text: existingOwnedAsset == null
           ? ''
-          : (existingOwnedAsset.latestValueCents / 100).toStringAsFixed(2),
+          : dollarTextForEditing(existingOwnedAsset.latestValueCents),
     );
   }
 
@@ -258,10 +258,8 @@ class _OwnedAssetFormSheetState() extends ConsumerState<OwnedAssetFormSheet> {
       return;
     }
 
-    final int valueCents;
-    try {
-      valueCents = _valueController.text.asCents;
-    } on FormatException {
+    final int? valueCents = centsFromDollarText(_valueController.text);
+    if (valueCents == null) {
       setState(() => _error = 'Enter a dollar amount.');
       return;
     }

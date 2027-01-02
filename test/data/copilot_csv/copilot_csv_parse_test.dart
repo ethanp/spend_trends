@@ -44,6 +44,29 @@ void main() {
     });
   });
 
+  group('the amount of a Copilot row', () {
+    ParsedCopilotRow? parsedWith(String amountText) {
+      final table = CopilotCsvTable.parse(
+        'date,name,amount,status,category,account,account mask,note,type,'
+        'excluded,recurring\n'
+        '2024-06-15,Coffee Shop,"$amountText",posted,,Checking,1001,,,,',
+      );
+      return ParsedCopilotRow.tryParse(table.dataRows.single, table.columns);
+    }
+
+    test('may have a dollar sign and commas', () {
+      expect(parsedWith(r'$1,234.50')!.amountCents, -123450);
+    });
+
+    test('that is no number is refused', () {
+      expect(() => parsedWith('n/a'), throwsFormatException);
+    });
+
+    test('that is missing leaves the row out', () {
+      expect(parsedWith(''), isNull);
+    });
+  });
+
   group('copilotContentPresenceKey', () {
     test('same account/day/amount/merchant fingerprint are equal', () {
       final postedAt = DateTime(2024, 6, 15, 14, 30);

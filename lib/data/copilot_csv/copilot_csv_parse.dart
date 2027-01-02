@@ -156,9 +156,9 @@ class const ParsedCopilotRow({
   }
 
   static int _parseAmountCents(String raw) {
-    final cleaned = raw.replaceAll(r'$', '').replaceAll(',', '').trim();
-    if (cleaned.isEmpty) return 0;
-    return cleaned.asCents;
+    final int? amountCents = centsFromDollarText(raw);
+    if (amountCents == null) throw FormatException('Invalid amount: $raw');
+    return amountCents;
   }
 }
 
